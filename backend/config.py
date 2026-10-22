@@ -3,6 +3,25 @@ Deployment configuration - every value can be overridden with an env var
 """
 import os
 
+
+def _load_deploy_env():
+    """
+    fill in the values from deploy.env 
+    """
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'deploy.env')
+    if not os.path.isfile(path):
+        return
+    with open(path) as f:
+        for line in f:
+            line = line.split('#', 1)[0].strip()  
+            if '=' not in line:
+                continue
+            key, value = (part.strip() for part in line.split('=', 1))
+            os.environ.setdefault(key, value)
+
+
+_load_deploy_env()
+
 HOST = os.environ.get('BACKEND_HOST', '127.0.0.1') # if frontend and backend run on different server, change 127.0.0.1 to 0.0.0.0
 PORT = int(os.environ.get('BACKEND_PORT', '5000'))
 
@@ -17,7 +36,7 @@ EGO_UDP_PORT = int(os.environ.get('EGO_UDP_PORT', '4003'))
 # if runs somewhere with untrusted network access, set this to the real frontend's origin
 FRONTEND_ORIGIN = os.environ.get('FRONTEND_ORIGIN', '*')
 
-# 1 - print the first bytes (hex) of every received packet - for checking what the RSU really sends
+#  print the first bytes (hex) of every received packet 
 DEBUG_HEX = os.environ.get('DEBUG_HEX', '0') == '1'
 
 # RSA alerts carry an `extent` (how far from the hazard they apply). When on,

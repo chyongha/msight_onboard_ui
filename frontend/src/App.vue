@@ -28,17 +28,23 @@ const showGpsBox = ref(true)
 
 <template>
   <div class="app">
-    <MapView
-      v-if="viewMode !== 'alerts'"
-      :is-warning="isWarning"
-      :lat="lat"
-      :lon="lon"
-      :warning-text="warningText"
-      :ego-position="egoPosition"
-      :show-gps-box="showGpsBox"
-      :sdsm-frame="sdsmFrame"
-    />
-    <!-- Always rendered regardless -->
+    <!-- map and the alert panel are real flex siblings now, not a card
+         stack floating on top of the map - both can be seen and used at
+         once instead of the alerts covering the map's center (see
+         AlertStack.vue's .side-panel for the docked-sidebar styling) -->
+    <div v-if="viewMode !== 'alerts'" class="map-col">
+      <MapView
+        :is-warning="isWarning"
+        :lat="lat"
+        :lon="lon"
+        :warning-text="warningText"
+        :ego-position="egoPosition"
+        :show-gps-box="showGpsBox"
+        :sdsm-frame="sdsmFrame"
+      />
+    </div>
+    <!-- Always rendered regardless - AlertControls (the mode switcher)
+         lives inside this and needs to stay reachable in every mode -->
     <AlertStack
       :alerts="alerts"
       :connected="connected"
@@ -52,10 +58,18 @@ const showGpsBox = ref(true)
 
 <style scoped>
 .app {
-  position: relative;
+  display: flex;
+  flex-direction: row;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
   background: var(--color-bg);
+}
+
+.map-col {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0; /* let it shrink below the map's intrinsic size next to the side panel */
+  height: 100%;
 }
 </style>

@@ -529,6 +529,11 @@ def format_sdsm(sdsm: dict) -> dict:
     lon = _clean_coord(ref_pos.get('long'))
     relay_time = time.time()
 
+    objects = _sdsm_objects(sdsm, lat, lon)
+
+    print(f"current vehicle location: lat {lat} long {lon}")
+    for obj in objects:
+        print(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}")
     return {
         'type': 'SDSM',
         'source_id': sdsm.get('sourceID'),
@@ -537,5 +542,5 @@ def format_sdsm(sdsm: dict) -> dict:
         'lon': lon,
         'timestamp': relay_time,
         'occurred_at': _event_epoch('sdsm', sdsm, relay_time),
-        'objects': _sdsm_objects(sdsm, lat, lon),
+        'objects': objects,
     }

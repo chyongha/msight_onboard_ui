@@ -15,38 +15,56 @@ import relevance
 from decoder import decode_message
 
 
+_PERIODIC_LOG_EVERY_S = 10  # sdsm/ego arrive continuously (up to several times a second) - log a summary this often instead of every single one
+
+
+def _now_str() -> str:
+    """Local time as HH:MM:SS.mmm - millisecond precision (time.strftime() alone only goes down to whole seconds)."""
+    now = time.time()
+    millis = int(now % 1 * 1000)
+    return time.strftime('%H:%M:%S', time.localtime(now)) + f'.{millis:03d}'
+
+
+def _log(name: str, text: str):
+    """One consistent line shape for every [udp] log line: timestamp first, then a fixed-width name so lines line up in a column, then the message."""
+    print(f'[udp {_now_str()}] {name:<7} {text}')
+
+
 def _listen_loop(socketio, host, port, decode_fn, name):
     # creates a udp socket
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # SOCK_DGRAM = UDP
     sock.bind((host, port))
-    print(f'  [udp] Listening on {host}:{port} ({name})')
+    _log(name, f'listening on {host}:{port}')
 
-    last_sdsm_log = 0.0
+    last_periodic_log = 0.0  # shared throttle for whichever of SDSM/ego this listener is (each listener only ever handles one or the other)
     while True:
         raw_bytes, addr = sock.recvfrom(4096)  # raw_bytes - actual bytes that were sent / addr - (sender_ip, sender_port)
         if config.DEBUG_HEX:
-            print(f'  [udp] {name} {len(raw_bytes)} bytes from {addr[0]}: {raw_bytes[:24].hex()}...')
+            _log(name, f'{len(raw_bytes)} bytes from {addr[0]}: {raw_bytes[:24].hex()}...')
         try:
-            event, message = decode_fn(raw_bytes) 
+            event, message = decode_fn(raw_bytes)
         except Exception as e:
-            print(f'  [udp] Failed to decode {name} packet from {addr} on port {port}: {e!r}')
+            _log(name, f'failed to decode packet from {addr} on port {port}: {e!r}')
             continue
 
         if event == 'ego':
             relevance.update_ego(message)
+            if time.time() - last_periodic_log > _PERIODIC_LOG_EVERY_S:
+                last_periodic_log = time.time()
+                lat, lon = message.get('lat'), message.get('lon')
+                # 6 decimal places ~= 11cm of precision - plenty for a log line, and far more readable than Python's raw float repr (e.g. 42.2974101688825)
+                lat_str = f'{lat:.6f}' if isinstance(lat, (int, float)) else lat
+                lon_str = f'{lon:.6f}' if isinstance(lon, (int, float)) else lon
+                _log(name, f'from {addr[0]}: lat {lat_str}, lon {lon_str} (summarized every {_PERIODIC_LOG_EVERY_S}s)')
         elif event == 'warning':
             show, reason = relevance.is_relevant(message)
             if not show:
-                print(f'  [udp] {message.get("type")} hidden: {reason}')
+                _log(name, f'hidden: {reason}')
                 continue
-
-        # ICA/RSA -> log each one 
-        # SDSM -> one line summary per 10 sec
-        if event == 'warning':
-            print(f'  [udp] {message.get("type")} from {addr[0]}: {message.get("text")}')
-        elif event == 'sdsm' and time.time() - last_sdsm_log > 10:
-            last_sdsm_log = time.time()
-            print(f'  [udp] SDSM from {addr[0]}: {len(message.get("objects", []))} object(s) (logged every 10s)')
+            _log(name, f'from {addr[0]}: {message.get("text")}')  # ICA/RSA are rare - log every one
+        elif event == 'sdsm' and time.time() - last_periodic_log > _PERIODIC_LOG_EVERY_S:
+            last_periodic_log = time.time()
+            _log(name, f'from {addr[0]}: {len(message.get("objects", []))} object(s) (summarized every {_PERIODIC_LOG_EVERY_S}s)')
 
         socketio.emit(event, message)
 

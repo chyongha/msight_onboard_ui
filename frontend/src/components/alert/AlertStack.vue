@@ -34,19 +34,25 @@ watch(
 </script>
 
 <template>
-  <!-- always top-anchored, whether or not the map is showing - multiple
-       alerts stack downward from here, newest on top, all shown in full.
-       Hidden entirely in 'map' mode - not even the connecting-status text,
-       since that's alert-system chrome too. -->
-  <div v-if="viewMode !== 'map'" class="overlay">
-    <div v-if="!connected" class="status">Connecting to backend...</div>
+  <!-- docked side panel, not an overlay floating on top of the map - a real
+       flex sibling of .map-col in App.vue, so the map and the alert feed
+       are both visible and usable at the same time. Hidden entirely in
+       'map' mode - not even the connecting-status text, since that's
+       alert-system chrome too. Full-width in 'alerts' mode (no map
+       alongside it to share space with). Slides in/out on mode changes
+       rather than popping instantly, so it reads as a panel docking into
+       place instead of content just appearing. -->
+  <Transition name="panel">
+    <div v-if="viewMode !== 'map'" class="side-panel" :class="{ full: viewMode === 'alerts' }">
+      <div v-if="!connected" class="status">Connecting to backend...</div>
 
-    <TransitionGroup v-else ref="stackEl" tag="div" name="stack" class="stack">
-      <AlertCardFull v-for="alert in alerts" :key="alert.id" :alert="alert" />
-    </TransitionGroup>
+      <TransitionGroup v-else ref="stackEl" tag="div" name="stack" class="stack">
+        <AlertCardFull v-for="alert in alerts" :key="alert.id" :alert="alert" />
+      </TransitionGroup>
 
-    <div v-if="connected && !hasActiveAlerts && viewMode === 'alerts'" class="idle">No warning</div>
-  </div>
+      <div v-if="connected && !hasActiveAlerts" class="idle">No messages received</div>
+    </div>
+  </Transition>
 
   <!-- AlertControls always renders regardless of viewMode - it's the
        switcher, so it can never itself be mode-hidden or there'd be no way back -->
@@ -62,24 +68,53 @@ watch(
 </template>
 
 <style scoped>
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+.side-panel {
+  position: relative; /* real flex item now, not an overlay - see App.vue's .app row */
   z-index: 1000;
+  flex: 0 0 420px;
+  width: 420px;
+  height: 100%;
   font-family: var(--font-sans);
-  pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  gap: var(--space-2);
   padding: var(--space-4);
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+/* 'alerts' mode has no map alongside it to share space with */
+.side-panel.full {
+  flex-basis: 100%;
+  width: 100%;
+  align-items: center;
+}
+
+/* panel docks in/out from the right edge on mode changes, rather than
+   popping in place - matches the "slide-in" feel of individual cards below */
+.panel-enter-active,
+.panel-leave-active {
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.panel-enter-from,
+.panel-leave-to {
+  transform: translateX(24px);
+  opacity: 0;
+}
+
+.status,
+.idle {
+  /* .side-panel uses align-items: stretch (so the card stack/cards below
+     can be full-width) - without this these two would stretch to the full
+     panel width too, instead of staying a content-sized, centered pill */
+  align-self: center;
 }
 
 .status {
-  margin-top: var(--space-2);
   padding: 6px 14px;
-  background: var(--color-surface);
+  background: var(--color-surface-2);
   color: var(--color-text-muted);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
@@ -87,7 +122,6 @@ watch(
 }
 
 .idle {
-  margin-top: var(--space-2);
   padding: 6px 14px;
   color: var(--color-text-faint);
   font-size: 0.9rem;
@@ -97,14 +131,17 @@ watch(
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-2);
   width: 100%;
-  pointer-events: auto; 
-  max-height: calc(100vh - var(--space-4) * 2 - 100px);
+  flex: 1 1 auto;
+  min-height: 0; /* let this (not the panel) be the thing that scrolls */
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
+}
+.side-panel.full .stack {
+  align-items: center;
 }
 
 /* existing cards slide smoothly into the gap a removed/expired one leaves */

@@ -47,3 +47,18 @@ shared design of the alert UI
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --shadow-card: 0 10px 28px rgba(28, 32, 39, 0.14);
 }
+
+/* Without this, an element's `width` only sets its CONTENT box - padding
+   and border are added on top, making the element render wider than the
+   width you set. That's what was clipping the right edge of the alert
+   panel: .side-panel has `width: 420px` + `padding: var(--space-4)` (16px
+   each side), so it was actually rendering ~452px wide while the flex
+   layout only reserved it 420px - the extra ~32px (exactly one side's
+   padding) got cut off by .app's overflow:hidden. border-box makes `width`
+   mean the TOTAL rendered size (padding/border included), matching what
+   every `width`/`min(…, 100%)` value elsewhere in this app already assumes. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

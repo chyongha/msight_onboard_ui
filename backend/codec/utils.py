@@ -3,6 +3,8 @@ import importlib.util
 
 # path where the vxlib.py file is located 
 _PROJECT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2xlib")
+# repo root - folder with deploy.env
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def load_v2xlib(
@@ -12,7 +14,9 @@ def load_v2xlib(
     """
     load v2xlib.py 
     """
-    vendor_dir = os.environ.get(env_var, _PROJECT_ROOT)
+    vendor_dir = os.path.expanduser(os.environ.get(env_var) or _PROJECT_ROOT)
+    if not os.path.isabs(vendor_dir):
+        vendor_dir = os.path.join(_REPO_ROOT, vendor_dir)
     module_path = os.path.join(vendor_dir, module_filename)
     if not os.path.isfile(module_path):
         raise FileNotFoundError(f"Vendor module file not found: {module_path}")

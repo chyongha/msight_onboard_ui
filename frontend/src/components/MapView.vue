@@ -49,14 +49,26 @@ const legendItems = [
 
 const mapContainer = ref(null) // this is how Leaflet gets a real DOM element to attach to
 let map = null // leaflet map instance
+let resizeObserver = null // keeps Leaflet's internal size in sync when .map-pane is resized by CSS (view-mode switches), not just window resizes
 let alertMarker = null // single red circle marking the most recent alert's location
 let hasCenteredOnAlert = false // true after the map has auto-centered on an alert once — prevents re-centering (and fighting your manual panning) on every later alert
 const sdsmObjectMarkers = {} // SDSM detected-object markers
 let sdsmStationMarker = null // the SDSM reporting station itself (refPos) - a fixed sensor location, not a detected object
 let egoMarker = null // this vehicle's own position
-let hasCenteredOnEgo = false // same one-time-only pattern as hasCenteredOnAlert - without this, a GPS location far from DEFAULT_CENTER (e.g. testing at a different site, or a mock/default mismatch) would move the marker somewhere off-screen with nothing to make it visible
 let egoHeadingDeg = null // last known direction of travel, null until computed from two real fixes - never fabricated from a single point
 let lastHeadingRefLatLon = null // the position egoHeadingDeg was last computed FROM
+
+// "Follow me" - like a nav app, the map keeps panning to the vehicle's
+// latest GPS fix as it moves, instead of only centering once. Turns off the
+// moment the person manually drags the map (so it never fights a deliberate
+// pan), and a "Re-center" button brings it back. Only an actual drag
+// disengages it - zooming in/out doesn't move you away from the marker, so
+// that alone doesn't need to interrupt following.
+const isFollowingEgo = ref(true)
+function recenterOnEgo() {
+  isFollowingEgo.value = true
+  if (map && egoMarker) map.panTo(egoMarker.getLatLng())
+}
 
 function updateAlertMarker() {
   if (!map) return  
@@ -284,16 +296,11 @@ function updateEgoMarker() {
     setMarkerHeading(egoMarker, egoHeadingDeg)
   }
 
-  // center on the FIRST ego fix only, same one-time pattern as the alert
-  // pin's hasCenteredOnAlert - every fix after that just moves the marker,
-  // no continuous recentering (that would fight manual panning in a way a
-  // single one-time center doesn't). Without even the one-time center, a
-  // real GPS location far from DEFAULT_CENTER - a different test site, or
-  // any future mismatch between the two - would move the marker somewhere
-  // off-screen with nothing to make it visible.
-  if (!hasCenteredOnEgo) {
-    map.setView(latlng, 18)
-    hasCenteredOnEgo = true
+  // keep panning to every new fix while following (see isFollowingEgo
+  // above) - not just the first one. Zoom level is left alone; this only
+  // moves the view, same as panning by hand would, just automatic.
+  if (isFollowingEgo.value) {
+    map.panTo(latlng)
   }
 }
 
@@ -305,12 +312,30 @@ onMounted(() => {
     { maxZoom: 21, attribution: 'Tiles &copy; Esri' }
   ).addTo(map)
 
+  // any real drag means the person wants to look somewhere else - stop
+  // auto-panning until they ask for it back via recenterOnEgo(). Leaflet
+  // only fires 'dragstart' for actual mouse/touch drags, not for our own
+  // panTo()/setView() calls, so this never self-triggers.
+  map.on('dragstart', () => { isFollowingEgo.value = false })
+
+  // Leaflet caches the pixel size of its container at creation time and
+  // doesn't notice it changing on its own - it only listens for the
+  // window's own 'resize' event. Switching view mode resizes .map-pane via
+  // CSS flex (the side panel appearing/disappearing), which the window
+  // never fires a resize for, so without this the map keeps rendering at
+  // its old (narrower) size and leaves the newly revealed area blank. A
+  // ResizeObserver on the actual container catches that case too.
+  resizeObserver = new ResizeObserver(() => map?.invalidateSize())
+  resizeObserver.observe(mapContainer.value)
+
   updateAlertMarker()
   updateEgoMarker()
   updateSdsmMarkers()
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
   if (map) {
     map.remove()
     map = null
@@ -323,16 +348,57 @@ watch(() => props.sdsmFrame, updateSdsmMarkers)
 </script>
 
 <template>
-  <div ref="mapContainer" class="map"></div>
-  <EgoCoordinatesBox v-if="showGpsBox" :ego-position="egoPosition" />
-  <SdsmInfoBox :sdsm-frame="sdsmFrame" :category-color="SDSM_CATEGORY_COLOR" />
-  <MapLegend :items="legendItems" />
+  <div class="map-pane">
+    <div ref="mapContainer" class="map"></div>
+    <button
+      v-if="!isFollowingEgo && egoPosition"
+      type="button"
+      class="recenter-btn"
+      @click="recenterOnEgo"
+    >
+      Re-center
+    </button>
+    <EgoCoordinatesBox v-if="showGpsBox" :ego-position="egoPosition" />
+    <SdsmInfoBox :sdsm-frame="sdsmFrame" :category-color="SDSM_CATEGORY_COLOR" />
+    <MapLegend :items="legendItems" />
+  </div>
 </template>
 
 <style scoped>
+.map-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 .map {
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+
+.recenter-btn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 900;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-info);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  animation: recenter-pop 0.2s ease-out;
+}
+.recenter-btn:hover {
+  border-color: var(--color-info);
+}
+@keyframes recenter-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

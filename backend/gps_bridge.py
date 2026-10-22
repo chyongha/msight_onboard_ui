@@ -9,7 +9,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix
 
-GPS_TARGET_HOST = os.environ.get('GPS_TARGET_HOST', '127.0.0.1')  # where the backend runs (NOT the backend's own bind address)
+GPS_TARGET_HOST = os.environ.get('GPS_TARGET_HOST', '127.0.0.1')  # where the backend runs 
 EGO_UDP_PORT = int(os.environ.get('EGO_UDP_PORT', '4003'))
 
 
