@@ -118,6 +118,7 @@ def send_ica_accidents(msg_cnt: int, scenario_index: int = None):
         intersectionID_id=1, laneNumber_type='approach', laneNumber_value=1,
         eventFlag_value=scenario['eventFlag_value'],
     )
+    print(hex_ica)
     send_hex(hex_ica, f'ICA ({scenario["label"]})', ICA_TARGET)
 
 
@@ -187,6 +188,7 @@ def send_rsa_accidents(msg_cnt: int, scenario_index: int = None):
         extent=scenario.get('extent'),  # omitted entirely (not defaulted) when a scenario doesn't set one
         heading=scenario.get('heading'),  # HeadingSlice bitmask - also omitted when unset
     )
+    print(hex_rsa)
     send_hex(hex_rsa, f'RSA ({scenario["label"]})', RSA_TARGET)
 
 

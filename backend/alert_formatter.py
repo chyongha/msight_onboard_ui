@@ -496,10 +496,11 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
         if not isinstance(offset_x, (int, float)) or not isinstance(offset_y, (int, float)):
             continue
 
-        # offsetX/offsetY are meters east/north of refPos - the only frame
-        # SDSM gives us, there's no separate heading for the reporting
-        # station itself to rotate this by
-        lat, lon = offset_latlon(ref_lat, ref_lon, offset_x, offset_y)
+        # the RSU's sender puts meters north of refPos in offsetX and meters
+        # east in offsetY (encode_sdsm.py's dydx_distance) - swapped from
+        # J3224's x=east/y=north. there's no separate heading for the
+        # reporting station itself to rotate this by
+        lat, lon = offset_latlon(ref_lat, ref_lon, east_m=offset_y, north_m=offset_x)
 
         opt_data = obj.get('detObjOptData')
         category = _sdsm_object_category(det_common, opt_data)
@@ -533,7 +534,8 @@ def format_sdsm(sdsm: dict) -> dict:
 
     print(f"current vehicle location: lat {lat} long {lon}")
     for obj in objects:
-        print(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}")
+        print(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}") 
+
     return {
         'type': 'SDSM',
         'source_id': sdsm.get('sourceID'),

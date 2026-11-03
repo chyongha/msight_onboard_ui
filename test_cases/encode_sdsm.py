@@ -98,11 +98,11 @@ def dydx_distance(lat1, lon1, lat2, lon2):
 
 
 def get_offsetx(v, center):
-    return dydx_distance(center[0], center[1], v.x, v.y)[1] # FIX: east
+    return dydx_distance(center[0], center[1], v.x, v.y)[0]  # north - same as the field sender, see alert_formatter._sdsm_objects
 
 
 def get_offsety(v, center):
-    return dydx_distance(center[0], center[1], v.x, v.y)[0] # FIX: north
+    return dydx_distance(center[0], center[1], v.x, v.y)[1]  # east
 
 
 def get_posConfidence(v, raw=False):
