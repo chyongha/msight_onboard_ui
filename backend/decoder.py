@@ -101,6 +101,11 @@ def _to_hex_str(raw_bytes: bytes) -> str:
         return raw_bytes.hex()  # either way, this is real binary - hex-encode it ourselves instead
 
 
+def message_hex(raw_bytes: bytes) -> str:
+    """The packet as a hex string, trimmed to where its MessageFrame starts."""
+    return _peek_message_id(_to_hex_str(raw_bytes))[1]
+
+
 def decode_message(raw_bytes: bytes) -> tuple[str, dict]:
     """
     returns event name, socket dictionary

@@ -1,0 +1,15 @@
+# s3 settings
+s3:
+  raw_video:
+    prefix: 'sip_edge_server_1'
+  detection:
+    prefix: 'detection_results/sip_edge_server_1'
+  sdsm:
+    prefix: 'sip_edge_server_1/msight_huronPkwy_plymouth_traj'
+  spat:
+    prefix: 'sip_central_server/huron_plymouth'
+
+# trajectory preprocessing settings
+trajectory_preprocessing:
+  offset: [0.0, 0.0]
+  rotate_angle: 0.0

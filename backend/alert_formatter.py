@@ -521,6 +521,37 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
     return objects
 
 
+def format_conflict(conflict: dict, frame: dict) -> dict:
+    """A predicted ego vs VRU conflict from conflict.py, in the ICA/RSA alert shape."""
+    vru = conflict['vru']
+    ttc = conflict['time_to_conflict']
+    headline = f'Possible collision in {ttc:.1f} s'
+    return {
+        'type': 'CONFLICT',
+        'warning': True,
+        'severity': 'critical' if ttc <= 2.0 else 'caution',
+        'category': 'pedestrian',
+        'text': f'{headline}: pedestrian or cyclist #{vru["id"]}',
+        'headline': headline,
+        'events': [f'Predicted to pass within {conflict["min_distance"]:.1f} m'],
+        'lat': vru['lat'],
+        'lon': vru['lon'],
+        'timestamp': time.time(),
+        'occurred_at': frame.get('occurred_at'),
+        'subject': {
+            'kind': 'pedestrian',
+            'source_id': f'vru-{vru["id"]}',  # keeps one card per VRU in useSocket.js
+            'speed_mps': vru.get('speed'),
+            'heading_deg': vru.get('heading_deg'),
+            'flags': [],
+        },
+        'extent': None,
+        'extent_m': None,
+        'direction_slices': None,
+        'trajectory': None,
+    }
+
+
 def format_sdsm(sdsm: dict) -> dict:
     """
     SDSM is a sensor frame, not an alert - one reporting station plus a list of objects it currently sees

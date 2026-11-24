@@ -1,0 +1,4 @@
+# trajectory preprocessing settings
+trajectory_preprocessing:
+  offset: [0.0, 0.0]
+  rotate_angle: -2.0

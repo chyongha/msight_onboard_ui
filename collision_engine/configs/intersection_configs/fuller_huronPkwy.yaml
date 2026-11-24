@@ -1,0 +1,27 @@
+intersection:
+  id: 94_FullerGeddes_HuronPkwy
+  name: Fuller Rd & Huron Pkwy
+  type: intersection
+map:
+  geofence:
+  - -30
+  - -30
+  - 30
+  - 30
+traffic_rule:
+  speed_limit: 15.6464
+tscbm:
+  index: [14, 11, 8, 13, 10, 15, 12, 9]
+  latency: 0.0
+  overlap_index: [-1, -1, -1, -1, -1, -1, -1, -1]
+  traffic_light_list:
+  - SouthboundStraight
+  - SouthboundLeft
+  - WestboundStraight
+  - WestboundLeft
+  - NorthboundStraight
+  - NorthboundLeft
+  - EastboundStraight
+  - EastboundLeft
+spat:
+  state_name_to_signalGroup: {}

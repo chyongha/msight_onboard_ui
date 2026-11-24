@@ -1,0 +1,27 @@
+intersection:
+  id: 86_GRN_PLY
+  name: Plymouth Rd & Green Rd
+  type: intersection
+map:
+  geofence:
+  - -30
+  - -30
+  - 30
+  - 30
+traffic_rule:
+  speed_limit: 15.6464
+tscbm:
+  index: []
+  latency: 0.0
+  overlap_index: []
+  traffic_light_list: []
+spat:
+  state_name_to_signalGroup:
+    EastboundLeft: 1
+    EastboundStraight: 2
+    NorthboundStraight: 4
+    NorthboundLeft: 7
+    WestboundLeft: 5
+    WestboundStraight: 6
+    SouthboundLeft: 3
+    SouthboundStraight: 8

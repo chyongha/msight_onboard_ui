@@ -1,0 +1,20 @@
+# Everything the backend needs, including right-turn collision prediction.
+#   conda env create -f environment.yml
+#   conda activate msight_onboard
+# lanelet2 isn't on PyPI for macOS, so it comes from RoboStack. On Linux,
+# `pip install lanelet2` into any Python 3.10-3.12 env works too.
+name: msight_onboard
+channels:
+  - robostack-jazzy
+  - conda-forge
+dependencies:
+  - python=3.12
+  - ros-jazzy-lanelet2-python   # provides the lanelet2 Python modules
+  - numpy
+  - pandas
+  - pyyaml
+  - pillow
+  - requests
+  - pip
+  - pip:
+      - -r backend/requirements.txt

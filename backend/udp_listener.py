@@ -12,8 +12,29 @@ import time
 
 import config
 import relevance
-from decoder import decode_message
+from alert_formatter import format_conflict
+from conflict import ConflictDetector
+from decoder import decode_message, message_hex
 
+
+
+def _create_conflict_detector():
+    """A prediction setup problem should disable prediction, not take the whole UI down."""
+    if not config.COLLISION_PREDICTION:
+        return None
+    if config.COLLISION_MODE == 'simple':
+        return ConflictDetector()
+    try:
+        if config.COLLISION_MODE != 'right_turn':
+            raise ValueError(f'unknown COLLISION_MODE {config.COLLISION_MODE!r}')
+        from right_turn_conflict import RightTurnConflictDetector
+        return RightTurnConflictDetector()
+    except Exception as e:
+        print(f'[collision] PREDICTION DISABLED: {e!r}')
+        return None
+
+
+_conflict_detector = _create_conflict_detector()
 
 _PERIODIC_LOG_EVERY_S = 10  # sdsm/ego arrive continuously (up to several times a second) - log a summary this often instead of every single one
 
@@ -28,6 +49,25 @@ def _now_str() -> str:
 def _log(name: str, text: str):
     """One consistent line shape for every [udp] log line: timestamp first, then a fixed-width name so lines line up in a column, then the message."""
     print(f'[udp {_now_str()}] {name:<7} {text}')
+
+
+def _send_conflicts(socketio, conflicts, frame, name):
+    for conflict in conflicts:
+        alert = format_conflict(conflict, frame)
+        if conflict['is_new']:
+            _log(name, alert['text'])
+        socketio.emit('warning', alert)
+
+
+def _run_conflict_prediction(socketio, raw_bytes, frame, name):
+    """Prediction failures are logged here so they can never stop the SDSM feed."""
+    try:
+        if config.COLLISION_MODE == 'right_turn':
+            _conflict_detector.submit(message_hex(raw_bytes), frame)  # handled on its own thread
+        else:
+            _send_conflicts(socketio, _conflict_detector.process_sdsm(frame), frame, name)
+    except Exception as e:
+        _log(name, f'collision prediction failed: {e!r}')
 
 
 def _listen_loop(socketio, host, port, decode_fn, name):
@@ -49,6 +89,8 @@ def _listen_loop(socketio, host, port, decode_fn, name):
 
         if event == 'ego':
             relevance.update_ego(message)
+            if _conflict_detector is not None:
+                _conflict_detector.update_ego(message)
             if time.time() - last_periodic_log > _PERIODIC_LOG_EVERY_S:
                 last_periodic_log = time.time()
                 lat, lon = message.get('lat'), message.get('lon')
@@ -66,7 +108,16 @@ def _listen_loop(socketio, host, port, decode_fn, name):
             last_periodic_log = time.time()
             _log(name, f'from {addr[0]}: {len(message.get("objects", []))} object(s) (summarized every {_PERIODIC_LOG_EVERY_S}s)')
 
+        if event == 'sdsm' and _conflict_detector is not None and config.COLLISION_MODE == 'right_turn':
+            try:
+                _conflict_detector.fill_missing_positions(message_hex(raw_bytes), message)
+            except Exception as e:
+                _log(name, f'could not place SDSM objects: {e!r}')
+
         socketio.emit(event, message)
+
+        if event == 'sdsm' and _conflict_detector is not None:
+            _run_conflict_prediction(socketio, raw_bytes, message, name)
 
 
 def _start(socketio, host, port, decode_fn, name):
@@ -91,6 +142,8 @@ def start_rsa_listener(socketio, host='0.0.0.0', port=4001):
 
 def start_sdsm_listener(socketio, host='0.0.0.0', port=4002):
     """background thread listening to SDSM messages"""
+    if _conflict_detector is not None and config.COLLISION_MODE == 'right_turn':
+        _conflict_detector.start(lambda conflicts, frame: _send_conflicts(socketio, conflicts, frame, 'SDSM'))
     _start(socketio, host, port, decode_message, 'SDSM')
 
 

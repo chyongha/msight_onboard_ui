@@ -1,0 +1,21 @@
+# s3 settings
+s3:
+  raw_video:
+    prefix: 'sip_edge_server_3'
+  detection:
+    prefix: 'detection_results/sip_edge_server_3'
+  sdsm:
+    prefix: 'sip_edge_server_3/msight_fuller_huronPkwy_traj'
+
+# trajectory preprocessing settings
+trajectory_preprocessing:
+  offset: [0.0, 0.0]
+  rotate_angle: 2.0
+
+# conflict_detection:
+#   right:
+#     ttc_threshold_crossing_traj: 5.0
+#     ttc_threshold_merging_traj: 5.0
+#   through_left:
+#     ttc_lower_threshold: 1.0
+#     ttc_upper_threshold: 5.0

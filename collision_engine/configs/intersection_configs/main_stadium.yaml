@@ -1,0 +1,43 @@
+intersection:
+  id: 132_Main_Stadium
+  name: S Main St & E Stadium Blvd
+  type: intersection
+map:
+  geofence:
+  - -30
+  - -30
+  - 30
+  - 30
+traffic_rule:
+  speed_limit: 15.6464
+tscbm:
+  index: [8, 13, 14, 11, 12, 9, 10, 15, 14, 10, 12, 8]
+  latency: 0.0
+  overlap_index: [-1, 14, -1, 13, -1, 12, -1, 15, -1, -1, -1, -1]
+  traffic_light_list:
+  - SouthboundStraight
+  - SouthboundLeft
+  - WestboundStraight
+  - WestboundLeft
+  - NorthboundStraight
+  - NorthboundLeft
+  - EastboundStraight
+  - EastboundLeft
+  - NorthCrosswalk
+  - SouthCrosswalk
+  - EastCrosswalk
+  - WestCrosswalk
+spat:
+  state_name_to_signalGroup:
+    SouthboundStraight: 6
+    SouthboundLeft: 7
+    WestboundStraight: 4
+    WestboundLeft: 5
+    NorthboundStraight: 2
+    NorthboundLeft: 3
+    EastboundStraight: 0
+    EastboundLeft: 1
+    NorthCrosswalk: 8
+    SouthCrosswalk: 9
+    EastCrosswalk: 10
+    WestCrosswalk: 11

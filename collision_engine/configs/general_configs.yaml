@@ -1,0 +1,102 @@
+warning:
+  # Maximum predicted separation (m) between vehicle and VRU to flag a conflict.
+  # Lower = more sensitive but more false positives.
+  spatial_threshold: 5.0
+
+  # Maximum allowed time-to-conflict (s) to emit a warning.
+  # Conflicts with TTC above this threshold are suppressed.
+  ttc_threshold: 5.0
+
+  # Prediction time horizon (s) used when generating future trajectories.
+  # Keep this >= ttc_threshold so TTC filtering is effective.
+  prediction_time_horizon: 5.0
+
+  # If true, suppress vehicle-VRU warnings when another vehicle is in front
+  # of the warning vehicle along its predicted path.
+  enable_vehicle_blocking: true
+
+  # Minimum angle (degrees) between the vehicle's heading and the VRU's heading
+  # for a conflict to be flagged.  When headings are nearly parallel (same or
+  # opposite direction) the pair is not a crossing conflict and is suppressed.
+  # Range: 0 (disable check) to 90 (only flag near-perpendicular crossings).
+  min_crossing_angle_deg: 30.0
+
+  # Time step for trajectory sampling (seconds).
+  dt: 0.1
+
+  # Tolerance (ms) for merging adjacent SDSM messages into the same frame.
+  # Messages whose decoded SDSM timestamps differ by <= this value are merged.
+  sdsm_merge_slot_tolerance_ms: 50.0
+
+kalman_filter:
+  # Frames a track must be observed before it generates predictions/warnings.
+  # Higher = stabler heading/speed estimates at the cost of delayed detection.
+  warmup_frames: 5
+
+  # Frames without a detection before a track is deleted.
+  # Higher = tracks survive longer occlusions; lower = faster cleanup of ghosts.
+  max_missed_frames: 15
+
+  # Position measurement noise std dev (metres). Reflects sensor accuracy.
+  # Higher = KF trusts measurements less and smooths more (slower response).
+  # Lower = KF follows raw detections more closely (noisier heading/speed).
+  r_std: 0.5
+
+  # Expected acceleration std dev (m/s²). Controls how fast the KF adapts
+  # to velocity/heading changes. Higher = faster heading response (less lag),
+  # but noisier estimates. Lower = smoother but lags behind quick turns.
+  acc_std: 10.0
+
+lane_matching:
+  # Maximum perpendicular distance (m) from a position to a lanelet centerline
+  # for it to be considered a candidate. Beyond this, map prediction is skipped.
+  max_snap_dist: 2.0
+
+  # Maximum angular difference (degrees) between vehicle heading and lanelet
+  # heading for the lanelet to pass the heading filter.
+  heading_tolerance_deg: 90.0
+
+  # Maximum lanelet chain length when building straight/right-turn route polylines.
+  chain_depth: 10
+
+  # Speed (m/s) below which a vehicle in the overlap area of a right-turn and
+  # through lane is matched to the turning lanelet instead of the through lane.
+  turning_speed_threshold: 9.0
+
+motion:
+  # Speed (m/s) below which a vehicle is considered stopped: lanelet heading is
+  # used instead of KF velocity for orientation, and heading filter is disabled.
+  stopped_speed: 1.0
+
+  # Speed (m/s) below which a VRU is considered stationary and conflict
+  # warnings are suppressed (stopped VRU near a vehicle path is not a conflict).
+  vru_moving_speed: 0.3
+
+road_user:
+  # Bounding box dimensions (metres) used for visualisation and conflict checks.
+  vehicle_length: 4.0
+  vehicle_width: 1.5
+  vru_length: 0.5
+  vru_width: 0.5
+
+trajectory_manager:
+  # Maximum number of frames retained in memory. Older frames are evicted.
+  max_frames: 300
+
+  # Number of historical positions shown in the visualisation trail.
+  hist_traj_length: 20
+
+visualization:
+  # IANA timezone for realtime HUD timestamp display (e.g. America/Detroit).
+  # Unix timestamps are converted to this local timezone in the browser HUD.
+  local_timezone: America/Detroit
+
+retention:
+  # Keep at most this many seconds of raw received message files.
+  raw_data_retention_seconds: 86400
+
+  # Keep at most this many seconds of conflict log entries.
+  conflict_log_retention_seconds: 86400
+
+  # How often to run retention pruning during writes.
+  prune_interval_seconds: 300

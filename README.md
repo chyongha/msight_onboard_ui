@@ -94,12 +94,12 @@ export PYV2XLIB_VENDOR_DIR=/path/to/folder/containing/v2xlib.py
 python test_cases/mock_sender.py
 ```
 For GPS-specific scenarios (a stationary vehicle, a dropped signal, etc.),
-see `mock_sender_gps_tests.py` instead - `python test_cases/mock_sender_gps_tests.py`
+see `test_cases/gps/mock_sender_gps_tests.py` instead - `python test_cases/gps/mock_sender_gps_tests.py`
 with no arguments lists them. For extra named SDSM scenarios beyond the
 default moving one (a richly-described vehicle, an obstacle, staleness
 checks), see `mock_sender_sdsm_tests.py` the same way.
 For realistic binary traffic like a real RSU (steady SDSM + GPS, ICA/RSA at random
-intervals), see `test_cases/mock_sender_binary_scenarios.py` (run it with no arguments for the list).
+intervals), see `test_cases/j2735/mock_sender_binary_scenarios.py` (run it with no arguments for the list).
 
 **Terminal 3 — frontend**
 ```bash
@@ -107,6 +107,17 @@ cd frontend
 npm run dev
 ```
 Open the URL it prints (port 3000 by default).
+
+### Test cases
+
+| Folder | What it tests |
+|---|---|
+| `test_cases/mock_sender.py` | Everything at once (ICA, RSA, SDSM, ego GPS); shared by the scripts below |
+| `test_cases/gps/` | The ego GPS marker and coordinates box |
+| `test_cases/j2735/` | Encoding and decoding ICA, RSA, and SDSM messages, as hex text and raw binary |
+| `test_cases/collision/` | Collision warnings: simple-mode scenarios, recorded-data replay, and the check against the lab's results |
+
+Run each script with no arguments to list its scenarios.
 
 ## Running the real GPS bridge
 
@@ -205,6 +216,77 @@ message types — their existence *is* the warning. The RSU just stops
 sending when there's nothing to report, so the frontend clears the banner
 + map pin after ~3s of silence (`useSocket.js`) rather than waiting for an
 explicit `warning: false`.
+
+## Collision prediction (`backend/conflict.py`)
+
+SDSM only reports what the sensor currently sees, so the backend predicts
+conflicts itself. Each SDSM frame, it projects this vehicle and every detected
+VRU forward 5 s in a straight line. If they are predicted within 3 m for 3
+frames in a row, it emits a `CONFLICT` alert on the existing `'warning'` event.
+
+This is a **straight-line baseline**, not the map-based right-turn algorithm in
+`msight_warning_app`: it can't anticipate a turn before the heading changes. It
+makes no prediction without a fresh GPS fix or while the vehicle is stopped.
+Set `COLLISION_PREDICTION=0` to turn it off; thresholds are the `COLLISION_*`
+values in `backend/config.py`. Test with
+`python test_cases/collision/mock_sender_collision.py all`.
+
+### Map-based right-turn mode (`backend/right_turn_conflict.py`)
+
+Set `COLLISION_MODE=right_turn` to run the lab's algorithm (Kalman
+tracking, lane maps, right-turn path prediction). It lives in
+`collision_engine/`, copied from `msight_warning_app`, so nothing outside
+this folder is needed. It requires lanelet2, so use the conda environment:
+
+```bash
+conda env create -f environment.yml   # once
+conda activate msight_onboard
+./scripts/fix_lanelet2_macos.sh       # once, macOS only (prints "lanelet2 OK")
+COLLISION_MODE=right_turn ./run_all.sh
+```
+
+The macOS fix is needed because RoboStack's lanelet2 build can't be
+imported as shipped: without it, Python crashes (segfault) on
+`import lanelet2.core`. See the script's comments for details.
+
+- **Intersection:** chosen automatically as the mapped intersection nearest
+  the car's GPS (within `COLLISION_SITE_RADIUS_M`, default 150 m). Every
+  folder in `collision_engine/map_files/` works. Set
+  `COLLISION_LOCATION=<folder>` to pin one instead.
+- **Sensor:** only SDSM from `COLLISION_SOURCE` (`ouster` by default; also
+  `derq`, `msight`) is used, identified by the sourceID's first letter.
+  Live msight SDSM labels pedestrians as vehicles, so it can't produce
+  pedestrian warnings until that is fixed at the source.
+- **Ego:** this car's GPS (`gps_bridge.py`). With no fresh fix, no warnings.
+
+If the mode can't load (wrong env, missing map), the backend logs
+`PREDICTION DISABLED` and the rest of the UI keeps running.
+
+### Testing with recorded data
+
+`test_cases/collision/data/` holds real recordings (SDSM from each sensor,
+the test car's RTK GPS and BSM) from 90 staged pedestrian-crossing runs at
+Ann Arbor intersections, plus the lab's own warning results for them,
+copied from `msight_warning_app/data/onboard_offline` (about 85 MB).
+
+Replay one into the running UI (msight_onboard env):
+
+```bash
+python test_cases/collision/replay_collision_log.py \
+  test_cases/collision/data/scenarios/huron_plymouth/clear_day_2026-04-02/vru_3 \
+  --sensor ouster
+```
+
+Check every scenario against the lab's own offline results, no UI needed
+(takes about 10 minutes for all of them):
+
+```bash
+python test_cases/collision/check_collision_scenarios.py [--intersection huron_plymouth] [--ego rtk]
+```
+
+`replay_collision_log.py` also accepts a single SDSM log with no GPS (such
+as `test_cases/collision/data/synthetic/sdsm_ouster.txt`) given `--location`
+and `--ego-id`.
 
 ## Known open items
 

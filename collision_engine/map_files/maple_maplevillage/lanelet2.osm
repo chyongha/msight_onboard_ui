@@ -1,0 +1,1432 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="JOSM">
+  <node id="-48990" action="modify" visible="true" lat="42.28333435458" lon="-83.78014169667" />
+  <node id="-48991" action="modify" visible="true" lat="42.28333857137" lon="-83.78013633225" />
+  <node id="-48992" action="modify" visible="true" lat="42.28334378034" lon="-83.78013465587" />
+  <node id="-48993" action="modify" visible="true" lat="42.28334923736" lon="-83.78013432059" />
+  <node id="-48994" action="modify" visible="true" lat="42.28334898931" lon="-83.78012426231" />
+  <node id="-48995" action="modify" visible="true" lat="42.28334923736" lon="-83.7801145393" />
+  <node id="-48996" action="modify" visible="true" lat="42.28334923736" lon="-83.78010280464" />
+  <node id="-48997" action="modify" visible="true" lat="42.28335295805" lon="-83.78009643439" />
+  <node id="-48998" action="modify" visible="true" lat="42.28329342718" lon="-83.78069557317" />
+  <node id="-48999" action="modify" visible="true" lat="42.28328995453" lon="-83.78071099587" />
+  <node id="-49000" action="modify" visible="true" lat="42.2831570015" lon="-83.78069758482" />
+  <node id="-49001" action="modify" visible="true" lat="42.28315749759" lon="-83.78073379464" />
+  <node id="-49002" action="modify" visible="true" lat="42.28328152095" lon="-83.7812849886" />
+  <node id="-49003" action="modify" visible="true" lat="42.28327854439" lon="-83.78113947876" />
+  <node id="-49004" action="modify" visible="true" lat="42.28319520072" lon="-83.78113947876" />
+  <node id="-49005" action="modify" visible="true" lat="42.28319272025" lon="-83.78128096528" />
+  <node id="-49006" action="modify" visible="true" lat="42.28323637648" lon="-83.7812849886" />
+  <node id="-49007" action="modify" visible="true" lat="42.2832343921" lon="-83.78113813765" />
+  <node id="-49008" action="modify" visible="true" lat="42.28334998149" lon="-83.78031067584" />
+  <node id="-49009" action="modify" visible="true" lat="42.2833720576" lon="-83.78031637553" />
+  <node id="-49010" action="modify" visible="true" lat="42.28332368859" lon="-83.78053631667" />
+  <node id="-49011" action="modify" visible="true" lat="42.28331500697" lon="-83.78054503385" />
+  <node id="-49012" action="modify" visible="true" lat="42.28330855776" lon="-83.78055710379" />
+  <node id="-49013" action="modify" visible="true" lat="42.28330359684" lon="-83.78057118539" />
+  <node id="-49014" action="modify" visible="true" lat="42.28335271" lon="-83.78048468415" />
+  <node id="-49015" action="modify" visible="true" lat="42.28328251289" lon="-83.7805289406" />
+  <node id="-49016" action="modify" visible="true" lat="42.28329193865" lon="-83.78051821176" />
+  <node id="-49017" action="modify" visible="true" lat="42.28330359684" lon="-83.78050714765" />
+  <node id="-49018" action="modify" visible="true" lat="42.28326564573" lon="-83.78057353232" />
+  <node id="-49019" action="modify" visible="true" lat="42.28333633895" lon="-83.78036230836" />
+  <node id="-49020" action="modify" visible="true" lat="42.28331252651" lon="-83.7803505737" />
+  <node id="-49021" action="modify" visible="true" lat="42.28329789177" lon="-83.78033950958" />
+  <node id="-49022" action="modify" visible="true" lat="42.28327904024" lon="-83.78030598197" />
+  <node id="-49023" action="modify" visible="true" lat="42.28327283908" lon="-83.78028720651" />
+  <node id="-49024" action="modify" visible="true" lat="42.28315774539" lon="-83.78031101111" />
+  <node id="-49025" action="modify" visible="true" lat="42.28313269264" lon="-83.7803153697" />
+  <node id="-49026" action="modify" visible="true" lat="42.28311706567" lon="-83.78031671081" />
+  <node id="-49027" action="modify" visible="true" lat="42.28320338601" lon="-83.78034085069" />
+  <node id="-49028" action="modify" visible="true" lat="42.28321380398" lon="-83.78033280406" />
+  <node id="-49029" action="modify" visible="true" lat="42.28322471803" lon="-83.78031805191" />
+  <node id="-49030" action="modify" visible="true" lat="42.28323389576" lon="-83.7802986059" />
+  <node id="-49031" action="modify" visible="true" lat="42.28321367995" lon="-83.78046079572" />
+  <node id="-49032" action="modify" visible="true" lat="42.28313542116" lon="-83.78043171052" />
+  <node id="-49033" action="modify" visible="true" lat="42.28316444266" lon="-83.780434728" />
+  <node id="-49034" action="modify" visible="true" lat="42.28329689958" lon="-83.78039818291" />
+  <node id="-49035" action="modify" visible="true" lat="42.28329838786" lon="-83.78055475686" />
+  <node id="-49036" action="modify" visible="true" lat="42.28329466717" lon="-83.78052022342" />
+  <node id="-49037" action="modify" visible="true" lat="42.28329020233" lon="-83.7804937366" />
+  <node id="-49038" action="modify" visible="true" lat="42.28315278445" lon="-83.78054302219" />
+  <node id="-49039" action="modify" visible="true" lat="42.28314335866" lon="-83.78052994642" />
+  <node id="-49040" action="modify" visible="true" lat="42.2831019348" lon="-83.78051653538" />
+  <node id="-49041" action="modify" visible="true" lat="42.28309226095" lon="-83.78051050041" />
+  <node id="-49042" action="modify" visible="true" lat="42.28320462625" lon="-83.78053799305" />
+  <node id="-49043" action="modify" visible="true" lat="42.28319470438" lon="-83.78051150624" />
+  <node id="-49044" action="modify" visible="true" lat="42.28312041418" lon="-83.78046708198" />
+  <node id="-49045" action="modify" visible="true" lat="42.28314856765" lon="-83.78047261421" />
+  <node id="-49046" action="modify" visible="true" lat="42.28321628445" lon="-83.78052827004" />
+  <node id="-49047" action="modify" visible="true" lat="42.28323011305" lon="-83.78046188537" />
+  <node id="-49048" action="modify" visible="true" lat="42.28324232935" lon="-83.78037672523" />
+  <node id="-49049" action="modify" visible="true" lat="42.2831651868" lon="-83.78051821176" />
+  <node id="-49050" action="modify" visible="true" lat="42.28317089188" lon="-83.78048032556" />
+  <node id="-49051" action="modify" visible="true" lat="42.28317758914" lon="-83.78044914488" />
+  <node id="-49052" action="modify" visible="true" lat="42.28322322975" lon="-83.78048133139" />
+  <node id="-49053" action="modify" visible="true" lat="42.28329987614" lon="-83.78041058812" />
+  <node id="-49054" action="modify" visible="true" lat="42.2833328663" lon="-83.78040421788" />
+  <node id="-49055" action="modify" visible="true" lat="42.2833130226" lon="-83.78037605468" />
+  <node id="-49056" action="modify" visible="true" lat="42.28332691319" lon="-83.78031201694" />
+  <node id="-49057" action="modify" visible="true" lat="42.28325795628" lon="-83.78037136082" />
+  <node id="-49058" action="modify" visible="true" lat="42.28320214578" lon="-83.78034152124" />
+  <node id="-49059" action="modify" visible="true" lat="42.28319594461" lon="-83.78030665252" />
+  <node id="1" action="modify" visible="true" version="1" lat="42.28379205997" lon="-83.78049668576" />
+  <node id="2" action="delete" visible="true" version="1" lat="42.28349920611" lon="-83.78048592614" />
+  <node id="3" action="modify" visible="true" version="1" lat="42.28337910874" lon="-83.7804817044" />
+  <node id="4" action="modify" visible="true" version="1" lat="42.2837914921" lon="-83.78053951989" />
+  <node id="5" action="delete" visible="true" version="1" lat="42.28349912334" lon="-83.78053076923" />
+  <node id="6" action="modify" visible="true" version="1" lat="42.28337861336" lon="-83.78052671244" />
+  <node id="10" action="modify" visible="true" version="1" lat="42.28379316482" lon="-83.78045854189" />
+  <node id="11" action="delete" visible="true" version="1" lat="42.28350127524" lon="-83.78044510725" />
+  <node id="12" action="modify" visible="true" version="1" lat="42.28338056374" lon="-83.78044172371" />
+  <node id="15" action="modify" visible="true" version="1" lat="42.28379467006" lon="-83.78041704168" />
+  <node id="16" action="delete" visible="true" version="1" lat="42.28350929813" lon="-83.78040428837" />
+  <node id="17" action="modify" visible="true" version="1" lat="42.28338111004" lon="-83.78040258031" />
+  <node id="20" action="modify" visible="true" version="1" lat="42.28338390803" lon="-83.7803607538" />
+  <node id="21" action="modify" visible="true" version="1" lat="42.28350442265" lon="-83.78036481059" />
+  <node id="22" action="modify" visible="true" version="1" lat="42.28379436943" lon="-83.78037357921" />
+  <node id="25" action="modify" visible="true" version="1" lat="42.28338391688" lon="-83.78031659113" />
+  <node id="26" action="delete" visible="true" version="1" lat="42.2835050035" lon="-83.78032130949" />
+  <node id="27" action="modify" visible="true" version="1" lat="42.28379439836" lon="-83.78033074508" />
+  <node id="30" action="modify" visible="true" version="1" lat="42.28322395309" lon="-83.78099546569" />
+  <node id="31" action="delete" visible="true" version="1" lat="42.28321409225" lon="-83.78093989416" />
+  <node id="32" action="delete" visible="true" version="1" lat="42.28320871232" lon="-83.78085772975" />
+  <node id="33" action="delete" visible="true" version="1" lat="42.28319898724" lon="-83.78075849376" />
+  <node id="34" action="delete" visible="true" version="1" lat="42.28320813413" lon="-83.78080278627" />
+  <node id="35" action="delete" visible="true" version="1" lat="42.28320914365" lon="-83.78076473183" />
+  <node id="36" action="delete" visible="true" version="1" lat="42.28321430692" lon="-83.78060045332" />
+  <node id="37" action="modify" visible="true" version="1" lat="42.28321439133" lon="-83.78059568596" />
+  <node id="38" action="modify" visible="true" version="1" lat="42.28318195753" lon="-83.780997266" />
+  <node id="39" action="delete" visible="true" version="1" lat="42.2831879451" lon="-83.78101239841" />
+  <node id="40" action="delete" visible="true" version="1" lat="42.28318267483" lon="-83.78093158507" />
+  <node id="41" action="modify" visible="true" version="1" lat="42.2831658529" lon="-83.78083496514" />
+  <node id="42" action="modify" visible="true" version="1" lat="42.28316008309" lon="-83.78077550734" />
+  <node id="43" action="modify" visible="true" version="1" lat="42.28316109926" lon="-83.7806473914" />
+  <node id="44" action="delete" visible="true" version="1" lat="42.2831771653" lon="-83.78058948145" />
+  <node id="45" action="modify" visible="true" version="1" lat="42.28316288824" lon="-83.78059659857" />
+  <node id="49" action="modify" visible="true" version="1" lat="42.28324068604" lon="-83.78026978645" />
+  <node id="50" action="delete" visible="true" version="1" lat="42.28324644512" lon="-83.78024923014" />
+  <node id="52" action="delete" visible="true" version="1" lat="42.28325257338" lon="-83.78020256266" />
+  <node id="53" action="delete" visible="true" version="1" lat="42.28325568969" lon="-83.78014678357" />
+  <node id="54" action="modify" visible="true" version="1" lat="42.28324286355" lon="-83.78003510083" />
+  <node id="55" action="modify" visible="true" version="1" lat="42.28319488802" lon="-83.78027068098" />
+  <node id="57" action="modify" visible="true" version="1" lat="42.28319694691" lon="-83.78026093927" />
+  <node id="58" action="modify" visible="true" version="1" lat="42.28319787695" lon="-83.780252578" />
+  <node id="59" action="modify" visible="true" version="1" lat="42.28319846959" lon="-83.78023589956" />
+  <node id="60" action="modify" visible="true" version="1" lat="42.28319903797" lon="-83.78003469721" />
+  <node id="64" action="modify" visible="true" version="1" lat="42.28326237068" lon="-83.78059308502" />
+  <node id="65" action="modify" visible="true" version="1" lat="42.28326156404" lon="-83.78062114477" />
+  <node id="66" action="modify" visible="true" version="1" lat="42.28325603695" lon="-83.78066544242" />
+  <node id="67" action="modify" visible="true" version="1" lat="42.28324943295" lon="-83.78073927594" />
+  <node id="68" action="modify" visible="true" version="1" lat="42.28324677824" lon="-83.78078071894" />
+  <node id="69" action="modify" visible="true" version="1" lat="42.28324136961" lon="-83.78081089108" />
+  <node id="70" action="modify" visible="true" version="1" lat="42.2832285867" lon="-83.78099568391" />
+  <node id="71" action="modify" visible="true" version="1" lat="42.28329847621" lon="-83.78059116107" />
+  <node id="72" action="modify" visible="true" version="1" lat="42.28329453019" lon="-83.78066632982" />
+  <node id="73" action="modify" visible="true" version="1" lat="42.28328219403" lon="-83.78072840084" />
+  <node id="74" action="modify" visible="true" version="1" lat="42.28328110953" lon="-83.78079617864" />
+  <node id="75" action="modify" visible="true" version="1" lat="42.2832794623" lon="-83.78090055784" />
+  <node id="76" action="delete" visible="true" version="1" lat="42.2832784773" lon="-83.78099789577" />
+  <node id="77" action="modify" visible="true" version="1" lat="42.28327852171" lon="-83.78099662502" />
+  <node id="81" action="modify" visible="true" version="1" lat="42.28308368059" lon="-83.78046429257" />
+  <node id="82" action="modify" visible="true" version="1" lat="42.28292327923" lon="-83.7804607675" />
+  <node id="83" action="modify" visible="true" version="1" lat="42.28264460857" lon="-83.78045055757" />
+  <node id="84" action="modify" visible="true" version="1" lat="42.28308401815" lon="-83.780501756" />
+  <node id="85" action="modify" visible="true" version="1" lat="42.28295289773" lon="-83.78049823183" />
+  <node id="86" action="modify" visible="true" version="1" lat="42.28264439982" lon="-83.78048731362" />
+  <node id="90" action="modify" visible="true" version="1" lat="42.28308385707" lon="-83.78042682914" />
+  <node id="91" action="modify" visible="true" version="1" lat="42.28294277354" lon="-83.78042263352" />
+  <node id="92" action="modify" visible="true" version="1" lat="42.28265269337" lon="-83.78041309325" />
+  <node id="95" action="modify" visible="true" version="1" lat="42.28265426843" lon="-83.78037595431" />
+  <node id="96" action="modify" visible="true" version="1" lat="42.2829439123" lon="-83.78038583975" />
+  <node id="97" action="modify" visible="true" version="1" lat="42.28308444923" lon="-83.78039204613" />
+  <node id="100" action="modify" visible="true" version="1" lat="42.28265587967" lon="-83.78033948324" />
+  <node id="101" action="modify" visible="true" version="1" lat="42.28295348536" lon="-83.78035038708" />
+  <node id="102" action="modify" visible="true" version="1" lat="42.28308509123" lon="-83.78035558763" />
+  <node id="105" action="modify" visible="true" version="1" lat="42.28265532929" lon="-83.78030336091" />
+  <node id="106" action="delete" visible="true" version="1" lat="42.28296404994" lon="-83.78029079542" />
+  <node id="107" action="modify" visible="true" version="1" lat="42.28308561387" lon="-83.78031879385" />
+  <node id="110" action="modify" visible="true" version="1" lat="42.28327210385" lon="-83.78003404857" />
+  <node id="111" action="delete" visible="true" version="1" lat="42.28328973287" lon="-83.78018597677" />
+  <node id="112" action="delete" visible="true" version="1" lat="42.28328954147" lon="-83.78025456225" />
+  <node id="113" action="delete" visible="true" version="1" lat="42.28328042728" lon="-83.78026360444" />
+  <node id="114" action="modify" visible="true" version="1" lat="42.2832697963" lon="-83.78027022532" />
+  <node id="115" action="modify" visible="true" version="1" lat="42.28335923206" lon="-83.78009152735" />
+  <node id="116" action="modify" visible="true" version="1" lat="42.28333110052" lon="-83.78014955834" />
+  <node id="117" action="delete" visible="true" version="1" lat="42.28333063316" lon="-83.78021721891" />
+  <node id="118" action="modify" visible="true" version="1" lat="42.28332955211" lon="-83.78026443036" />
+  <node id="119" action="modify" visible="true" version="1" lat="42.28333138479" lon="-83.78027379522" />
+  <node id="123" action="modify" visible="true" version="1" lat="42.28323445944" lon="-83.78148800582" />
+  <node id="124" action="delete" visible="true" version="1" lat="42.28322572406" lon="-83.7815443813" />
+  <node id="125" action="modify" visible="true" version="1" lat="42.28322542426" lon="-83.78102793447" />
+  <node id="126" action="modify" visible="true" version="1" lat="42.28319036653" lon="-83.78148675586" />
+  <node id="127" action="delete" visible="true" version="1" lat="42.28320246708" lon="-83.78154380278" />
+  <node id="128" action="modify" visible="true" version="1" lat="42.28318430525" lon="-83.78102842805" />
+  <node id="132" action="modify" visible="true" version="1" lat="42.28327794673" lon="-83.78102879505" />
+  <node id="133" action="modify" visible="true" version="1" lat="42.2832797388" lon="-83.78136122849" />
+  <node id="134" action="modify" visible="true" version="1" lat="42.28327904841" lon="-83.78148824906" />
+  <node id="145" action="modify" visible="true" version="1" lat="42.28321013083" lon="-83.78056040867" />
+  <node id="154" action="modify" visible="true" version="1" lat="42.28318214983" lon="-83.78049341086" />
+  <node id="163" action="modify" visible="true" version="1" lat="42.28316383797" lon="-83.78048096315" />
+  <node id="172" action="modify" visible="true" version="1" lat="42.28313369315" lon="-83.7804683687" />
+  <node id="181" action="modify" visible="true" version="1" lat="42.2831066876" lon="-83.78046624239" />
+  <node id="198" action="modify" visible="true" version="1" lat="42.28316057487" lon="-83.78056611762" />
+  <node id="211" action="modify" visible="true" version="1" lat="42.28313204492" lon="-83.78052239195" />
+  <node id="224" action="modify" visible="true" version="1" lat="42.2831195551" lon="-83.78051960877" />
+  <node id="236" action="delete" visible="true" version="1" lat="42.28324393872" lon="-83.78108406209" />
+  <node id="237" action="delete" visible="true" version="1" lat="42.28323313899" lon="-83.78117884693" />
+  <node id="238" action="delete" visible="true" version="1" lat="42.28323022273" lon="-83.78122468167" />
+  <node id="239" action="delete" visible="true" version="1" lat="42.28326692718" lon="-83.78108885999" />
+  <node id="240" action="delete" visible="true" version="1" lat="42.28325631354" lon="-83.78118155625" />
+  <node id="241" action="delete" visible="true" version="1" lat="42.28325347172" lon="-83.78122570485" />
+  <node id="253" action="modify" visible="true" version="1" lat="42.28328460564" lon="-83.78032317469" />
+  <node id="262" action="modify" visible="true" version="1" lat="42.28332498771" lon="-83.78035442457" />
+  <node id="271" action="modify" visible="true" version="1" lat="42.2833390087" lon="-83.78035734437" />
+  <node id="280" action="modify" visible="true" version="1" lat="42.28335234312" lon="-83.78035941813" />
+  <node id="289" action="modify" visible="true" version="1" lat="42.28336362707" lon="-83.78036061117" />
+  <node id="308" action="modify" visible="true" version="1" lat="42.28333578581" lon="-83.78028783387" />
+  <node id="323" action="modify" visible="true" version="1" lat="42.28334126287" lon="-83.78029806255" />
+  <node id="338" action="modify" visible="true" version="1" lat="42.28335856394" lon="-83.78031404208" />
+  <node id="344" action="delete" visible="true" version="1" lat="42.28322934944" lon="-83.78117328635" />
+  <node id="345" action="delete" visible="true" version="1" lat="42.28322594072" lon="-83.78109955803" />
+  <node id="346" action="delete" visible="true" version="1" lat="42.28320613367" lon="-83.78117524199" />
+  <node id="347" action="delete" visible="true" version="1" lat="42.28320279739" lon="-83.78110271471" />
+  <node id="353" action="delete" visible="true" version="1" lat="42.28328509198" lon="-83.78034143203" />
+  <node id="356" action="delete" visible="true" version="1" lat="42.28328270541" lon="-83.78037240414" />
+  <node id="359" action="delete" visible="true" version="1" lat="42.28328021649" lon="-83.7804035146" />
+  <node id="362" action="delete" visible="true" version="1" lat="42.28327783058" lon="-83.78043472746" />
+  <node id="365" action="delete" visible="true" version="1" lat="42.28327567064" lon="-83.78046602027" />
+  <node id="368" action="delete" visible="true" version="1" lat="42.2832738184" lon="-83.78049743705" />
+  <node id="371" action="delete" visible="true" version="1" lat="42.28330820073" lon="-83.78034451325" />
+  <node id="374" action="delete" visible="true" version="1" lat="42.28330580086" lon="-83.78037575576" />
+  <node id="377" action="delete" visible="true" version="1" lat="42.28330332058" lon="-83.78040684645" />
+  <node id="380" action="delete" visible="true" version="1" lat="42.28330096059" lon="-83.78043781228" />
+  <node id="383" action="delete" visible="true" version="1" lat="42.28329883322" lon="-83.78046874037" />
+  <node id="386" action="delete" visible="true" version="1" lat="42.28329701554" lon="-83.78049967925" />
+  <node id="391" action="modify" visible="true" version="1" lat="42.28326721361" lon="-83.78031069915" />
+  <node id="393" action="modify" visible="true" version="1" lat="42.28326375449" lon="-83.78034387361" />
+  <node id="395" action="modify" visible="true" version="1" lat="42.28325426821" lon="-83.7803736015" />
+  <node id="397" action="modify" visible="true" version="1" lat="42.28324177288" lon="-83.78039364838" />
+  <node id="399" action="modify" visible="true" version="1" lat="42.28322833876" lon="-83.78040749021" />
+  <node id="401" action="modify" visible="true" version="1" lat="42.28320761635" lon="-83.78041948037" />
+  <node id="403" action="modify" visible="true" version="1" lat="42.28318446656" lon="-83.78042472556" />
+  <node id="405" action="modify" visible="true" version="1" lat="42.28316130615" lon="-83.78042795734" />
+  <node id="407" action="modify" visible="true" version="1" lat="42.28313298704" lon="-83.78042769436" />
+  <node id="409" action="modify" visible="true" version="1" lat="42.28332223675" lon="-83.78034462124" />
+  <node id="411" action="modify" visible="true" version="1" lat="42.2833030362" lon="-83.78040085523" />
+  <node id="413" action="modify" visible="true" version="1" lat="42.28328339028" lon="-83.78042668962" />
+  <node id="415" action="modify" visible="true" version="1" lat="42.28326113459" lon="-83.78044347316" />
+  <node id="417" action="modify" visible="true" version="1" lat="42.28324054673" lon="-83.78045267369" />
+  <node id="419" action="modify" visible="true" version="1" lat="42.28319025471" lon="-83.78046463718" />
+  <node id="421" action="modify" visible="true" version="1" lat="42.28316518348" lon="-83.7804665388" />
+  <node id="423" action="modify" visible="true" version="1" lat="42.28314122407" lon="-83.78046563498" />
+  <node id="425" action="modify" visible="true" version="1" lat="42.28311101138" lon="-83.78046550529" />
+  <node id="431" action="delete" visible="true" version="1" lat="42.28320186362" lon="-83.78048416804" />
+  <node id="434" action="delete" visible="true" version="1" lat="42.2831988058" lon="-83.78045469881" />
+  <node id="437" action="delete" visible="true" version="1" lat="42.28319751249" lon="-83.78042784277" />
+  <node id="440" action="delete" visible="true" version="1" lat="42.28320027856" lon="-83.78040267018" />
+  <node id="443" action="delete" visible="true" version="1" lat="42.28320696907" lon="-83.78037670528" />
+  <node id="446" action="delete" visible="true" version="1" lat="42.28321594515" lon="-83.78035012682" />
+  <node id="449" action="delete" visible="true" version="1" lat="42.28317881599" lon="-83.78048811613" />
+  <node id="452" action="delete" visible="true" version="1" lat="42.2831757462" lon="-83.78045856515" />
+  <node id="455" action="delete" visible="true" version="1" lat="42.28317428076" lon="-83.78042696871" />
+  <node id="458" action="delete" visible="true" version="1" lat="42.28317778453" lon="-83.78039474794" />
+  <node id="461" action="delete" visible="true" version="1" lat="42.28318550186" lon="-83.78036464" />
+  <node id="464" action="delete" visible="true" version="1" lat="42.28319495312" lon="-83.78033660538" />
+  <node id="469" action="modify" visible="true" version="1" lat="42.28321453898" lon="-83.78056577839" />
+  <node id="471" action="modify" visible="true" version="1" lat="42.28321965129" lon="-83.78049925677" />
+  <node id="473" action="modify" visible="true" version="1" lat="42.28324128874" lon="-83.78044259473" />
+  <node id="475" action="modify" visible="true" version="1" lat="42.28325364562" lon="-83.78043082812" />
+  <node id="478" action="modify" visible="true" version="1" lat="42.2832634997" lon="-83.78042260069" />
+  <node id="480" action="modify" visible="true" version="1" lat="42.28327627322" lon="-83.78041716828" />
+  <node id="482" action="modify" visible="true" version="1" lat="42.28331466812" lon="-83.78040703307" />
+  <node id="484" action="modify" visible="true" version="1" lat="42.2833504527" lon="-83.78040330341" />
+  <node id="487" action="modify" visible="true" version="1" lat="42.28316307229" lon="-83.78056116665" />
+  <node id="489" action="modify" visible="true" version="1" lat="42.28318766207" lon="-83.78042270386" />
+  <node id="491" action="modify" visible="true" version="1" lat="42.2832010774" lon="-83.78040451532" />
+  <node id="493" action="modify" visible="true" version="1" lat="42.28322197554" lon="-83.78038595308" />
+  <node id="495" action="modify" visible="true" version="1" lat="42.28326480499" lon="-83.78037052811" />
+  <node id="497" action="modify" visible="true" version="1" lat="42.28328146308" lon="-83.78036713137" />
+  <node id="499" action="modify" visible="true" version="1" lat="42.28329707602" lon="-83.78036525311" />
+  <node id="501" action="modify" visible="true" version="1" lat="42.28331845531" lon="-83.78036288792" />
+  <node id="503" action="modify" visible="true" version="1" lat="42.28335202633" lon="-83.78036134771" />
+  <node id="508" action="modify" visible="true" version="1" lat="42.28311499692" lon="-83.78042917592" />
+  <node id="510" action="modify" visible="true" version="1" lat="42.28318583852" lon="-83.78043863981" />
+  <node id="512" action="modify" visible="true" version="1" lat="42.28320684136" lon="-83.78044608506" />
+  <node id="514" action="modify" visible="true" version="1" lat="42.2832280132" lon="-83.78045802361" />
+  <node id="516" action="modify" visible="true" version="1" lat="42.28324423433" lon="-83.7804738138" />
+  <node id="519" action="modify" visible="true" version="1" lat="42.28325557143" lon="-83.78049904479" />
+  <node id="521" action="modify" visible="true" version="1" lat="42.28326051573" lon="-83.78052343895" />
+  <node id="523" action="modify" visible="true" version="1" lat="42.28326184759" lon="-83.78055814185" />
+  <node id="526" action="modify" visible="true" version="1" lat="42.28313473116" lon="-83.78039609962" />
+  <node id="528" action="modify" visible="true" version="1" lat="42.28316405544" lon="-83.78039792651" />
+  <node id="530" action="modify" visible="true" version="1" lat="42.28318200684" lon="-83.78040015039" />
+  <node id="532" action="modify" visible="true" version="1" lat="42.2832010021" lon="-83.78040449836" />
+  <node id="534" action="modify" visible="true" version="1" lat="42.28321541224" lon="-83.78040945491" />
+  <node id="536" action="modify" visible="true" version="1" lat="42.2832354401" lon="-83.78042006923" />
+  <node id="538" action="modify" visible="true" version="1" lat="42.28324619255" lon="-83.78042762187" />
+  <node id="540" action="modify" visible="true" version="1" lat="42.28326285389" lon="-83.7804420657" />
+  <node id="542" action="modify" visible="true" version="1" lat="42.28327757651" lon="-83.78046580759" />
+  <node id="547" action="delete" visible="true" version="1" lat="42.28314505898" lon="-83.78039831156" />
+  <node id="549" action="delete" visible="true" version="1" lat="42.28317044203" lon="-83.78039922694" />
+  <node id="551" action="delete" visible="true" version="1" lat="42.28319584169" lon="-83.78040015131" />
+  <node id="553" action="delete" visible="true" version="1" lat="42.28322125729" lon="-83.78040107837" />
+  <node id="555" action="delete" visible="true" version="1" lat="42.28324669016" lon="-83.78040200183" />
+  <node id="557" action="delete" visible="true" version="1" lat="42.28327213963" lon="-83.78040290913" />
+  <node id="559" action="delete" visible="true" version="1" lat="42.28329759042" lon="-83.78040377691" />
+  <node id="561" action="delete" visible="true" version="1" lat="42.28332302325" lon="-83.7804045782" />
+  <node id="563" action="delete" visible="true" version="1" lat="42.28334842086" lon="-83.78040528787" />
+  <node id="565" action="delete" visible="true" version="1" lat="42.28314567506" lon="-83.7803668813" />
+  <node id="567" action="delete" visible="true" version="1" lat="42.28317106609" lon="-83.78036779668" />
+  <node id="569" action="delete" visible="true" version="1" lat="42.28319646841" lon="-83.78036872105" />
+  <node id="571" action="delete" visible="true" version="1" lat="42.28322188401" lon="-83.78036964811" />
+  <node id="573" action="delete" visible="true" version="1" lat="42.28324731156" lon="-83.78037057068" />
+  <node id="575" action="delete" visible="true" version="1" lat="42.28327274175" lon="-83.78037147798" />
+  <node id="577" action="delete" visible="true" version="1" lat="42.28329815666" lon="-83.78037234485" />
+  <node id="579" action="delete" visible="true" version="1" lat="42.28332353699" lon="-83.78037314435" />
+  <node id="581" action="delete" visible="true" version="1" lat="42.28334886348" lon="-83.78037385133" />
+  <node id="589" action="modify" visible="true" version="1" lat="42.28311338935" lon="-83.78035505998" />
+  <node id="593" action="modify" visible="true" version="1" lat="42.2831413936" lon="-83.78035551827" />
+  <node id="596" action="modify" visible="true" version="1" lat="42.28315734791" lon="-83.78035438031" />
+  <node id="599" action="modify" visible="true" version="1" lat="42.28317523428" lon="-83.78035278529" />
+  <node id="602" action="modify" visible="true" version="1" lat="42.28318963424" lon="-83.78034972568" />
+  <node id="605" action="modify" visible="true" version="1" lat="42.28314529411" lon="-83.78031348007" />
+  <node id="609" action="modify" visible="true" version="1" lat="42.2831689824" lon="-83.78030862743" />
+  <node id="615" action="modify" visible="true" version="1" lat="42.28317872291" lon="-83.78030120313" />
+  <node id="620" action="modify" visible="true" version="1" lat="42.28318746842" lon="-83.78028792722" />
+  <node id="625" action="modify" visible="true" version="1" lat="42.28334470012" lon="-83.78040249423" />
+  <node id="627" action="modify" visible="true" version="1" lat="42.28332889182" lon="-83.78040178724" />
+  <node id="629" action="modify" visible="true" version="1" lat="42.28331380579" lon="-83.7804005739" />
+  <node id="631" action="modify" visible="true" version="1" lat="42.28328660813" lon="-83.78039566427" />
+  <node id="634" action="modify" visible="true" version="1" lat="42.28327241233" lon="-83.78038571064" />
+  <node id="637" action="modify" visible="true" version="1" lat="42.28324708045" lon="-83.78035066906" />
+  <node id="639" action="modify" visible="true" version="1" lat="42.28324089579" lon="-83.78032202493" />
+  <node id="641" action="modify" visible="true" version="1" lat="42.28323960151" lon="-83.78029569718" />
+  <node id="643" action="modify" visible="true" version="1" lat="42.28335224373" lon="-83.78043892508" />
+  <node id="645" action="modify" visible="true" version="1" lat="42.28333504594" lon="-83.78043747139" />
+  <node id="647" action="modify" visible="true" version="1" lat="42.2833182086" lon="-83.78043540044" />
+  <node id="649" action="modify" visible="true" version="1" lat="42.28329905725" lon="-83.78043404999" />
+  <node id="651" action="modify" visible="true" version="1" lat="42.28328200723" lon="-83.78043011553" />
+  <node id="653" action="modify" visible="true" version="1" lat="42.28325805368" lon="-83.78042048293" />
+  <node id="655" action="modify" visible="true" version="1" lat="42.28324136023" lon="-83.78040826905" />
+  <node id="657" action="modify" visible="true" version="1" lat="42.28322414954" lon="-83.78039055281" />
+  <node id="659" action="modify" visible="true" version="1" lat="42.28321225586" lon="-83.78037087887" />
+  <node id="664" action="delete" visible="true" version="1" lat="42.28333504516" lon="-83.7804362016" />
+  <node id="666" action="delete" visible="true" version="1" lat="42.2833096223" lon="-83.78043540569" />
+  <node id="668" action="delete" visible="true" version="1" lat="42.28328420142" lon="-83.78043462415" />
+  <node id="670" action="delete" visible="true" version="1" lat="42.28325878651" lon="-83.78043383723" />
+  <node id="672" action="delete" visible="true" version="1" lat="42.28323338157" lon="-83.78043302875" />
+  <node id="674" action="delete" visible="true" version="1" lat="42.28320798458" lon="-83.78043218343" />
+  <node id="676" action="delete" visible="true" version="1" lat="42.28318259158" lon="-83.780431295" />
+  <node id="678" action="delete" visible="true" version="1" lat="42.28315719922" lon="-83.78043035626" />
+  <node id="680" action="delete" visible="true" version="1" lat="42.28313180221" lon="-83.78042936093" />
+  <node id="682" action="delete" visible="true" version="1" lat="42.28333449753" lon="-83.78046763365" />
+  <node id="684" action="delete" visible="true" version="1" lat="42.28330908996" lon="-83.78046683864" />
+  <node id="686" action="delete" visible="true" version="1" lat="42.2832836724" lon="-83.7804660571" />
+  <node id="688" action="delete" visible="true" version="1" lat="42.28325824819" lon="-83.78046527018" />
+  <node id="690" action="delete" visible="true" version="1" lat="42.28323282197" lon="-83.7804644617" />
+  <node id="692" action="delete" visible="true" version="1" lat="42.28320739774" lon="-83.78046361548" />
+  <node id="694" action="delete" visible="true" version="1" lat="42.2831819735" lon="-83.78046272525" />
+  <node id="696" action="delete" visible="true" version="1" lat="42.28315654459" lon="-83.78046178472" />
+  <node id="698" action="delete" visible="true" version="1" lat="42.2831311077" lon="-83.78046078849" />
+  <node id="706" action="modify" visible="true" version="1" lat="42.28336183025" lon="-83.78048353606" />
+  <node id="710" action="modify" visible="true" version="1" lat="42.28333392135" lon="-83.78048899632" />
+  <node id="713" action="modify" visible="true" version="1" lat="42.28332127282" lon="-83.78049497673" />
+  <node id="716" action="modify" visible="true" version="1" lat="42.28327591696" lon="-83.78054262451" />
+  <node id="719" action="modify" visible="true" version="1" lat="42.2832700994" lon="-83.78055783086" />
+  <node id="722" action="modify" visible="true" version="1" lat="42.28335906184" lon="-83.78052738406" />
+  <node id="726" action="modify" visible="true" version="1" lat="42.28334726777" lon="-83.78052952811" />
+  <node id="733" action="modify" visible="true" version="1" lat="42.28333359655" lon="-83.78053187929" />
+  <node id="741" action="modify" visible="true" version="1" lat="42.2833318356" lon="-83.78053800758" />
+  <node id="744" action="delete" visible="true" version="1" lat="42.28328631152" lon="-83.78054265286" />
+  <node id="747" action="delete" visible="true" version="1" lat="42.28326112657" lon="-83.78054126226" />
+  <node id="750" action="delete" visible="true" version="1" lat="42.2832359416" lon="-83.78053987257" />
+  <node id="753" action="delete" visible="true" version="1" lat="42.28321075729" lon="-83.78053848288" />
+  <node id="756" action="delete" visible="true" version="1" lat="42.2831855723" lon="-83.78053709228" />
+  <node id="759" action="delete" visible="true" version="1" lat="42.28316038731" lon="-83.78053570259" />
+  <node id="760" action="modify" visible="true" version="1" lat="42.28313214832" lon="-83.78053456851" />
+  <node id="761" action="modify" visible="true" version="1" lat="42.28332060485" lon="-83.7805716401" />
+  <node id="764" action="delete" visible="true" version="1" lat="42.28328549805" lon="-83.78056957986" />
+  <node id="767" action="delete" visible="true" version="1" lat="42.2832603131" lon="-83.78056818926" />
+  <node id="770" action="delete" visible="true" version="1" lat="42.28323512813" lon="-83.78056679957" />
+  <node id="773" action="delete" visible="true" version="1" lat="42.28320994382" lon="-83.78056540988" />
+  <node id="776" action="delete" visible="true" version="1" lat="42.28318475883" lon="-83.78056401928" />
+  <node id="779" action="delete" visible="true" version="1" lat="42.28315957384" lon="-83.78056262959" />
+  <node id="780" action="modify" visible="true" version="1" lat="42.28314274568" lon="-83.78057155379" />
+  <node id="784" action="modify" visible="true" version="1" lat="42.28312375763" lon="-83.78053506474" />
+  <node id="787" action="delete" visible="true" version="1" lat="42.28314266642" lon="-83.78047298671" />
+  <node id="790" action="delete" visible="true" version="1" lat="42.28314371582" lon="-83.78044175318" />
+  <node id="793" action="delete" visible="true" version="1" lat="42.28314476589" lon="-83.78041052056" />
+  <node id="796" action="delete" visible="true" version="1" lat="42.2831458153" lon="-83.78037928703" />
+  <node id="799" action="delete" visible="true" version="1" lat="42.28314686536" lon="-83.78034805441" />
+  <node id="802" action="delete" visible="true" version="1" lat="42.28314791477" lon="-83.78031682088" />
+  <node id="803" action="modify" visible="true" version="1" lat="42.28313288609" lon="-83.7802896465" />
+  <node id="804" action="modify" visible="true" version="1" lat="42.28309637821" lon="-83.78052914647" />
+  <node id="807" action="delete" visible="true" version="1" lat="42.28312272843" lon="-83.7804717623" />
+  <node id="810" action="delete" visible="true" version="1" lat="42.28312377783" lon="-83.78044052878" />
+  <node id="813" action="delete" visible="true" version="1" lat="42.2831248279" lon="-83.78040929615" />
+  <node id="816" action="delete" visible="true" version="1" lat="42.2831258773" lon="-83.78037806263" />
+  <node id="819" action="delete" visible="true" version="1" lat="42.28312692737" lon="-83.78034683" />
+  <node id="822" action="delete" visible="true" version="1" lat="42.28312797677" lon="-83.78031559738" />
+  <node id="823" action="modify" visible="true" version="1" lat="42.28310203402" lon="-83.78028573989" />
+  <node id="827" action="modify" visible="true" version="1" lat="42.28318427813" lon="-83.78018739686" />
+  <node id="830" action="delete" visible="true" version="1" lat="42.28321970944" lon="-83.78009616141" />
+  <node id="833" action="delete" visible="true" version="1" lat="42.28324174621" lon="-83.78009746128" />
+  <node id="836" action="delete" visible="true" version="1" lat="42.28326378297" lon="-83.78009876204" />
+  <node id="839" action="delete" visible="true" version="1" lat="42.28328581972" lon="-83.7801000619" />
+  <node id="842" action="delete" visible="true" version="1" lat="42.28330785646" lon="-83.78010136266" />
+  <node id="845" action="delete" visible="true" version="1" lat="42.2833298932" lon="-83.78010266252" />
+  <node id="846" action="modify" visible="true" version="1" lat="42.28334071098" lon="-83.78019362096" />
+  <node id="847" action="modify" visible="true" version="1" lat="42.28318663637" lon="-83.78015041517" />
+  <node id="850" action="delete" visible="true" version="1" lat="42.2832205794" lon="-83.78006923711" />
+  <node id="853" action="delete" visible="true" version="1" lat="42.2832426155" lon="-83.78007053787" />
+  <node id="856" action="delete" visible="true" version="1" lat="42.28326465226" lon="-83.78007183773" />
+  <node id="859" action="delete" visible="true" version="1" lat="42.28328668901" lon="-83.78007313849" />
+  <node id="862" action="delete" visible="true" version="1" lat="42.28330872576" lon="-83.78007443835" />
+  <node id="865" action="delete" visible="true" version="1" lat="42.2833307625" lon="-83.78007573911" />
+  <node id="866" action="modify" visible="true" version="1" lat="42.28334158094" lon="-83.78015797948" />
+  <node id="870" action="modify" visible="true" version="1" lat="42.28334358695" lon="-83.7802903518" />
+  <node id="873" action="delete" visible="true" version="1" lat="42.28332666326" lon="-83.78034088495" />
+  <node id="876" action="delete" visible="true" version="1" lat="42.28332561386" lon="-83.78037633068" />
+  <node id="879" action="delete" visible="true" version="1" lat="42.28334366402" lon="-83.78041613409" />
+  <node id="882" action="delete" visible="true" version="1" lat="42.28334261462" lon="-83.78045157982" />
+  <node id="885" action="delete" visible="true" version="1" lat="42.28334230936" lon="-83.78048333751" />
+  <node id="888" action="delete" visible="true" version="1" lat="42.28334125996" lon="-83.78051878323" />
+  <node id="889" action="modify" visible="true" version="1" lat="42.28333892535" lon="-83.78054400982" />
+  <node id="890" action="modify" visible="true" version="1" lat="42.28336871856" lon="-83.78029981079" />
+  <node id="893" action="delete" visible="true" version="1" lat="42.28336965353" lon="-83.78034732645" />
+  <node id="896" action="delete" visible="true" version="1" lat="42.28336860413" lon="-83.78038277218" />
+  <node id="899" action="delete" visible="true" version="1" lat="42.28336755473" lon="-83.7804182179" />
+  <node id="902" action="delete" visible="true" version="1" lat="42.28336650533" lon="-83.78045366363" />
+  <node id="905" action="delete" visible="true" version="1" lat="42.28336545593" lon="-83.78048910935" />
+  <node id="908" action="delete" visible="true" version="1" lat="42.28336440654" lon="-83.78052455507" />
+  <node id="909" action="modify" visible="true" version="1" lat="42.28336529719" lon="-83.78054206941" />
+  <node id="914" action="delete" visible="true" version="1" lat="42.28314629115" lon="-83.78033545105" />
+  <node id="916" action="delete" visible="true" version="1" lat="42.28317168949" lon="-83.78033636643" />
+  <node id="918" action="delete" visible="true" version="1" lat="42.28319709579" lon="-83.78033729079" />
+  <node id="920" action="delete" visible="true" version="1" lat="42.28322251006" lon="-83.78033821786" />
+  <node id="922" action="delete" visible="true" version="1" lat="42.28324793229" lon="-83.78033914132" />
+  <node id="924" action="delete" visible="true" version="1" lat="42.28327334388" lon="-83.78034004772" />
+  <node id="926" action="delete" visible="true" version="1" lat="42.28329872289" lon="-83.7803409128" />
+  <node id="928" action="delete" visible="true" version="1" lat="42.28332405006" lon="-83.78034171051" />
+  <node id="930" action="delete" visible="true" version="1" lat="42.28334930676" lon="-83.78034241568" />
+  <node id="934" action="delete" visible="true" version="1" lat="42.28333394924" lon="-83.7804990666" />
+  <node id="936" action="delete" visible="true" version="1" lat="42.28330855762" lon="-83.78049827159" />
+  <node id="938" action="delete" visible="true" version="1" lat="42.28328314338" lon="-83.78049749005" />
+  <node id="940" action="delete" visible="true" version="1" lat="42.28325770986" lon="-83.78049670313" />
+  <node id="942" action="delete" visible="true" version="1" lat="42.28323226305" lon="-83.78049589375" />
+  <node id="944" action="delete" visible="true" version="1" lat="42.2832068109" lon="-83.78049504664" />
+  <node id="946" action="delete" visible="true" version="1" lat="42.28318135476" lon="-83.78049415551" />
+  <node id="948" action="delete" visible="true" version="1" lat="42.28315588996" lon="-83.78049321407" />
+  <node id="950" action="delete" visible="true" version="1" lat="42.28313053788" lon="-83.78048643253" />
+  <node id="954" action="delete" visible="true" version="1" lat="42.28331030086" lon="-83.78031310635">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="955" action="delete" visible="true" version="1" lat="42.28330963626" lon="-83.78031400467">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="956" action="delete" visible="true" version="1" lat="42.28331096545" lon="-83.78031220804">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="958" action="delete" visible="true" version="1" lat="42.28335926576" lon="-83.78049989035">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="959" action="delete" visible="true" version="1" lat="42.28335860116" lon="-83.78050078867">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="960" action="delete" visible="true" version="1" lat="42.28335993036" lon="-83.78049899204">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="962" action="delete" visible="true" version="1" lat="42.28318025152" lon="-83.78051546175">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="963" action="delete" visible="true" version="1" lat="42.28317958692" lon="-83.78051636007">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="964" action="delete" visible="true" version="1" lat="42.28318091612" lon="-83.78051456343">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="966" action="delete" visible="true" version="1" lat="42.28312096059" lon="-83.78033455183">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="967" action="delete" visible="true" version="1" lat="42.28312029599" lon="-83.78033545015">
+    <tag k="ele" v="5" />
+  </node>
+  <node id="968" action="delete" visible="true" version="1" lat="42.28312162519" lon="-83.78033365352">
+    <tag k="ele" v="5" />
+  </node>
+  <way id="7" action="modify" visible="true" version="1">
+    <nd ref="1" />
+    <nd ref="3" />
+  </way>
+  <way id="8" action="modify" visible="true" version="1">
+    <nd ref="4" />
+    <nd ref="6" />
+  </way>
+  <way id="13" action="modify" visible="true" version="1">
+    <nd ref="10" />
+    <nd ref="12" />
+  </way>
+  <way id="18" action="modify" visible="true" version="1">
+    <nd ref="15" />
+    <nd ref="17" />
+  </way>
+  <way id="23" action="modify" visible="true" version="1">
+    <nd ref="20" />
+    <nd ref="21" />
+    <nd ref="22" />
+  </way>
+  <way id="28" action="modify" visible="true" version="1">
+    <nd ref="25" />
+    <nd ref="27" />
+  </way>
+  <way id="46" action="modify" visible="true" version="1">
+    <nd ref="30" />
+    <nd ref="37" />
+  </way>
+  <way id="47" action="modify" visible="true" version="1">
+    <nd ref="38" />
+    <nd ref="41" />
+    <nd ref="42" />
+    <nd ref="-49001" />
+    <nd ref="-49000" />
+    <nd ref="43" />
+    <nd ref="45" />
+  </way>
+  <way id="61" action="modify" visible="true" version="1">
+    <nd ref="49" />
+    <nd ref="54" />
+  </way>
+  <way id="62" action="modify" visible="true" version="1">
+    <nd ref="55" />
+    <nd ref="57" />
+    <nd ref="58" />
+    <nd ref="59" />
+    <nd ref="60" />
+  </way>
+  <way id="78" action="modify" visible="true" version="1">
+    <nd ref="64" />
+    <nd ref="65" />
+    <nd ref="66" />
+    <nd ref="67" />
+    <nd ref="68" />
+    <nd ref="69" />
+    <nd ref="70" />
+  </way>
+  <way id="79" action="modify" visible="true" version="1">
+    <nd ref="71" />
+    <nd ref="72" />
+    <nd ref="-48998" />
+    <nd ref="-48999" />
+    <nd ref="73" />
+    <nd ref="74" />
+    <nd ref="75" />
+    <nd ref="77" />
+  </way>
+  <way id="87" action="modify" visible="true" version="1">
+    <nd ref="81" />
+    <nd ref="82" />
+    <nd ref="83" />
+  </way>
+  <way id="88" action="modify" visible="true" version="1">
+    <nd ref="84" />
+    <nd ref="85" />
+    <nd ref="86" />
+  </way>
+  <way id="93" action="modify" visible="true" version="1">
+    <nd ref="90" />
+    <nd ref="91" />
+    <nd ref="92" />
+  </way>
+  <way id="98" action="modify" visible="true" version="1">
+    <nd ref="95" />
+    <nd ref="96" />
+    <nd ref="97" />
+  </way>
+  <way id="103" action="modify" visible="true" version="1">
+    <nd ref="100" />
+    <nd ref="101" />
+    <nd ref="102" />
+  </way>
+  <way id="108" action="modify" visible="true" version="1">
+    <nd ref="105" />
+    <nd ref="107" />
+  </way>
+  <way id="120" action="modify" visible="true" version="1">
+    <nd ref="110" />
+    <nd ref="114" />
+  </way>
+  <way id="121" action="modify" visible="true" version="1">
+    <nd ref="115" />
+    <nd ref="-48997" />
+    <nd ref="-48996" />
+    <nd ref="-48995" />
+    <nd ref="-48994" />
+    <nd ref="-48993" />
+    <nd ref="-48992" />
+    <nd ref="-48991" />
+    <nd ref="-48990" />
+    <nd ref="116" />
+    <nd ref="118" />
+    <nd ref="119" />
+  </way>
+  <way id="129" action="modify" visible="true" version="1">
+    <nd ref="123" />
+    <nd ref="-49006" />
+    <nd ref="-49007" />
+    <nd ref="125" />
+  </way>
+  <way id="130" action="modify" visible="true" version="1">
+    <nd ref="126" />
+    <nd ref="-49005" />
+    <nd ref="-49004" />
+    <nd ref="128" />
+  </way>
+  <way id="135" action="modify" visible="true" version="1">
+    <nd ref="132" />
+    <nd ref="-49003" />
+    <nd ref="-49002" />
+    <nd ref="133" />
+    <nd ref="134" />
+  </way>
+  <way id="233" action="modify" visible="true" version="1">
+    <nd ref="37" />
+    <nd ref="145" />
+    <nd ref="-49042" />
+    <nd ref="-49043" />
+    <nd ref="154" />
+    <nd ref="163" />
+    <nd ref="-49045" />
+    <nd ref="172" />
+    <nd ref="-49044" />
+    <nd ref="181" />
+    <nd ref="81" />
+  </way>
+  <way id="234" action="modify" visible="true" version="1">
+    <nd ref="45" />
+    <nd ref="198" />
+    <nd ref="-49038" />
+    <nd ref="-49039" />
+    <nd ref="211" />
+    <nd ref="224" />
+    <nd ref="-49040" />
+    <nd ref="-49041" />
+    <nd ref="84" />
+  </way>
+  <way id="242" action="modify" visible="true" version="1">
+    <nd ref="70" />
+    <nd ref="125" />
+  </way>
+  <way id="243" action="modify" visible="true" version="1">
+    <nd ref="77" />
+    <nd ref="132" />
+  </way>
+  <way id="341" action="modify" visible="true" version="1">
+    <nd ref="114" />
+    <nd ref="-49023" />
+    <nd ref="-49022" />
+    <nd ref="253" />
+    <nd ref="-49021" />
+    <nd ref="-49020" />
+    <nd ref="262" />
+    <nd ref="271" />
+    <nd ref="280" />
+    <nd ref="289" />
+    <nd ref="20" />
+  </way>
+  <way id="342" action="modify" visible="true" version="1">
+    <nd ref="119" />
+    <nd ref="308" />
+    <nd ref="323" />
+    <nd ref="-49008" />
+    <nd ref="338" />
+    <nd ref="-49009" />
+    <nd ref="25" />
+  </way>
+  <way id="348" action="modify" visible="true" version="1">
+    <nd ref="125" />
+    <nd ref="30" />
+  </way>
+  <way id="349" action="modify" visible="true" version="1">
+    <nd ref="128" />
+    <nd ref="38" />
+  </way>
+  <way id="387" action="modify" visible="true" version="1">
+    <nd ref="114" />
+    <nd ref="64" />
+  </way>
+  <way id="388" action="modify" visible="true" version="1">
+    <nd ref="119" />
+    <nd ref="71" />
+  </way>
+  <way id="426" action="modify" visible="true" version="1">
+    <nd ref="114" />
+    <nd ref="391" />
+    <nd ref="393" />
+    <nd ref="395" />
+    <nd ref="397" />
+    <nd ref="399" />
+    <nd ref="401" />
+    <nd ref="403" />
+    <nd ref="405" />
+    <nd ref="407" />
+    <nd ref="90" />
+  </way>
+  <way id="427" action="modify" visible="true" version="1">
+    <nd ref="119" />
+    <nd ref="-49056" />
+    <nd ref="409" />
+    <nd ref="-49055" />
+    <nd ref="411" />
+    <nd ref="413" />
+    <nd ref="415" />
+    <nd ref="417" />
+    <nd ref="-49031" />
+    <nd ref="419" />
+    <nd ref="421" />
+    <nd ref="423" />
+    <nd ref="425" />
+    <nd ref="81" />
+  </way>
+  <way id="465" action="modify" visible="true" version="1">
+    <nd ref="37" />
+    <nd ref="49" />
+  </way>
+  <way id="466" action="modify" visible="true" version="1">
+    <nd ref="45" />
+    <nd ref="55" />
+  </way>
+  <way id="504" action="modify" visible="true" version="1">
+    <nd ref="37" />
+    <nd ref="469" />
+    <nd ref="-49046" />
+    <nd ref="471" />
+    <nd ref="-49052" />
+    <nd ref="-49047" />
+    <nd ref="473" />
+    <nd ref="475" />
+    <nd ref="478" />
+    <nd ref="480" />
+    <nd ref="-49053" />
+    <nd ref="482" />
+    <nd ref="-49054" />
+    <nd ref="484" />
+    <nd ref="17" />
+  </way>
+  <way id="505" action="modify" visible="true" version="1">
+    <nd ref="45" />
+    <nd ref="487" />
+    <nd ref="-49049" />
+    <nd ref="-49050" />
+    <nd ref="-49051" />
+    <nd ref="489" />
+    <nd ref="491" />
+    <nd ref="493" />
+    <nd ref="-49048" />
+    <nd ref="495" />
+    <nd ref="497" />
+    <nd ref="499" />
+    <nd ref="501" />
+    <nd ref="-49019" />
+    <nd ref="503" />
+    <nd ref="20" />
+  </way>
+  <way id="543" action="modify" visible="true" version="1">
+    <nd ref="90" />
+    <nd ref="508" />
+    <nd ref="-49032" />
+    <nd ref="-49033" />
+    <nd ref="510" />
+    <nd ref="512" />
+    <nd ref="514" />
+    <nd ref="516" />
+    <nd ref="519" />
+    <nd ref="521" />
+    <nd ref="523" />
+    <nd ref="64" />
+  </way>
+  <way id="544" action="modify" visible="true" version="1">
+    <nd ref="97" />
+    <nd ref="526" />
+    <nd ref="528" />
+    <nd ref="530" />
+    <nd ref="532" />
+    <nd ref="534" />
+    <nd ref="536" />
+    <nd ref="538" />
+    <nd ref="540" />
+    <nd ref="542" />
+    <nd ref="-49037" />
+    <nd ref="-49036" />
+    <nd ref="-49035" />
+    <nd ref="71" />
+  </way>
+  <way id="582" action="modify" visible="true" version="1">
+    <nd ref="97" />
+    <nd ref="17" />
+  </way>
+  <way id="583" action="modify" visible="true" version="1">
+    <nd ref="102" />
+    <nd ref="20" />
+  </way>
+  <way id="621" action="modify" visible="true" version="1">
+    <nd ref="102" />
+    <nd ref="589" />
+    <nd ref="593" />
+    <nd ref="596" />
+    <nd ref="599" />
+    <nd ref="602" />
+    <nd ref="-49027" />
+    <nd ref="-49028" />
+    <nd ref="-49029" />
+    <nd ref="-49030" />
+    <nd ref="49" />
+  </way>
+  <way id="622" action="modify" visible="true" version="1">
+    <nd ref="107" />
+    <nd ref="-49026" />
+    <nd ref="-49025" />
+    <nd ref="605" />
+    <nd ref="-49024" />
+    <nd ref="609" />
+    <nd ref="615" />
+    <nd ref="620" />
+    <nd ref="55" />
+  </way>
+  <way id="660" action="modify" visible="true" version="1">
+    <nd ref="17" />
+    <nd ref="625" />
+    <nd ref="627" />
+    <nd ref="629" />
+    <nd ref="-49034" />
+    <nd ref="631" />
+    <nd ref="634" />
+    <nd ref="-49057" />
+    <nd ref="637" />
+    <nd ref="639" />
+    <nd ref="641" />
+    <nd ref="49" />
+  </way>
+  <way id="661" action="modify" visible="true" version="1">
+    <nd ref="12" />
+    <nd ref="643" />
+    <nd ref="645" />
+    <nd ref="647" />
+    <nd ref="649" />
+    <nd ref="651" />
+    <nd ref="653" />
+    <nd ref="655" />
+    <nd ref="657" />
+    <nd ref="659" />
+    <nd ref="-49058" />
+    <nd ref="-49059" />
+    <nd ref="55" />
+  </way>
+  <way id="699" action="modify" visible="true" version="1">
+    <nd ref="12" />
+    <nd ref="90" />
+  </way>
+  <way id="700" action="modify" visible="true" version="1">
+    <nd ref="3" />
+    <nd ref="81" />
+  </way>
+  <way id="738" action="modify" visible="true" version="1">
+    <nd ref="3" />
+    <nd ref="706" />
+    <nd ref="-49014" />
+    <nd ref="710" />
+    <nd ref="713" />
+    <nd ref="-49017" />
+    <nd ref="-49016" />
+    <nd ref="-49015" />
+    <nd ref="716" />
+    <nd ref="719" />
+    <nd ref="-49018" />
+    <nd ref="64" />
+  </way>
+  <way id="739" action="modify" visible="true" version="1">
+    <nd ref="6" />
+    <nd ref="722" />
+    <nd ref="726" />
+    <nd ref="733" />
+    <nd ref="-49010" />
+    <nd ref="-49011" />
+    <nd ref="-49012" />
+    <nd ref="-49013" />
+    <nd ref="71" />
+  </way>
+  <way id="781" action="modify" visible="true" version="1">
+    <nd ref="741" />
+    <nd ref="760" />
+  </way>
+  <way id="782" action="modify" visible="true" version="1">
+    <nd ref="761" />
+    <nd ref="780" />
+  </way>
+  <way id="824" action="modify" visible="true" version="1">
+    <nd ref="784" />
+    <nd ref="803" />
+  </way>
+  <way id="825" action="modify" visible="true" version="1">
+    <nd ref="804" />
+    <nd ref="823" />
+  </way>
+  <way id="867" action="modify" visible="true" version="1">
+    <nd ref="827" />
+    <nd ref="846" />
+  </way>
+  <way id="868" action="modify" visible="true" version="1">
+    <nd ref="847" />
+    <nd ref="866" />
+  </way>
+  <way id="910" action="modify" visible="true" version="1">
+    <nd ref="870" />
+    <nd ref="889" />
+  </way>
+  <way id="911" action="modify" visible="true" version="1">
+    <nd ref="890" />
+    <nd ref="909" />
+  </way>
+  <way id="931" action="modify" visible="true" version="1">
+    <nd ref="107" />
+    <nd ref="25" />
+  </way>
+  <way id="951" action="modify" visible="true" version="1">
+    <nd ref="6" />
+    <nd ref="84" />
+  </way>
+  <way id="953" action="modify" visible="true" version="1">
+    <nd ref="37" />
+    <nd ref="45" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="957" action="modify" visible="true" version="1">
+    <nd ref="90" />
+    <nd ref="107" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="961" action="modify" visible="true" version="1">
+    <nd ref="114" />
+    <nd ref="119" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="965" action="modify" visible="true" version="1">
+    <nd ref="17" />
+    <nd ref="6" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="969" action="modify" visible="true" version="1">
+    <nd ref="37" />
+    <nd ref="45" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="971" action="modify" visible="true" version="1">
+    <nd ref="90" />
+    <nd ref="97" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="973" action="modify" visible="true" version="1">
+    <nd ref="97" />
+    <nd ref="107" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="975" action="modify" visible="true" version="1">
+    <nd ref="114" />
+    <nd ref="119" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="977" action="modify" visible="true" version="1">
+    <nd ref="17" />
+    <nd ref="12" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="979" action="modify" visible="true" version="1">
+    <nd ref="12" />
+    <nd ref="6" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="981" action="delete" visible="true" version="1">
+  </way>
+  <way id="983" action="delete" visible="true" version="1">
+  </way>
+  <way id="985" action="delete" visible="true" version="1">
+  </way>
+  <way id="987" action="delete" visible="true" version="1">
+  </way>
+  <way id="4006" action="modify" visible="true" version="1">
+    <nd ref="741" />
+    <nd ref="761" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4007" action="modify" visible="true" version="1">
+    <nd ref="741" />
+    <nd ref="761" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4009" action="modify" visible="true" version="1">
+    <nd ref="760" />
+    <nd ref="780" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4010" action="modify" visible="true" version="1">
+    <nd ref="760" />
+    <nd ref="780" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4012" action="modify" visible="true" version="1">
+    <nd ref="784" />
+    <nd ref="804" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4013" action="modify" visible="true" version="1">
+    <nd ref="784" />
+    <nd ref="804" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4015" action="modify" visible="true" version="1">
+    <nd ref="803" />
+    <nd ref="823" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4016" action="modify" visible="true" version="1">
+    <nd ref="803" />
+    <nd ref="823" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4018" action="modify" visible="true" version="1">
+    <nd ref="827" />
+    <nd ref="847" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4019" action="modify" visible="true" version="1">
+    <nd ref="827" />
+    <nd ref="847" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4021" action="modify" visible="true" version="1">
+    <nd ref="846" />
+    <nd ref="866" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4022" action="modify" visible="true" version="1">
+    <nd ref="846" />
+    <nd ref="866" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4024" action="modify" visible="true" version="1">
+    <nd ref="870" />
+    <nd ref="890" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4025" action="modify" visible="true" version="1">
+    <nd ref="870" />
+    <nd ref="890" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <way id="4027" action="modify" visible="true" version="1">
+    <nd ref="889" />
+    <nd ref="909" />
+    <tag k="type" v="traffic_light" />
+  </way>
+  <way id="4028" action="modify" visible="true" version="1">
+    <nd ref="889" />
+    <nd ref="909" />
+    <tag k="type" v="stop_line" />
+  </way>
+  <relation id="9" action="modify" visible="true" version="1">
+    <member type="way" ref="8" role="right" />
+    <member type="way" ref="7" role="left" />
+    <member type="relation" ref="4005" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="14" action="modify" visible="true" version="1">
+    <member type="way" ref="7" role="right" />
+    <member type="way" ref="13" role="left" />
+    <member type="relation" ref="4005" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="19" action="modify" visible="true" version="1">
+    <member type="way" ref="13" role="right" />
+    <member type="way" ref="18" role="left" />
+    <member type="relation" ref="4004" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="24" action="modify" visible="true" version="1">
+    <member type="way" ref="23" role="right" />
+    <member type="way" ref="18" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="29" action="modify" visible="true" version="1">
+    <member type="way" ref="28" role="right" />
+    <member type="way" ref="23" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="48" action="modify" visible="true" version="1">
+    <member type="way" ref="47" role="right" />
+    <member type="way" ref="46" role="left" />
+    <member type="relation" ref="4000" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="63" action="modify" visible="true" version="1">
+    <member type="way" ref="62" role="right" />
+    <member type="way" ref="61" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="80" action="modify" visible="true" version="1">
+    <member type="way" ref="79" role="right" />
+    <member type="way" ref="78" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="89" action="modify" visible="true" version="1">
+    <member type="way" ref="88" role="right" />
+    <member type="way" ref="87" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="94" action="modify" visible="true" version="1">
+    <member type="way" ref="87" role="right" />
+    <member type="way" ref="93" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="99" action="modify" visible="true" version="1">
+    <member type="way" ref="98" role="right" />
+    <member type="way" ref="93" role="left" />
+    <member type="relation" ref="4001" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="104" action="modify" visible="true" version="1">
+    <member type="way" ref="103" role="right" />
+    <member type="way" ref="98" role="left" />
+    <member type="relation" ref="4002" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="109" action="modify" visible="true" version="1">
+    <member type="way" ref="108" role="right" />
+    <member type="way" ref="103" role="left" />
+    <member type="relation" ref="4002" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="122" action="modify" visible="true" version="1">
+    <member type="way" ref="121" role="right" />
+    <member type="way" ref="120" role="left" />
+    <member type="relation" ref="4003" role="regulatory_element" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="131" action="modify" visible="true" version="1">
+    <member type="way" ref="130" role="right" />
+    <member type="way" ref="129" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="136" action="modify" visible="true" version="1">
+    <member type="way" ref="135" role="right" />
+    <member type="way" ref="129" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="235" action="modify" visible="true" version="1">
+    <member type="way" ref="234" role="right" />
+    <member type="way" ref="233" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="right" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="244" action="modify" visible="true" version="1">
+    <member type="way" ref="243" role="right" />
+    <member type="way" ref="242" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="343" action="modify" visible="true" version="1">
+    <member type="way" ref="342" role="right" />
+    <member type="way" ref="341" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="right" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="350" action="modify" visible="true" version="1">
+    <member type="way" ref="349" role="right" />
+    <member type="way" ref="348" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="389" action="modify" visible="true" version="1">
+    <member type="way" ref="388" role="right" />
+    <member type="way" ref="387" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="428" action="modify" visible="true" version="1">
+    <member type="way" ref="427" role="right" />
+    <member type="way" ref="426" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="left" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="467" action="modify" visible="true" version="1">
+    <member type="way" ref="466" role="right" />
+    <member type="way" ref="465" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="506" action="modify" visible="true" version="1">
+    <member type="way" ref="505" role="right" />
+    <member type="way" ref="504" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="left" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="545" action="modify" visible="true" version="1">
+    <member type="way" ref="544" role="right" />
+    <member type="way" ref="543" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="left" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="584" action="modify" visible="true" version="1">
+    <member type="way" ref="583" role="right" />
+    <member type="way" ref="582" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="623" action="modify" visible="true" version="1">
+    <member type="way" ref="622" role="right" />
+    <member type="way" ref="621" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="right" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="662" action="modify" visible="true" version="1">
+    <member type="way" ref="661" role="right" />
+    <member type="way" ref="660" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="left" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="701" action="modify" visible="true" version="1">
+    <member type="way" ref="700" role="right" />
+    <member type="way" ref="699" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="740" action="modify" visible="true" version="1">
+    <member type="way" ref="739" role="right" />
+    <member type="way" ref="738" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="turn_direction" v="right" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="4008" action="modify" visible="true" version="1">
+    <member type="way" ref="4006" role="refers" />
+    <member type="way" ref="4007" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4011" action="modify" visible="true" version="1">
+    <member type="way" ref="4009" role="refers" />
+    <member type="way" ref="4010" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="783" action="modify" visible="true" version="1">
+    <member type="way" ref="782" role="right" />
+    <member type="way" ref="781" role="left" />
+    <tag k="subtype" v="crosswalk" />
+    <tag k="type" v="lanelet" />
+    <member type="relation" ref="4008" role="regulatory_element" />
+    <member type="relation" ref="4011" role="regulatory_element" />
+  </relation>
+  <relation id="4014" action="modify" visible="true" version="1">
+    <member type="way" ref="4012" role="refers" />
+    <member type="way" ref="4013" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4017" action="modify" visible="true" version="1">
+    <member type="way" ref="4015" role="refers" />
+    <member type="way" ref="4016" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="826" action="modify" visible="true" version="1">
+    <member type="way" ref="825" role="right" />
+    <member type="way" ref="824" role="left" />
+    <tag k="subtype" v="crosswalk" />
+    <tag k="type" v="lanelet" />
+    <member type="relation" ref="4014" role="regulatory_element" />
+    <member type="relation" ref="4017" role="regulatory_element" />
+  </relation>
+  <relation id="4020" action="modify" visible="true" version="1">
+    <member type="way" ref="4018" role="refers" />
+    <member type="way" ref="4019" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4023" action="modify" visible="true" version="1">
+    <member type="way" ref="4021" role="refers" />
+    <member type="way" ref="4022" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="869" action="modify" visible="true" version="1">
+    <member type="way" ref="868" role="right" />
+    <member type="way" ref="867" role="left" />
+    <tag k="subtype" v="crosswalk" />
+    <tag k="type" v="lanelet" />
+    <member type="relation" ref="4020" role="regulatory_element" />
+    <member type="relation" ref="4023" role="regulatory_element" />
+  </relation>
+  <relation id="4026" action="modify" visible="true" version="1">
+    <member type="way" ref="4024" role="refers" />
+    <member type="way" ref="4025" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4029" action="modify" visible="true" version="1">
+    <member type="way" ref="4027" role="refers" />
+    <member type="way" ref="4028" role="ref_line" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="912" action="modify" visible="true" version="1">
+    <member type="way" ref="911" role="right" />
+    <member type="way" ref="910" role="left" />
+    <tag k="subtype" v="crosswalk" />
+    <tag k="type" v="lanelet" />
+    <member type="relation" ref="4026" role="regulatory_element" />
+    <member type="relation" ref="4029" role="regulatory_element" />
+  </relation>
+  <relation id="932" action="modify" visible="true" version="1">
+    <member type="way" ref="931" role="right" />
+    <member type="way" ref="583" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="952" action="modify" visible="true" version="1">
+    <member type="way" ref="951" role="right" />
+    <member type="way" ref="700" role="left" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="intersection" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="970" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="972" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="974" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="976" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="978" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="980" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="982" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="984" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="986" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="988" action="delete" visible="true" version="1">
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4000" action="modify" visible="true" version="1">
+    <member type="way" ref="953" role="ref_line" />
+    <member type="way" ref="969" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4001" action="modify" visible="true" version="1">
+    <member type="way" ref="957" role="ref_line" />
+    <member type="way" ref="971" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4002" action="modify" visible="true" version="1">
+    <member type="way" ref="957" role="ref_line" />
+    <member type="way" ref="973" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4003" action="modify" visible="true" version="1">
+    <member type="way" ref="961" role="ref_line" />
+    <member type="way" ref="975" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4004" action="modify" visible="true" version="1">
+    <member type="way" ref="965" role="ref_line" />
+    <member type="way" ref="977" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+  <relation id="4005" action="modify" visible="true" version="1">
+    <member type="way" ref="965" role="ref_line" />
+    <member type="way" ref="979" role="refers" />
+    <tag k="subtype" v="traffic_light" />
+    <tag k="type" v="regulatory_element" />
+  </relation>
+</osm>

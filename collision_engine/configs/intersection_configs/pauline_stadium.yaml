@@ -1,0 +1,19 @@
+intersection:
+  id: 65_PAULINE_STAD
+  name: Stadium Pl & Pauline Blvd
+  type: intersection
+map:
+  geofence:
+  - -30
+  - -30
+  - 30
+  - 30
+traffic_rule:
+  speed_limit: 15.6464
+tscbm:
+  index: []
+  latency: 0.0
+  overlap_index: []
+  traffic_light_list: []
+spat:
+  state_name_to_signalGroup: {}
