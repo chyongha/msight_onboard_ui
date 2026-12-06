@@ -56,6 +56,7 @@ UDP_ICA_PORT = _int('UDP_ICA_PORT', 3436)
 UDP_RSA_PORT = _int('UDP_RSA_PORT', 3434)
 UDP_SDSM_PORT = _int('UDP_SDSM_PORT', 3435)
 EGO_UDP_PORT = _int('EGO_UDP_PORT', 4003)      # this car's GPS, from gps_bridge.py
+GPS_TARGET_HOST = _str('GPS_TARGET_HOST', '127.0.0.1')  # gps_bridge.py sends fixes here (the backend's IP)
 
 # --- Logging ----------------------------------------------------------------
 DEBUG_HEX = _bool('DEBUG_HEX', True)           # print the first bytes of every packet received
@@ -68,7 +69,7 @@ EGO_FRESH_S = _float('EGO_FRESH_S', 10)
 
 # --- Collision prediction (SDSM objects vs this car) ------------------------
 COLLISION_PREDICTION = _bool('COLLISION_PREDICTION', True)
-# right_turn = the lab's map-based algorithm (right_turn_conflict.py, needs lanelet2)
+# right_turn = the lab's map-based algorithm (turn_conflict.py, needs lanelet2)
 # simple     = straight-line prediction, no map (conflict.py)
 COLLISION_MODE = _str('COLLISION_MODE', 'right_turn')
 # right_turn mode: the lab's algorithm, lane maps and per-site configs
@@ -77,6 +78,13 @@ COLLISION_LOCATION = _str('COLLISION_LOCATION', 'auto')       # auto = nearest m
 COLLISION_SITE_RADIUS_M = _float('COLLISION_SITE_RADIUS_M', 150)  # how close to an intersection's map origin counts as "at" it
 COLLISION_SOURCE = _str('COLLISION_SOURCE', 'ouster')          # only this sensor's SDSM is used: ouster, derq or msight
 COLLISION_EGO_MATCH_M = _float('COLLISION_EGO_MATCH_M', 5.0)   # SDSM vehicle within this of our GPS = this car
+# ego = warn only when this car is the one turning right into a pedestrian
+# all  = also warn ("NEARBY") when any other SDSM vehicle is; still needs this car's
+#        GPS (or COLLISION_LOCATION) to know which intersection it is
+COLLISION_SCOPE = _str('COLLISION_SCOPE', 'ego')
+# 1 = also predict left turns (vehicles on a left-turn lanelet or in a dedicated
+# left-turn lane) and warn about pedestrians in their path, like right turns
+COLLISION_LEFT_TURN = _bool('COLLISION_LEFT_TURN', False)
 # simple mode only
 COLLISION_HORIZON_S = _float('COLLISION_HORIZON_S', 5.0)       # how far ahead to predict
 COLLISION_DT_S = _float('COLLISION_DT_S', 0.1)                 # prediction time step

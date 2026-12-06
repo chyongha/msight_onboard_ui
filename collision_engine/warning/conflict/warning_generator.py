@@ -150,18 +150,23 @@ class WarningEngine:
                         vehicle_lane_ids[ru.traj_id] = lane_id
                     movement = getattr(ru, 'movement', None)
                     if movement != BehaviorType.STOP:
-                        rt_pts = next(
-                            (p.points for p in predicted_paths if p.route_type == 'right_turn'),
-                            None,
-                        )
-                        if rt_pts:
+                        # msight_onboard_ui: left-turn paths too (only produced when the
+                        # predictor's predict_left_turns option is on); the conflict
+                        # check itself works on any turning path
+                        for rtype in ('right_turn', 'left_turn'):
+                            rt_pts = next(
+                                (p.points for p in predicted_paths if p.route_type == rtype),
+                                None,
+                            )
+                            if not rt_pts:
+                                continue
                             # Blocking candidates must be on the same lane or a successor
                             blocking_lane_ids: set = set()
                             if lane_id is not None and self._map_obj is not None:
                                 blocking_lane_ids.add(lane_id)
                                 for s in self._map_obj.get_successors(lane_id):
                                     blocking_lane_ids.add(s)
-                            veh_rt_trajs.append((ru.traj_id, 'right_turn', rt_pts, blocking_lane_ids))
+                            veh_rt_trajs.append((ru.traj_id, rtype, rt_pts, blocking_lane_ids))
                     veh_positions[ru.traj_id] = (ru.x, ru.y)
                     veh_sizes[ru.traj_id] = (
                         ru.length if ru.length is not None else self._veh_dims[0],

@@ -152,8 +152,11 @@ class LaneCenterlinePredictor:
         chain_depth: int = 10,
         turning_speed_threshold: float = 5.0,
         min_pred_speed: float = 4.5,
+        predict_left_turns: bool = False,
     ):
         self._map = map_obj
+        # msight_onboard_ui: optional left-turn paths (see predict_for_vehicle)
+        self._predict_left = predict_left_turns
         self._MAX_SNAP_DIST = max_snap_dist
         self._HEADING_TOLERANCE = math.radians(heading_tolerance_deg)
         self._CHAIN_DEPTH = chain_depth
@@ -191,6 +194,19 @@ class LaneCenterlinePredictor:
             self._rt_by_approach.setdefault(tid, []).append(route)
             self._turning_lids.add(tid)
 
+        # msight_onboard_ui: the same index for left_turn_routes. Left paths are
+        # only predicted where the turn is certain: on the turning lanelet itself,
+        # or on an approach lanelet whose every successor is a left-turn lanelet
+        # (a dedicated left-turn lane; 53 of the 56 such lanes across the 15 maps).
+        self._lt_by_approach: Dict[int, List[dict]] = {}
+        self._lt_turning_lids: set = set()
+        for route in getattr(map_obj, "left_turn_routes", []):
+            for lid in route["approach_lanelets"]:
+                self._lt_by_approach.setdefault(lid, []).append(route)
+            tid = route["turning_lanelet"]
+            self._lt_by_approach.setdefault(tid, []).append(route)
+            self._lt_turning_lids.add(tid)
+
     # ------------------------------------------------------------------ #
     # Public API
     # ------------------------------------------------------------------ #
@@ -225,6 +241,13 @@ class LaneCenterlinePredictor:
         if not succs:
             return False
         return all(s in self._turning_lids for s in succs)
+
+    def is_left_turn_certain(self, lanelet_id: int) -> bool:
+        """msight_onboard_ui: True on a left-turn lanelet, or a lane leading only into one."""
+        if lanelet_id in self._lt_turning_lids:
+            return True
+        succs = self._map.get_successors(lanelet_id)
+        return bool(succs) and all(s in self._lt_turning_lids for s in succs)
 
     def lanelet_heading_at(self, local_x: float, local_y: float, lanelet_id: int) -> Optional[float]:
         """
@@ -267,6 +290,20 @@ class LaneCenterlinePredictor:
         """
         speed = max(abs(kf_speed), self._MIN_PRED_SPEED)
         paths: List[PredictedPath] = []
+
+        # msight_onboard_ui: a vehicle that can only be turning left gets its
+        # left-turn path(s) and nothing else
+        if self._predict_left and self.is_left_turn_certain(lanelet_id):
+            for route in self._lt_by_approach.get(lanelet_id, []):
+                polyline = self._rt_polyline(lanelet_id, route)  # same chain logic works for either turn
+                if len(polyline) < 2:
+                    continue
+                cum = _cum_lengths(polyline)
+                start_s = _project_onto_polyline(local_x, local_y, polyline, cum)
+                pts = _walk_polyline(polyline, cum, start_s, speed, horizon, dt, kf_vel_x, kf_vel_y)
+                paths.append(PredictedPath(route_type="left_turn", points=pts))
+            if paths:
+                return paths
 
         is_approach = lanelet_id in self._approach_lids
         rt_only = self.is_right_turn_only(lanelet_id)

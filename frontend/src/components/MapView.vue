@@ -17,7 +17,7 @@ const props = defineProps({
   settings: { type: Object, required: true }, // { followEgo, showGpsBox, showSdsmBox, showLegend, showWarningRange } - see App.vue
   goToTarget: { type: Object, default: null }, // { lat, lon, requestedAt } - jump the map here (the 'go to intersection' menu)
   sdsmFrame: { type: Object, default: null }, // latest SDSM sensor frame - { source_id, equipment_type, lat, lon, objects[] } or null - shown whenever present, no separate toggle (App.vue's view mode controls whether the map itself renders at all)
-  conflicts: { type: Array, default: () => [] }, // active collision predictions, most urgent first - [{ vruId, point: {lat, lon}, warningCircle, ttc }] (see useSocket.js)
+  conflicts: { type: Array, default: () => [] }, // active collision predictions, most urgent first - [{ key, vruId, vehicleId, involvesYou, point: {lat, lon}, warningCircle, ttc }] (see useSocket.js)
 })
 const emit = defineEmits(['stop-following'])
 
@@ -47,6 +47,9 @@ const SDSM_STATION_COLOR = '#888888'
 // collision prediction: the at-risk object turns this color, your car gets an
 // outline in it, and an X marks where they're predicted to meet
 const CONFLICT_COLOR = '#cc0000'
+// a predicted collision between two OTHER road users (COLLISION_SCOPE=all):
+// orange instead of red, matching the NEARBY card (--color-nearby)
+const NEARBY_COLOR = '#e07b00'
 
 // vehicles are drawn to scale: SDSM's own size when it has one, else these
 const DEFAULT_VEHICLE_SIZE_M = { length: 4.5, width: 1.8 }
@@ -58,6 +61,7 @@ const MIN_VEHICLE_LENGTH_PX = 14 // still visible when zoomed out
 const legendItems = [
   { color: ALERT_FILL_COLOR, label: 'Alert location (ICA/RSA)' },
   { color: CONFLICT_COLOR, label: 'Predicted collision', shape: 'x' },
+  { color: NEARBY_COLOR, label: 'Nearby collision (others)', shape: 'x' },
   { color: '#ff4400', label: 'Warning range', shape: 'ring' },
   { color: EGO_COLOR, label: 'You (GPS)', shape: 'rect', see: true },
   { color: SDSM_CATEGORY_COLOR.vehicle, label: 'SDSM vehicle', shape: 'rect', see: true },
@@ -74,8 +78,8 @@ let alertMarker = null // single red circle marking the most recent alert's loca
 let hasCenteredOnAlert = false // true after the map has auto-centered on an alert once — prevents re-centering (and fighting your manual panning) on every later alert
 const sdsmObjectMarkers = {} // SDSM detected-object markers
 const sdsmObjectShapes = {} // object id -> the shape its current icon was built for (rebuilt when it changes)
-const conflictMarkers = {} // vru id -> X marker at the predicted collision point
-const warningRangeCircles = {} // vru id -> msight_warning_app-style warning range circle
+const conflictMarkers = {} // conflict key (vehicle + vru) -> X marker at the predicted collision point
+const warningRangeCircles = {} // conflict key (vehicle + vru) -> msight_warning_app-style warning range circle
 // msight_warning_app's warning range style (realtime_plot.py)
 const WARNING_RANGE_STYLE = { color: '#ff4400', fillColor: '#ff4400', opacity: 0.9, fillOpacity: 0.12, weight: 1.5, dashArray: '6 4', interactive: false }
 let sdsmStationMarker = null // the SDSM reporting station itself (refPos) - a fixed sensor location, not a detected object
@@ -225,16 +229,26 @@ function buildVehicleIcon(color, lengthM, widthM, lat) {
   })
 }
 
-// red at-risk object + red outline on your car while a collision is predicted
+// while a collision is predicted:
+//   your own (CONFLICT): the at-risk VRU turns red and your car gets a red outline
+//   nearby (NEARBY, two other road users): that VRU turns orange and the other
+//   SDSM vehicle gets an orange outline
 function applyConflictStyling() {
   if (!map) return
-  const atRisk = new Set(props.conflicts.map((c) => c.vruId))
+  const mine = props.conflicts.filter((c) => c.involvesYou)
+  const nearby = props.conflicts.filter((c) => !c.involvesYou)
+  const vruMine = new Set(mine.map((c) => c.vruId))
+  const vruNearby = new Set(nearby.map((c) => c.vruId))
+  const vehNearby = new Set(nearby.map((c) => c.vehicleId))
   Object.entries(sdsmObjectMarkers).forEach(([id, marker]) => {
-    marker.getElement()?.classList.toggle('conflict-vru', atRisk.has(Number(id)))
-    if (atRisk.has(Number(id))) marker.setZIndexOffset(500)
-    else marker.setZIndexOffset(0)
+    const n = Number(id)
+    const el = marker.getElement()
+    el?.classList.toggle('conflict-vru', vruMine.has(n))
+    el?.classList.toggle('conflict-vru-nearby', !vruMine.has(n) && vruNearby.has(n))
+    el?.classList.toggle('conflict-veh-nearby', vehNearby.has(n))
+    marker.setZIndexOffset(vruMine.has(n) || vruNearby.has(n) || vehNearby.has(n) ? 500 : 0)
   })
-  egoMarker?.getElement()?.classList.toggle('conflict-ego', props.conflicts.length > 0)
+  egoMarker?.getElement()?.classList.toggle('conflict-ego', mine.length > 0)
 }
 
 // an X at each predicted collision point, labelled with the time left
@@ -243,18 +257,19 @@ function updateConflictMarkers() {
   const active = new Set()
   props.conflicts.forEach((conflict) => {
     if (!conflict.point || typeof conflict.point.lat !== 'number') return
-    active.add(conflict.vruId)
+    active.add(conflict.key)
     const latlng = [conflict.point.lat, conflict.point.lon]
-    let marker = conflictMarkers[conflict.vruId]
+    const color = conflict.involvesYou ? CONFLICT_COLOR : NEARBY_COLOR
+    let marker = conflictMarkers[conflict.key]
     if (marker) {
       marker.setLatLng(latlng)
     } else {
-      marker = L.marker(latlng, { icon: buildConflictIcon(), interactive: false, zIndexOffset: 1000 }).addTo(map)
-      conflictMarkers[conflict.vruId] = marker
+      marker = L.marker(latlng, { icon: buildConflictIcon(color), interactive: false, zIndexOffset: conflict.involvesYou ? 1000 : 900 }).addTo(map)
+      conflictMarkers[conflict.key] = marker
     }
   })
   Object.keys(conflictMarkers).forEach((id) => {
-    if (!active.has(Number(id))) {
+    if (!active.has(id)) {
       map.removeLayer(conflictMarkers[id])
       delete conflictMarkers[id]
     }
@@ -265,7 +280,7 @@ function updateConflictMarkers() {
 
 // msight_warning_app's warning range: a circle (real meters) centered halfway
 // between the vehicle and the VRU, as wide as the gap between them - computed
-// by the backend, see _warning_circle() in right_turn_conflict.py
+// by the backend, see _warning_circle() in turn_conflict.py
 function updateWarningRanges() {
   if (!map) return
   const active = new Set()
@@ -273,31 +288,32 @@ function updateWarningRanges() {
     props.conflicts.forEach((conflict) => {
       const c = conflict.warningCircle
       if (!c || typeof c.lat !== 'number' || !(c.radius_m > 0)) return
-      active.add(conflict.vruId)
-      const circle = warningRangeCircles[conflict.vruId]
+      active.add(conflict.key)
+      const circle = warningRangeCircles[conflict.key]
       if (circle) {
         circle.setLatLng([c.lat, c.lon])
         circle.setRadius(c.radius_m)
       } else {
-        warningRangeCircles[conflict.vruId] = L.circle([c.lat, c.lon], { radius: c.radius_m, ...WARNING_RANGE_STYLE }).addTo(map)
+        const style = conflict.involvesYou ? WARNING_RANGE_STYLE : { ...WARNING_RANGE_STYLE, color: NEARBY_COLOR, fillColor: NEARBY_COLOR }
+        warningRangeCircles[conflict.key] = L.circle([c.lat, c.lon], { radius: c.radius_m, ...style }).addTo(map)
       }
     })
   }
   Object.keys(warningRangeCircles).forEach((id) => {
-    if (!active.has(Number(id))) {
+    if (!active.has(id)) {
       map.removeLayer(warningRangeCircles[id])
       delete warningRangeCircles[id]
     }
   })
 }
 
-function buildConflictIcon() {
+function buildConflictIcon(color = CONFLICT_COLOR) {
   return L.divIcon({
     className: 'marker-smooth conflict-x',
     html: `
       <svg width="18" height="18" viewBox="0 0 18 18">
         <path d="M4 4 L14 14 M14 4 L4 14" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
-        <path d="M4 4 L14 14 M14 4 L4 14" stroke="${CONFLICT_COLOR}" stroke-width="3" stroke-linecap="round" />
+        <path d="M4 4 L14 14 M14 4 L4 14" stroke="${color}" stroke-width="3" stroke-linecap="round" />
       </svg>
     `,
     iconSize: [18, 18],
@@ -560,6 +576,18 @@ watch(() => props.settings.showWarningRange, updateWarningRanges)
 }
 :global(.conflict-ego .marker-body) {
   stroke: #cc0000;
+  stroke-width: 3.5;
+}
+/* nearby collision between two other road users: orange instead of red */
+:global(.conflict-vru-nearby .marker-body),
+:global(.conflict-vru-nearby .marker-icon-arrow) {
+  fill: #e07b00;
+}
+:global(.conflict-vru-nearby .marker-body) {
+  stroke: #e07b00;
+}
+:global(.conflict-veh-nearby .marker-body) {
+  stroke: #e07b00;
   stroke-width: 3.5;
 }
 /* the X at the predicted collision point */

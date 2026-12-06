@@ -29,6 +29,9 @@ shared design of the alert UI
   /* severity tiers - computed in alert_formatter.py but not displayed yet */
   --color-critical: #cc0000;
   --color-critical-bg: rgba(204, 0, 0, 0.1);
+  /* a predicted collision between two other road users (NEARBY), not involving this car */
+  --color-nearby: #e07b00;
+  --color-nearby-bg: rgba(224, 123, 0, 0.12);
   --color-caution: #b9740a;
   --color-caution-bg: rgba(185, 116, 10, 0.1);
   --color-info: #3388ff;

@@ -1,16 +1,23 @@
 """
-Bridges vehicle gps information with msight ui
+Bridges vehicle gps information with msight ui: subscribes to the GPS/INS
+driver's /ins/nav_sat_fix topic and forwards each fix to the backend over UDP.
+
+Run with ROS2's Python (it needs rclpy), after sourcing the ROS workspace:
+    python3 backend/gps_bridge.py
+GPS_TARGET_HOST and EGO_UDP_PORT come from deploy.env (through config.py),
+so nothing needs exporting first.
 """
 import json
-import os
 import socket
 
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix
 
-GPS_TARGET_HOST = os.environ.get('GPS_TARGET_HOST', '127.0.0.1')  # where the backend runs 
-EGO_UDP_PORT = int(os.environ.get('EGO_UDP_PORT', '4003'))
+import config  # reads deploy.env / deploy.local.env; standard library only, safe under ROS's Python
+
+GPS_TARGET_HOST = config.GPS_TARGET_HOST  # where the backend runs
+EGO_UDP_PORT = config.EGO_UDP_PORT
 
 
 class GpsBridge:

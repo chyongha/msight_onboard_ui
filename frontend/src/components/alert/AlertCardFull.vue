@@ -30,12 +30,13 @@ const hasSubjectDetails = computed(() => {
 // collision cards: big countdown to the predicted collision, plus a bar that
 // empties as it gets closer (full at 5 s, the prediction horizon)
 const TTC_HORIZON_S = 5
-const ttc = computed(() => (props.alert.type === 'CONFLICT' ? props.alert.timeToConflict : null))
+const isCollision = computed(() => props.alert.type === 'CONFLICT' || props.alert.type === 'NEARBY')
+const ttc = computed(() => (isCollision.value ? props.alert.timeToConflict : null))
 const ttcFraction = computed(() => (ttc.value == null ? 0 : Math.min(1, Math.max(0, ttc.value / TTC_HORIZON_S))))
 
 // icons replay their entrance animation when this key changes. Collision cards
 // refresh ~10x a second, which kept them stuck mid-fade, so they animate once.
-const animKey = computed(() => (props.alert.type === 'CONFLICT' ? props.alert.id : props.alert.timestamp))
+const animKey = computed(() => (isCollision.value ? props.alert.id : props.alert.timestamp))
 
 // same value the useSocket.js clear timer uses
 const clearAfterMs = `${CLEAR_AFTER_MS}ms`
@@ -73,8 +74,9 @@ watch(
       <span class="section-label">Event</span>
       <div class="events-wrap">
         <ul ref="eventsListEl" class="events">
-          <!-- collision cards already show the time in the big readout above -->
-          <li v-if="alert.headline && ttc == null" class="headline-item">{{ alert.headline }}</li>
+          <!-- your collision cards already show the time in the big readout above;
+               NEARBY cards keep it, since it says which vehicle and pedestrian -->
+          <li v-if="alert.headline && (ttc == null || alert.type === 'NEARBY')" class="headline-item">{{ alert.headline }}</li>
           <li v-for="(event, i) in alert.events" :key="i">{{ event }}</li>
         </ul>
         <!-- only shown when the list is actually scroll-capped (see

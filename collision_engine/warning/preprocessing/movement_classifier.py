@@ -36,8 +36,11 @@ class MovementClassifier:
         Speed threshold (m/s) below which a road user is classified as STOP.
     """
 
-    def __init__(self, map_obj=None, stopped_speed: float = 0.5):
+    def __init__(self, map_obj=None, stopped_speed: float = 0.5, classify_left_turns: bool = False):
         self._stopped_speed = stopped_speed
+        # msight_onboard_ui: also label vehicles in a dedicated left-turn lane LEFT_TURN
+        self._classify_left = classify_left_turns
+        self._lt_only_approach: Set[int] = set()
 
         self._rt_turning_lids: Set[int] = set()
         self._lt_turning_lids: Set[int] = set()
@@ -70,6 +73,13 @@ class MovementClassifier:
             elif td == 'left':
                 self._lt_turning_lids.add(ll.id)
 
+        # msight_onboard_ui: dedicated left-turn approach lanes (every successor turns left)
+        for route in getattr(map_obj, 'left_turn_routes', []):
+            for lid in route['approach_lanelets']:
+                succs = set(map_obj.get_successors(lid))
+                if succs and all(s in self._lt_turning_lids for s in succs):
+                    self._lt_only_approach.add(lid)
+
         # Approach lanelets from right_turn_routes
         for route in getattr(map_obj, 'right_turn_routes', []):
             rt_lid = route['turning_lanelet']
@@ -93,6 +103,8 @@ class MovementClassifier:
             if lid in self._rt_turning_lids:
                 return BehaviorType.RIGHT_TURN
             if lid in self._lt_turning_lids:
+                return BehaviorType.LEFT_TURN
+            if self._classify_left and lid in self._lt_only_approach:
                 return BehaviorType.LEFT_TURN
             if lid in self._rt_only_approach:
                 return BehaviorType.RIGHT_TURN

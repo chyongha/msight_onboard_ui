@@ -27,8 +27,8 @@ def _create_conflict_detector():
     try:
         if config.COLLISION_MODE != 'right_turn':
             raise ValueError(f'unknown COLLISION_MODE {config.COLLISION_MODE!r}')
-        from right_turn_conflict import RightTurnConflictDetector
-        return RightTurnConflictDetector()
+        from turn_conflict import TurnConflictDetector
+        return TurnConflictDetector()
     except Exception as e:
         print(f'[collision] PREDICTION DISABLED: {e!r}')
         if isinstance(e, ImportError) and 'lanelet2' in str(e):

@@ -14,6 +14,7 @@ const CATEGORY_META = {
 // order shown; a predicted collision is red whatever its category
 export const CARD_COLOR_KEY = [
   { label: 'Collision', colorVar: '--color-critical' },
+  { label: 'Nearby', colorVar: '--color-nearby' },
   { label: 'Vehicle', colorVar: CATEGORY_META.vehicle.colorVar },
   { label: 'Pedestrian', colorVar: CATEGORY_META.pedestrian.colorVar },
   { label: 'Road hazard', colorVar: CATEGORY_META.road_hazard.colorVar },
@@ -31,6 +32,8 @@ const COMPASS_DIRECTIONS = [
 export function categoryMeta(category, type = null) {
   const meta = CATEGORY_META[category] || CATEGORY_META.other
   if (type === 'CONFLICT') return { ...meta, colorVar: '--color-critical', bgVar: '--color-critical-bg' }
+  // two other road users may collide: orange, so it can't be mistaken for this car's own warning
+  if (type === 'NEARBY') return { ...meta, colorVar: '--color-nearby', bgVar: '--color-nearby-bg' }
   return meta
 }
 

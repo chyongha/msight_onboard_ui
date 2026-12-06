@@ -536,18 +536,38 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
 
 
 def format_conflict(conflict: dict, frame: dict) -> dict:
-    """A predicted ego vs VRU conflict from conflict.py, in the ICA/RSA alert shape."""
+    """
+    A predicted collision, in the ICA/RSA alert shape.
+      type CONFLICT - this car may hit a pedestrian or cyclist (both modes)
+      type NEARBY   - another SDSM vehicle may (right_turn mode, COLLISION_SCOPE=all)
+    """
     vru = conflict['vru']
     ttc = conflict['time_to_conflict']
-    headline = f'Possible collision in {ttc:.1f} s'
+    involves_you = conflict.get('involves_you', True)  # simple mode only predicts this car's conflicts
+    vehicle = conflict.get('vehicle') or {}
+    turn = conflict.get('turn')  # 'right' / 'left' in right_turn mode, None in simple mode
+    if involves_you:
+        headline = f'Possible collision in {ttc:.1f} s'
+        text = f'{headline}: pedestrian or cyclist #{vru["id"]}'
+        events = [f'Predicted to pass within {conflict["min_distance"]:.1f} m']
+        if turn == 'left':
+            events.append('While you turn left')
+        key = f'vru-{vru["id"]}'
+    else:
+        headline = f'Vehicle #{vehicle.get("id")} turning {turn or "right"} may hit pedestrian #{vru["id"]}'
+        text = f'Nearby collision in {ttc:.1f} s: vehicle #{vehicle.get("id")} and pedestrian or cyclist #{vru["id"]}'
+        events = [f'Predicted to pass within {conflict["min_distance"]:.1f} m of each other']
+        key = f'vehicle-{vehicle.get("id")}-vru-{vru["id"]}'
     return {
-        'type': 'CONFLICT',
+        'type': 'CONFLICT' if involves_you else 'NEARBY',
         'warning': True,
-        'severity': 'critical' if ttc <= 2.0 else 'caution',
+        'severity': ('critical' if ttc <= 2.0 else 'caution') if involves_you else 'info',
         'category': 'pedestrian',
-        'text': f'{headline}: pedestrian or cyclist #{vru["id"]}',
+        'text': text,
         'headline': headline,
-        'events': [f'Predicted to pass within {conflict["min_distance"]:.1f} m'],
+        'events': events,
+        'involves_you': involves_you,
+        'vehicle_id': vehicle.get('id'),                    # the SDSM vehicle to outline (None = this car)
         'lat': vru['lat'],
         'lon': vru['lon'],
         'vru_id': vru['id'],                                # which map marker to highlight
@@ -558,7 +578,7 @@ def format_conflict(conflict: dict, frame: dict) -> dict:
         'occurred_at': frame.get('occurred_at'),
         'subject': {
             'kind': 'pedestrian',
-            'source_id': f'vru-{vru["id"]}',  # keeps one card per VRU in useSocket.js
+            'source_id': key,  # one card per VRU (yours) or per vehicle + VRU pair (nearby), see useSocket.js
             'speed_mps': vru.get('speed'),
             'heading_deg': vru.get('heading_deg'),
             'flags': [],

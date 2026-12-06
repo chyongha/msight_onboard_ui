@@ -1,223 +1,229 @@
-# Installing on the vehicle computer
+# Running msight_onboard_ui on the vehicle
 
-Three ways to install, from easiest to most manual. All of them end with the same
-running app: the UI at **http://localhost:5000**.
+Four programs make up the system. Most of the time two terminals are enough
+(Option 1 below).
 
-| | Needs sudo | Needs Node.js | Best when |
-|---|---|---|---|
-| [1. With sudo](#1-with-sudo-apt) | yes, once | yes | you are allowed to install system packages |
-| [2. Without sudo (uv + built UI)](#2-without-sudo-uv--built-ui) | no | no | you don't have admin rights (recommended for the vehicle) |
-| [3. Each piece by hand](#3-each-piece-by-hand) | no | optional | you want control over every step, or run pieces on different computers |
-
-Settings (ports, folders, collision mode, GPS bridge) are the same for all three:
-see [Changing settings](#changing-settings).
-
----
-
-## What gets installed
-
-| Piece | What it is | Needs |
+| Program | Command | What it does |
 |---|---|---|
-| Backend (`backend/`) | Receives ICA/RSA/SDSM and GPS over UDP, predicts collisions, and serves the UI | Python 3.10-3.13 and the packages in `backend/requirements.txt` (lanelet2 included) |
-| Frontend, built (`frontend/dist/`) | The UI, already built and in git; the backend serves it at port 5000 | nothing |
-| Frontend, dev server (`frontend/`) | The same UI with live reload, at port 3000; only for changing the UI | Node.js 18+ |
-| GPS bridge (`backend/gps_bridge.py`) | Sends the car's GPS from ROS2 to the backend; optional | ROS2 (its own Python with `rclpy`) |
+| GPS/INS driver | `ros2 launch oxts run.py` | Publishes the car's GPS on the ROS2 topic `/ins/nav_sat_fix` |
+| GPS bridge | `python3 backend/gps_bridge.py` | Forwards that GPS to the backend (UDP port 4003) |
+| Backend | `python3 backend/app.py` | Receives ICA / RSA / SDSM from the RSU, predicts collisions, and serves the UI at **http://localhost:5000** |
+| Frontend dev server (optional) | `npm run dev` | Live-reloading UI at http://localhost:3000, only needed when editing the UI |
 
-Also needed: **x86_64** Linux (lanelet2 has no pip build for ARM), and **internet**
-for the satellite map tiles (everything else works offline once installed).
-
-## Before you start: check the computer
-
-None of these need sudo:
-
-```bash
-uname -m                                   # x86_64 is required for collision prediction
-python3 --version                          # 3.10-3.13 can be used directly (method 1)
-python3 -m venv /tmp/venvtest && echo "venv OK"   # missing on many Ubuntus: package python3-venv
-node --version                             # 18+ only matters for the dev server
-sudo -n true 2>/dev/null && echo "you have sudo"
-curl -sI https://pypi.org | head -1        # internet? (needed during install)
-```
+Folder names below: `msight_onboard_ui` is this project and `~/ros_ws` is the
+ROS2 workspace with the oxts driver. Use the real paths on the vehicle (for example,
+the project may be cloned as `ui`, and `ros_ws` may be under `~/Documents/utils`).
 
 ---
 
-## 1. With sudo (apt)
+## Step 1. Check the settings in `deploy.env`
 
-Ubuntu 24.04:
+All ports and hosts are in `deploy.env`. Every program reads it by itself, so there
+is no need to `export` or `source` it. Edit it if anything doesn't match the vehicle:
 
 ```bash
-sudo apt install python3-venv nodejs npm   # once
-git clone <repo-url> msight_onboard_ui && cd msight_onboard_ui
-./scripts/setup.sh                         # once, and again when requirements change
-./run_all.sh
+# --- UDP ports the RSU sends to ---
+UDP_ICA_PORT=3436
+UDP_RSA_PORT=3434
+UDP_SDSM_PORT=3435
+EGO_UDP_PORT=4003               # the car's GPS, from gps_bridge.py
+
+# --- Backend and UI ---
+BACKEND_HOST=0.0.0.0            # 0.0.0.0 = other devices can open the UI too
+BACKEND_PORT=5000               # the UI is at http://<this computer>:5000
+
+# --- GPS bridge ---
+RUN_GPS_BRIDGE=0                # 1 = run_all.sh also starts gps_bridge.py (Option 1)
+ROS_SETUP=                      # needed when RUN_GPS_BRIDGE=1, e.g. /home/<user>/ros_ws/install/setup.sh
+GPS_TARGET_HOST=127.0.0.1       # where the bridge sends GPS (the backend's IP)
+
+# --- Codec (leave commented if v2xlib.py is in backend/codec/v2xlib/) ---
+# PYV2XLIB_VENDOR_DIR=/path/to/folder/containing/v2xlib.py
+
+# --- Collision prediction ---
+COLLISION_MODE=right_turn       # right_turn = lab's map-based algorithm, simple = straight line
+COLLISION_SOURCE=ouster         # which sensor's SDSM to use: ouster, derq or msight
+COLLISION_SCOPE=ego             # ego = only warn when this car is at risk
+                                # all = also show other SDSM vehicles turning into a pedestrian (orange NEARBY card, no beep)
+COLLISION_LEFT_TURN=0           # 1 = also warn for cars turning left from a dedicated left-turn lane
 ```
 
-Open **http://localhost:5000**.
+To change settings on this computer only, put just those lines in a new file
+`deploy.local.env` next to `deploy.env`. It overrides `deploy.env` and is not in
+git, so `git pull` never overwrites it. Restart the programs after any change.
 
-- Ubuntu 22.04: `apt`'s Node.js is version 12, too old. Skip `nodejs npm` (the
-  built UI doesn't need Node), or install Node 18+ with nvm (see method 2).
-- `apt install nodejs npm` is optional in any case; without Node, `run_all.sh`
-  uses the built UI.
+The rest of the settings (thresholds, logging, frontend dev server) are explained
+in the comments inside `deploy.env` and `backend/config.py`.
 
-`setup.sh` creates `.venv/` with every Python package, installs the frontend's
-packages if Node is there, then checks that the backend loads and all 15
-intersection maps are found. It never needs sudo itself.
+---
 
-## 2. Without sudo (uv + built UI)
+## Step 2. Install (once)
 
-[uv](https://docs.astral.sh/uv/) is a single program that installs into your home
-folder and downloads its own Python, so neither the system Python nor sudo matters.
-The UI comes pre-built in `frontend/dist/`, so Node.js isn't needed.
+Pick whichever works on the vehicle computer. All three end with a `.venv/` folder
+holding every Python package, including lanelet2 for collision prediction.
+
+**Option A: with sudo**
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh   # once; installs to ~/.local/bin
-git clone <repo-url> msight_onboard_ui && cd msight_onboard_ui
+sudo apt install python3-venv nodejs npm     # nodejs/npm are optional (only for npm run dev)
+cd msight_onboard_ui
 ./scripts/setup.sh
-./run_all.sh
 ```
 
-Open **http://localhost:5000**.
-
-`setup.sh` uses `python3 -m venv` when it works and falls back to uv when it
-doesn't (no venv module, or Python older than 3.10). To always use uv:
-`USE_UV=1 ./scripts/setup.sh`. uv's Python version is 3.12 by default
-(`UV_PYTHON_VERSION=3.11 ./scripts/setup.sh` to change).
-
-Want the dev server too (only for changing the UI)? Install Node without sudo:
+**Option B: without sudo** (no admin rights, or `python3 -m venv` doesn't work)
 
 ```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-# open a new terminal, then:
-nvm install 20
-./scripts/setup.sh        # now also installs frontend/node_modules
+curl -LsSf https://astral.sh/uv/install.sh | sh    # installs uv into ~/.local/bin
+cd msight_onboard_ui
+./scripts/setup.sh                                 # uses uv and its own Python automatically
 ```
 
-## 3. Each piece by hand
-
-Everything `setup.sh` and `run_all.sh` do, step by step. Run from the project folder.
-
-### Backend
-
-Create a Python environment, with any one of these:
+**Option C: by hand**
 
 ```bash
-python3 -m venv .venv                         # system Python 3.10-3.13 with venv
-uv venv --python 3.12 .venv                   # no sudo, any system Python
-conda create -n msight python=3.12 && conda activate msight   # if you already use conda
+cd msight_onboard_ui
+python3 -m venv .venv                              # or, without sudo: uv venv --python 3.12 .venv
+.venv/bin/pip install -r backend/requirements.txt  # or: uv pip install --python .venv/bin/python -r backend/requirements.txt
+cd frontend && npm ci && cd ..                     # optional, only for npm run dev
 ```
 
-Install the packages (the same list either way):
+`setup.sh` ends with this line when everything is installed correctly:
 
-```bash
-.venv/bin/pip install -r backend/requirements.txt
-# or: .venv/bin/pip install .                 (reads it through pyproject.toml)
-# or: uv pip install --python .venv/bin/python -r backend/requirements.txt
+```
+OK: backend loads, lanelet2 works, 15 intersection maps found
 ```
 
-Run it. It reads `deploy.env` by itself, so no exports are needed:
-
-```bash
-cd backend
-../.venv/bin/python app.py
-```
-
-It prints the four UDP ports it listens on and `[collision] right-turn mode: ...`.
-The UI is at http://localhost:5000.
-
-### Frontend
-
-Nothing to do: the backend serves the built UI in `frontend/dist/`.
-
-To change the UI, with Node.js 18+:
-
-```bash
-cd frontend
-npm ci              # once
-npm run dev         # live-reloading UI at http://localhost:3000 (backend must be running)
-npm run build       # writes frontend/dist/ - commit it so the vehicle gets the new UI
-```
-
-### GPS bridge (optional)
-
-Runs with ROS2's Python, not `.venv` (that's where `rclpy` is):
-
-```bash
-source /opt/ros/<distro>/setup.bash
-GPS_TARGET_HOST=127.0.0.1 EGO_UDP_PORT=4003 /usr/bin/python3 backend/gps_bridge.py
-```
-
-Or let `run_all.sh` start it: `RUN_GPS_BRIDGE=1` and `ROS_SETUP=/opt/ros/<distro>/setup.bash`.
-
-### Running pieces on different computers
-
-- Backend on computer A, browser on B: open `http://<A's IP>:5000` on B. The
-  backend listens on all interfaces by default (`BACKEND_HOST=0.0.0.0`).
-- The RSU must send to A's IP on the UDP ports, and A's firewall must allow them
-  (`sudo ufw allow 3434:3436/udp` if ufw is on - that one needs sudo).
-- GPS bridge on another computer: `GPS_TARGET_HOST=<A's IP>`.
+Node.js is not required: the UI is already built (`frontend/dist/`) and the backend
+serves it. Run `./scripts/setup.sh` again after a `git pull` that changes
+`backend/requirements.txt`.
 
 ---
 
-## Changing settings
+## Step 3. Run
 
-All settings are in **`deploy.env`** (shared, in git). To change one on this
-computer only, create **`deploy.local.env`** with just the lines you want (it's
-not in git, so `git pull` never overwrites it):
+### Option 1: everything at once (2 terminals)
 
-```bash
-# deploy.local.env - example
-UDP_SDSM_PORT=4002
-COLLISION_SOURCE=derq
-```
-
-Order, last wins: `deploy.env` → `deploy.local.env` → the command line
-(`COLLISION_MODE=simple ./run_all.sh`). `backend/config.py` has the same
-defaults as `deploy.env`, so the backend runs even without the file.
-Restart `run_all.sh` after any change.
-
-| To change | Setting | Default |
-|---|---|---|
-| Ports the RSU sends to | `UDP_ICA_PORT`, `UDP_RSA_PORT`, `UDP_SDSM_PORT` | 3436, 3434, 3435 |
-| Port for the car's GPS | `EGO_UDP_PORT` (backend and GPS bridge both read it) | 4003 |
-| Port of the backend and UI | `BACKEND_PORT` | 5000 |
-| Port of the dev server | `FRONTEND_PORT` | 3000 |
-| Who can reach the backend/UI | `BACKEND_HOST`: `0.0.0.0` everyone, `127.0.0.1` this computer only | 0.0.0.0 |
-| Built UI or dev server | `FRONTEND_MODE`: `built`, `dev` or `auto` (dev if `frontend/node_modules` exists) | auto |
-| Dev server reachable from a tablet | `FRONTEND_HOST=0.0.0.0` | localhost |
-| Folder with `v2xlib.py` + `v2xlib.json` | `PYV2XLIB_VENDOR_DIR`, absolute or relative to the project folder | `backend/codec/v2xlib` |
-| Collision prediction on/off | `COLLISION_PREDICTION` 1/0 | 1 |
-| Algorithm | `COLLISION_MODE`: `right_turn` (lab's, needs lanelet2) or `simple` (straight line, no map) | right_turn |
-| Which sensor's SDSM to use | `COLLISION_SOURCE`: `ouster`, `derq`, `msight` | ouster |
-| Pin one intersection | `COLLISION_LOCATION`: a folder in `collision_engine/map_files/` | auto (nearest to GPS) |
-| Hide far-away RSAs | `RELEVANCE_FILTER` 1/0 | 1 |
-| Log every packet's first bytes | `DEBUG_HEX` 1/0 | 1 |
-| Start the GPS bridge | `RUN_GPS_BRIDGE=1`, `ROS_SETUP=/opt/ros/<distro>/setup.bash` | off |
-| Python for the GPS bridge | `GPS_BRIDGE_PYTHON` | /usr/bin/python3 |
-| Where the bridge sends GPS | `GPS_TARGET_HOST` | 127.0.0.1 |
-| Map center before any data | `VITE_DEFAULT_LAT`, `VITE_DEFAULT_LON` (built UI: rebuild after changing) | Plymouth Rd area |
-
-Every `COLLISION_*` threshold is listed in `backend/config.py`.
-
----
-
-## Updating
+Set `RUN_GPS_BRIDGE=1` and `ROS_SETUP=/home/<user>/ros_ws/install/setup.sh` in
+`deploy.env` (or `deploy.local.env`) first.
 
 ```bash
-git pull
-./scripts/setup.sh    # only needed if backend/requirements.txt or frontend/package.json changed
+# Terminal 1 - GPS/INS driver (must run to get the car's GPS)
+cd ~/ros_ws
+. install/setup.sh
+ros2 launch oxts run.py
+
+# Terminal 2 - backend + UI + GPS bridge
+cd msight_onboard_ui
 ./run_all.sh
 ```
 
-After changing UI code on your own computer, run `npm run build` in `frontend/`
-and commit `frontend/dist/`, otherwise the vehicle keeps the old UI.
+Open **http://localhost:5000**. `Ctrl+C` in terminal 2 stops all of its programs.
 
-## Troubleshooting
+### Option 2: GPS bridge in its own terminal (3 terminals)
 
-| What you see | Cause and fix |
+Same as Option 1, but the bridge's log is easier to read. Keep `RUN_GPS_BRIDGE=0`.
+
+```bash
+# Terminal 1 - GPS/INS driver
+cd ~/ros_ws
+. install/setup.sh
+ros2 launch oxts run.py
+
+# Terminal 2 - backend + UI
+cd msight_onboard_ui
+./run_all.sh
+
+# Terminal 3 - GPS bridge
+cd ~/ros_ws
+. install/setup.sh
+cd ~/msight_onboard_ui
+python3 backend/gps_bridge.py
+```
+
+### Option 3: every program separately (if run_all.sh doesn't work)
+
+```bash
+# Terminal 1 - GPS/INS driver
+cd ~/ros_ws
+. install/setup.sh
+ros2 launch oxts run.py
+
+# Terminal 2 - backend (also serves the UI at http://localhost:5000)
+cd msight_onboard_ui
+.venv/bin/python backend/app.py
+
+# Terminal 3 - GPS bridge
+cd ~/ros_ws
+. install/setup.sh
+cd ~/msight_onboard_ui
+python3 backend/gps_bridge.py
+
+# Terminal 4 - frontend dev server (optional, only when editing the UI)
+cd msight_onboard_ui/frontend
+npm run dev                      # http://localhost:3000
+```
+
+Two things to keep apart:
+
+- The **backend** runs with `.venv/bin/python` (it has lanelet2 and the other packages).
+- The **GPS bridge** runs with plain `python3` after `. install/setup.sh` (ROS2's Python,
+  which has `rclpy`). Don't activate `.venv` in that terminal.
+
+---
+
+## Step 4. Check that it's working
+
+| Where | What you should see |
 |---|---|
-| `Address already in use` | Another program (or an old copy of this one) has the port. `ss -ltnup \| grep -E '5000\|343[456]\|4003'` shows which; stop it, or change the port in `deploy.local.env`. |
-| `[collision] PREDICTION DISABLED: ... lanelet2` | The backend isn't running in `.venv`. Run `./scripts/setup.sh`, then start with `./run_all.sh`. On ARM computers set `COLLISION_MODE=simple`. |
-| UI says "Connecting to backend..." | The backend isn't running, or the page was opened from a different port. Open http://localhost:5000. |
-| UI loads but no satellite map | No internet; the map tiles come from Esri online. Everything else still works. |
-| No ICA/RSA/SDSM arriving | The RSU sends to different ports or another IP. `DEBUG_HEX=1` prints every packet received; check the ports in `deploy.env` and the firewall. |
-| `setup.sh` says no usable Python | Install uv (method 2) or `python3-venv` (method 1). |
+| Any terminal, after `. install/setup.sh` | `ros2 topic echo /ins/nav_sat_fix` prints the car's latitude and longitude |
+| Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] right-turn mode: auto, 15 mapped intersections, sensor ouster` |
+| GPS bridge | `Forwarding GPS fixes to 127.0.0.1:4003` |
+| Backend, with `DEBUG_HEX=1` | one line for every packet that arrives from the RSU or the bridge |
+| UI | the GPS box shows coordinates and the cyan car moves on the map; the SDSM box lists objects when the RSU sends SDSM; warnings appear as cards on the right |
+
+## Opening the UI from another device
+
+On a laptop or tablet on the same network, open `http://<vehicle computer's IP>:5000`
+(for example http://192.168.2.120:5000). This needs `BACKEND_HOST=0.0.0.0`, which is
+the default. Find the IP with `hostname -I`.
+
+If you use the dev server instead, also set `FRONTEND_HOST=0.0.0.0` and
+`VITE_BACKEND_URL=http://<vehicle computer's IP>:5000`, then open port 3000.
+
+## Common problems
+
+| Problem | Fix |
+|---|---|
+| `Address already in use` | Another copy is still running. `ss -ltnup \| grep -E '5000\|343[456]\|4003'` shows which program has the port; stop it, or change the port in `deploy.local.env`. |
+| `[collision] PREDICTION DISABLED ... lanelet2` | The backend was started with the wrong Python. Use `./run_all.sh` or `.venv/bin/python backend/app.py`; run `./scripts/setup.sh` if `.venv` is missing. |
+| `ModuleNotFoundError: rclpy` from the GPS bridge | The ROS workspace isn't sourced in that terminal (`. install/setup.sh`), or `.venv` is activated there. |
+| GPS box says "No GPS signal yet" | Check `ros2 topic echo /ins/nav_sat_fix` shows data, the bridge is running, and `EGO_UDP_PORT` / `GPS_TARGET_HOST` match the backend. |
+| No ICA / RSA / SDSM arriving | The RSU must send to this computer's IP on ports 3436 / 3434 / 3435. With `DEBUG_HEX=1` the backend prints every packet it receives. A firewall can block them (`sudo ufw allow 3434:3436/udp`). |
+| UI says "Connecting to backend..." | The backend isn't running, or the page was opened on the wrong port; use http://localhost:5000. |
+| No satellite map | The map tiles need internet. Everything else works without it. |
+
+---
+
+## Testing the GPS bridge on a laptop (Docker ROS2)
+
+Without the vehicle, a ROS2 Humble container can stand in for the GPS/INS driver.
+`veh_ros2_test.py` (in `veh_coord_node/`, next to this project) publishes fake
+fixes on `/ins/nav_sat_fix`. They start at 34.02, -84.19 (not Ann Arbor), so the car
+won't appear near a mapped intersection; it only shows that GPS reaches the UI.
+
+```bash
+# Shell 1 - fake GPS/INS driver
+docker exec -it ros2dev bash
+source /opt/ros/humble/setup.bash
+cd /workspace/veh_coord_node
+python3 veh_ros2_test.py
+
+# Shell 2 - the GPS bridge, sending to the backend on the laptop
+docker exec -it ros2dev bash
+source /opt/ros/humble/setup.bash
+cd /workspace/msight_onboard_ui
+GPS_TARGET_HOST=host.docker.internal python3 backend/gps_bridge.py
+```
+
+Run the backend on the laptop itself (`./run_all.sh`). For tests without any ROS2
+(fake ICA / RSA / SDSM / GPS), see `test_cases/README.md`.

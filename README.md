@@ -167,7 +167,7 @@ Set `COLLISION_PREDICTION=0` to turn it off; thresholds are the `COLLISION_*`
 values in `backend/config.py`. Test with the `straight-*` scenarios in
 `test_cases/collision/test_collision.py` (`--check` runs them without the UI).
 
-### Map-based right-turn mode (`backend/right_turn_conflict.py`)
+### Map-based right-turn mode (`backend/turn_conflict.py`)
 
 Set `COLLISION_MODE=right_turn` to run the lab's algorithm (Kalman
 tracking, lane maps, right-turn path prediction). It lives in

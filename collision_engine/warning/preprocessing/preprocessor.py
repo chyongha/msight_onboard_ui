@@ -109,6 +109,7 @@ class StreamPreprocessor:
         vru_length: float = 0.5,
         vru_width: float = 0.5,
         build_pred_trajectory: bool = True,
+        predict_left_turns: bool = False,
     ):
         self._map = map_obj
         self._stopped_speed = stopped_speed
@@ -140,6 +141,7 @@ class StreamPreprocessor:
         self._movement_clf = MovementClassifier(
             map_obj=map_obj,
             stopped_speed=stopped_speed,
+            classify_left_turns=predict_left_turns,  # msight_onboard_ui
         )
 
         self._traj_predictor: Optional[LaneCenterlinePredictor] = (
@@ -150,6 +152,7 @@ class StreamPreprocessor:
                 chain_depth=lp_chain_depth,
                 turning_speed_threshold=lp_turning_speed_threshold,
                 min_pred_speed=lp_min_pred_speed,
+                predict_left_turns=predict_left_turns,  # msight_onboard_ui
             ) if map_obj is not None else None
         )
 

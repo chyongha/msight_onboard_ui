@@ -1,10 +1,16 @@
 """
-Map-based right-turn vs VRU collision prediction.
+Map-based collision prediction: turning vehicles vs pedestrians and cyclists (VRUs),
+using the lab's algorithm in collision_engine/ (COLLISION_MODE=right_turn).
 
     SDSM hex -> parse -> merge -> insert ego -> StreamPreprocessor
-             -> WarningEngine -> keep ego conflicts -> WarningSignalController
+             -> WarningEngine -> keep conflicts -> WarningSignalController
 
-Differences from that script:
+  - right turns always; left turns too with COLLISION_LEFT_TURN=1 (vehicles on a
+    left-turn lanelet or in a dedicated left-turn lane)
+  - this car's conflicts always ("CONFLICT"); other SDSM vehicles' too with
+    COLLISION_SCOPE=all ("NEARBY")
+
+Differences from the lab's onboard_realtime_warning.py:
   - the intersection is picked automatically from the ego GPS (nearest mapped
     intersection), so one running backend covers every map in map_files/
   - the sensor system is read from each SDSM's sourceID, and only the
@@ -153,6 +159,7 @@ class _Site:
             prediction_dt=float(w.get('dt', 0.1)),
             kf_warmup_frames=warmup,
             build_pred_trajectory=False,
+            predict_left_turns=config.COLLISION_LEFT_TURN,
             **sizes,
         )
         # the algorithm, part 2: compare predicted paths and find conflicts
@@ -177,7 +184,7 @@ class _Site:
         return round(gps.lat, 7), round(gps.lon, 7)
 
 
-class RightTurnConflictDetector:
+class TurnConflictDetector:
     def __init__(self, location=None, source=None):
         self.source = source or config.COLLISION_SOURCE
         fixed = location or config.COLLISION_LOCATION
@@ -436,24 +443,38 @@ class RightTurnConflictDetector:
         # 8. every right-turning vehicle vs every moving VRU, not only this car
         all_conflicts = site.engine.process(tracked, merged.timestamp)
 
-        # 9. keep only conflicts where the vehicle is this car, and soon enough
-        ego_conflicts = [] if ego is None else [
+        # 9. keep conflicts that are soon enough, and where the vehicle is this car
+        #    (or, with COLLISION_SCOPE=all, any vehicle)
+        keep_others = config.COLLISION_SCOPE == 'all'
+        kept = [
             c for c in all_conflicts
-            if c.vehicle_id == EGO_TRAJ_ID and c.time_to_conflict <= site.ttc_threshold
+            if c.time_to_conflict <= site.ttc_threshold
+            and ((c.vehicle_id == EGO_TRAJ_ID and ego is not None) or (keep_others and c.vehicle_id != EGO_TRAJ_ID))
         ]
         # 10. work out which warnings are new
-        snapshot = site.state.update(ego_conflicts)
+        snapshot = site.state.update(kept)
         conflicts = []
-        ego_ru = next((o for o in tracked if o.traj_id == EGO_TRAJ_ID), None)
+        by_id = {o.traj_id: o for o in tracked}
         # 11. collect what the UI needs to draw each warning
-        ego_path = _predicted_path(ego_ru, 'right_turn')
         for c in snapshot.active_conflicts:
-            ru = next((o for o in tracked if o.traj_id == c.vru_id), None)
+            ru = by_id.get(c.vru_id)
+            vehicle_ru = by_id.get(c.vehicle_id)
             lat, lon = site.to_latlon(c.vru_x, c.vru_y)
-            # the X on the map; if there is no path to use, put it on the VRU
-            meet = _meeting_point(ego_path, _predicted_path(ru, 'constant_velocity')) or (c.vru_x, c.vru_y)
+            vehicle_lat, vehicle_lon = site.to_latlon(c.vehicle_x, c.vehicle_y)
+            # the X on the map, from that vehicle's own predicted turn (right or
+            # left); if there is no path to use, put it on the VRU
+            meet = _meeting_point(_predicted_path(vehicle_ru, c.route_type),
+                                  _predicted_path(ru, 'constant_velocity')) or (c.vru_x, c.vru_y)
             meet_lat, meet_lon = site.to_latlon(*meet)
             conflicts.append({
+                'involves_you': c.vehicle_id == EGO_TRAJ_ID,
+                'turn': 'left' if c.route_type == 'left_turn' else 'right',
+                'vehicle': {
+                    # undo step 4, so the UI gets the ID the sensor sent; this car is None
+                    'id': None if c.vehicle_id == EGO_TRAJ_ID else (0 if c.vehicle_id == _SDSM_ID_ZERO_ALIAS else c.vehicle_id),
+                    'lat': vehicle_lat,
+                    'lon': vehicle_lon,
+                },
                 'vru': {
                     # undo step 4, so the UI gets the ID the sensor sent
                     'id': 0 if c.vru_id == _SDSM_ID_ZERO_ALIAS else c.vru_id,

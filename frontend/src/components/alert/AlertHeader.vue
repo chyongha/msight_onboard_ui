@@ -4,7 +4,7 @@ import AlertIcon from './AlertIcon.vue'
 import { categoryMeta, formatEventTime } from '../../utils/alertVisuals.js'
 
 const props = defineProps({
-  type: { type: String, default: null },       // ICA, RSA or CONFLICT
+  type: { type: String, default: null },       // ICA, RSA, CONFLICT (this car) or NEARBY (two other road users)
   category: { type: String, default: null },    // vehicle or pedestrian or weather or road hazard or other
   timestamp: { type: Number, default: null },   // epoch seconds this backend relayed the message - only used here to key the icon's replay-on-refresh animation, NOT for display (see occurredAt)
   occurredAt: { type: Number, default: null },  // epoch seconds "when this happened" - see alert_formatter.py's _event_epoch

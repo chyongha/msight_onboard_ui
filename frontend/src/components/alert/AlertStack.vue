@@ -15,7 +15,11 @@ const props = defineProps({
 defineEmits(['set-view-mode', 'update-setting', 'go-to-intersection'])
 
 const hasActiveAlerts = computed(() => props.alerts.length > 0)
-const { soundEnabled, soundBlockedMessage, toggleSound } = useVoiceAlarm(toRef(hasActiveAlerts))
+// the alarm sounds for everything except NEARBY (a collision between two other
+// road users): the card and map still show those, but a beep would wrongly
+// suggest this car is in danger
+const alarmActive = computed(() => props.alerts.some((a) => a.type !== 'NEARBY'))
+const { soundEnabled, soundBlockedMessage, toggleSound } = useVoiceAlarm(toRef(alarmActive))
 
 // every alert renders in full (see AlertCardFull.vue) so a burst of
 // simultaneous alerts can outgrow the viewport - .stack scrolls internally

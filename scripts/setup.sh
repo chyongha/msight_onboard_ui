@@ -72,8 +72,8 @@ import config
 config.COLLISION_LOCATION = 'auto'
 import app  # noqa: F401  (Flask, Socket.IO, codec)
 with contextlib.redirect_stdout(io.StringIO()):
-    from right_turn_conflict import RightTurnConflictDetector, load_site, mapped_intersections
-    RightTurnConflictDetector()
+    from turn_conflict import TurnConflictDetector, load_site, mapped_intersections
+    TurnConflictDetector()
     load_site('huronPkwy_plymouth', 'ouster')
 print(f'OK: backend loads, lanelet2 works, {len(mapped_intersections())} intersection maps found')
 PY

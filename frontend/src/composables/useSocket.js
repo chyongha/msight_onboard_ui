@@ -46,7 +46,8 @@ function alertFields(data) {
     subject: data.subject ?? null,
     extent: data.extent ?? null, // RSA only - see alert_formatter.py
     directionSlices: data.direction_slices ?? null, // RSA only - see alert_formatter.py
-    timeToConflict: typeof data.time_to_conflict === 'number' ? data.time_to_conflict : null, // CONFLICT only - seconds until the predicted collision
+    timeToConflict: typeof data.time_to_conflict === 'number' ? data.time_to_conflict : null, // CONFLICT / NEARBY only - seconds until the predicted collision
+    involvesYou: data.involves_you ?? null, // CONFLICT = this car is at risk, NEARBY = two other road users are
     trajectory: data.trajectory ?? null,
     timestamp: data.timestamp ?? Date.now() / 1000,
     occurredAt: data.occurred_at ?? data.timestamp ?? Date.now() / 1000, // "when it happened" - see alert_formatter.py's _event_epoch
@@ -70,10 +71,11 @@ export function useMsightSocket() {
   let egoStaleTimer = null // single timer - there's only ever one ego position, unlike the per-alert Map above
   let sdsmStaleTimer = null // same idea, one timer for the one latest SDSM frame
   const sdsmObjects = new Map() // object id -> { obj, seenAt } across recent messages, see SDSM_OBJECT_LINGER_MS
-  // active collision predictions for the map: [{ vruId, point: {lat, lon}, ttc, severity }], most urgent first
+  // active collision predictions for the map, most urgent first:
+  // [{ key, vruId, vehicleId (null = this car), involvesYou, point: {lat, lon}, warningCircle, ttc, severity }]
   const conflicts = ref([])
   const intersections = ref([]) // [{ id, name, lat, lon }] sent by the backend on connect
-  const conflictEntries = new Map() // vru id -> entry + seenAt
+  const conflictEntries = new Map() // vehicle + vru pair key -> entry + seenAt
   let conflictTimer = null
 
   function refreshConflicts() {
@@ -88,8 +90,13 @@ export function useMsightSocket() {
 
   function noteConflict(data) {
     if (data.vru_id === undefined || data.vru_id === null) return
-    conflictEntries.set(data.vru_id, {
+    const vehicleId = data.vehicle_id ?? null // null = this car
+    const key = `${vehicleId ?? 'you'}-${data.vru_id}`
+    conflictEntries.set(key, {
+      key,
       vruId: data.vru_id,
+      vehicleId,
+      involvesYou: data.involves_you ?? true,
       point: data.conflict_point ?? null,
       warningCircle: data.warning_circle ?? null, // { lat, lon, radius_m }
       ttc: typeof data.time_to_conflict === 'number' ? data.time_to_conflict : Infinity,
@@ -169,7 +176,7 @@ export function useMsightSocket() {
     })
 
     socket.on('warning', (data) => {
-      if (data.type === 'CONFLICT') noteConflict(data)
+      if (data.type === 'CONFLICT' || data.type === 'NEARBY') noteConflict(data)
       if (data.warning) upsertAlert(data)
     })
 
@@ -209,7 +216,8 @@ export function useMsightSocket() {
   // the newest/top-of-stack alert for that, same as before the stack existed
   // the map's red alert pin is for ICA/RSA - collision predictions get their
   // own X at the predicted collision point instead (see `conflicts`)
-  const pinAlert = computed(() => alerts.value.find((a) => a.type !== 'CONFLICT') ?? null)
+  // collision cards have their own X on the map, so only ICA/RSA get the alert pin
+  const pinAlert = computed(() => alerts.value.find((a) => a.type !== 'CONFLICT' && a.type !== 'NEARBY') ?? null)
   const isWarning = computed(() => pinAlert.value !== null)
   const warningText = computed(() => pinAlert.value?.text ?? '')
   const lat = computed(() => pinAlert.value?.lat ?? null)
