@@ -87,8 +87,8 @@ watch(
   gap: var(--space-2);
   padding: var(--space-4);
   background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+  /* no border or shadow: the white gap around the map (App.vue's .map-col) runs
+     straight into this white panel, so they read as one surface */
   overflow: hidden;
 }
 /* 'alerts' mode has no map alongside it to share space with */

@@ -96,5 +96,6 @@ function goToIntersection(intersection) {
   height: 100%;
   /* same gap above, below and left of the map; the right side meets the alert panel */
   padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  background: var(--color-surface); /* white gap around the map, same as the alert panel */
 }
 </style>
