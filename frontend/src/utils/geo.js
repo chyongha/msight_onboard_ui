@@ -30,3 +30,9 @@ export function roughMetersBetween(lat1, lon1, lat2, lon2) {
   const dLon = (lon2 - lon1) * METERS_PER_DEG_LAT * Math.cos(toRad(lat1))
   return Math.hypot(dLat, dLon)
 }
+
+// ground meters covered by one screen pixel at this latitude and Leaflet zoom
+// (Web Mercator, 256 px tiles) - used to draw vehicles at their real size
+export function metersPerPixel(lat, zoom) {
+  return (40075016.686 * Math.cos(toRad(lat))) / 2 ** (zoom + 8)
+}

@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import { subjectDetailChips } from '../../utils/alertVisuals.js'
 
-// show whater isn't said 
+// show whater isn't said
 const props = defineProps({
-  subject: { type: Object, default: null }, // { kind, source_id, flags[], gear, steering_deg, accel_mps2, length_m, width_m, ... } 
+  subject: { type: Object, default: null }, // { kind, source_id, flags[], gear, steering_deg, accel_mps2, length_m, width_m, ... }
   extent: { type: String, default: null },  // RSA only - how far past the hazard this stays relevant
-  accentVar: { type: String, default: '--color-cat-vehicle' }, 
+  accentVar: { type: String, default: '--color-cat-vehicle' },
 })
 
 const detailChips = computed(() => subjectDetailChips(props.subject, props.extent))
@@ -30,9 +30,9 @@ const flags = computed(() => props.subject?.flags || [])
   gap: var(--space-2);
 }
 .chip {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: var(--color-surface-2);
   color: var(--color-text-muted);

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useMsightSocket } from './composables/useSocket.js' // owns the Socket.IO connection
 import AlertStack from './components/alert/AlertStack.vue' // stacked alert cards + control buttons
 import MapView from './components/MapView.vue' // leaflet map
@@ -11,6 +11,8 @@ const {
   connected,   // whether the socketio connection to the backend is open
   lat, lon,    // location of the newest alert (both null initially)
   egoPosition, // this vehicle's own latest GPS fix
+  conflicts,   // active collision predictions - red highlight, X and warning range on the map
+  intersections, // mapped intersections for the 'go to' menu
   sdsmFrame,   // latest SDSM sensor frame (real detected objects, not an alert) - always shown when the map is, no separate toggle
 } = useMsightSocket()
 
@@ -21,9 +23,25 @@ const {
 // checking SDSM without alert clutter, Alerts-only for ICA/RSA in
 // isolation (no map at all there), Both for the normal combined view.
 const viewMode = ref('both')
-// independent of viewMode - shown by default (matches the box's prior
-// always-on behavior), but toggleable on its own now
-const showGpsBox = ref(true)
+// map display settings, all changed from the bottom-left control panel
+const settings = reactive({
+  followEgo: true,         // keep the map on this car's GPS position (dragging the map turns it off)
+  showGpsBox: true,        // GPS position box
+  showSdsmBox: true,       // SDSM sensor box
+  showLegend: true,        // map legend
+  showCardKey: true,       // card-colour key at the top of the alert panel
+  showWarningRange: true,  // circle around a predicted collision, like msight_warning_app's
+})
+function updateSetting(key, value) {
+  settings[key] = value
+}
+
+// 'go to intersection': the map jumps there, and stops following GPS so it stays
+const goToTarget = ref(null)
+function goToIntersection(intersection) {
+  settings.followEgo = false
+  goToTarget.value = { ...intersection, requestedAt: Date.now() }
+}
 </script>
 
 <template>
@@ -39,8 +57,11 @@ const showGpsBox = ref(true)
         :lon="lon"
         :warning-text="warningText"
         :ego-position="egoPosition"
-        :show-gps-box="showGpsBox"
+        :settings="settings"
+        :go-to-target="goToTarget"
         :sdsm-frame="sdsmFrame"
+        :conflicts="conflicts"
+        @stop-following="settings.followEgo = false"
       />
     </div>
     <!-- Always rendered regardless - AlertControls (the mode switcher)
@@ -49,9 +70,11 @@ const showGpsBox = ref(true)
       :alerts="alerts"
       :connected="connected"
       :view-mode="viewMode"
-      :show-gps-box="showGpsBox"
+      :settings="settings"
+      :intersections="intersections"
       @set-view-mode="viewMode = $event"
-      @toggle-gps-box="showGpsBox = !showGpsBox"
+      @update-setting="updateSetting"
+      @go-to-intersection="goToIntersection"
     />
   </div>
 </template>
@@ -71,5 +94,7 @@ const showGpsBox = ref(true)
   flex: 1 1 auto;
   min-width: 0; /* let it shrink below the map's intrinsic size next to the side panel */
   height: 100%;
+  /* same gap above, below and left of the map; the right side meets the alert panel */
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
 }
 </style>

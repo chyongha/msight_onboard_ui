@@ -12,7 +12,7 @@ const props = defineProps({
   alert: { type: Object, required: true },
 })
 
-const meta = computed(() => categoryMeta(props.alert.category))
+const meta = computed(() => categoryMeta(props.alert.category, props.alert.type))
 
 // ICA alert subject - pedestrian or vehicle 
 // RSA alert subject - extent (other info got moved)
@@ -26,6 +26,16 @@ const hasSubjectDetails = computed(() => {
   const chips = subjectDetailChips(props.alert.subject, props.alert.extent)
   return chips.length > 0 || (props.alert.subject?.flags?.length ?? 0) > 0
 })
+
+// collision cards: big countdown to the predicted collision, plus a bar that
+// empties as it gets closer (full at 5 s, the prediction horizon)
+const TTC_HORIZON_S = 5
+const ttc = computed(() => (props.alert.type === 'CONFLICT' ? props.alert.timeToConflict : null))
+const ttcFraction = computed(() => (ttc.value == null ? 0 : Math.min(1, Math.max(0, ttc.value / TTC_HORIZON_S))))
+
+// icons replay their entrance animation when this key changes. Collision cards
+// refresh ~10x a second, which kept them stuck mid-fade, so they animate once.
+const animKey = computed(() => (props.alert.type === 'CONFLICT' ? props.alert.id : props.alert.timestamp))
 
 // same value the useSocket.js clear timer uses
 const clearAfterMs = `${CLEAR_AFTER_MS}ms`
@@ -51,13 +61,20 @@ watch(
   <div class="card" :style="{ '--accent': `var(${meta.colorVar})` }">
     <div class="countdown-track"><div class="countdown-bar" :key="alert.timestamp" /></div>
 
-    <AlertHeader :type="alert.type" :category="alert.category" :timestamp="alert.timestamp" :occurred-at="alert.occurredAt" />
+    <AlertHeader :type="alert.type" :category="alert.category" :timestamp="animKey" :occurred-at="alert.occurredAt" />
+
+    <div v-if="ttc != null" class="ttc" :class="{ urgent: ttc <= 2 }">
+      <span class="ttc-label">Collision in</span>
+      <span class="ttc-value">{{ ttc.toFixed(1) }}<span class="ttc-unit"> s</span></span>
+      <div class="ttc-track"><div class="ttc-bar" :style="{ transform: `scaleX(${ttcFraction})` }" /></div>
+    </div>
 
     <div v-if="alert.headline || alert.events?.length" class="section">
       <span class="section-label">Event</span>
       <div class="events-wrap">
         <ul ref="eventsListEl" class="events">
-          <li v-if="alert.headline" class="headline-item">{{ alert.headline }}</li>
+          <!-- collision cards already show the time in the big readout above -->
+          <li v-if="alert.headline && ttc == null" class="headline-item">{{ alert.headline }}</li>
           <li v-for="(event, i) in alert.events" :key="i">{{ event }}</li>
         </ul>
         <!-- only shown when the list is actually scroll-capped (see
@@ -80,20 +97,21 @@ watch(
          thing. Everything else (ICA, or RSA without this field) keeps the
          single full-width arrow panel as before. -->
     <div v-if="alert.subject && alert.directionSlices?.length" class="direction-row">
-      <DirectionIndicator :subject="alert.subject" :accent-var="meta.colorVar" :timestamp="alert.timestamp" />
-      <HeadingSlicesRing :slices="alert.directionSlices" :accent-var="meta.colorVar" :timestamp="alert.timestamp" />
+      <DirectionIndicator :subject="alert.subject" :accent-var="meta.colorVar" :timestamp="animKey" />
+      <HeadingSlicesRing :slices="alert.directionSlices" :accent-var="meta.colorVar" :timestamp="animKey" />
     </div>
     <DirectionIndicator
       v-else-if="alert.subject"
       :subject="alert.subject"
       :accent-var="meta.colorVar"
-      :timestamp="alert.timestamp"
+      :timestamp="animKey"
     />
   </div>
 </template>
 
 <style scoped>
 .card {
+  font-family: var(--font-card);
   width: min(420px, 100%);
   pointer-events: auto;
   background: var(--color-surface);
@@ -134,10 +152,65 @@ watch(
 }
 .section-label {
   color: var(--color-text-faint);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.ttc {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.ttc-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.ttc-value {
+  justify-self: end;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.ttc-unit {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.ttc-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 15%, var(--color-surface-2));
+  overflow: hidden;
+}
+.ttc-bar {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+/* 2 s or less: pulse so it can't be missed */
+.ttc.urgent {
+  animation: ttc-pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes ttc-pulse {
+  from { background: color-mix(in srgb, var(--accent) 10%, var(--color-surface)); }
+  to { background: color-mix(in srgb, var(--accent) 24%, var(--color-surface)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttc.urgent { animation: none; }
 }
 
 .events-wrap {
@@ -150,7 +223,7 @@ watch(
   flex-direction: column;
   gap: 2px;
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 500;
   line-height: 1.35;
   max-height: 7.4em;
@@ -181,7 +254,7 @@ watch(
 }
 .headline-item {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
 }
 
 .direction-row {

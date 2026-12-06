@@ -1,68 +1,87 @@
 """
-Deployment configuration - every value can be overridden with an env var
+All backend settings, read once at startup.
+
+Where a value comes from, first match wins:
+  1. an environment variable            e.g. BACKEND_PORT=5050 python app.py
+  2. deploy.local.env (project root)    this computer only, not in git - create it to override
+  3. deploy.env (project root)          the shared settings, in git
+  4. the default written below          same values as deploy.env, so the backend
+                                         still runs if that file is missing
 """
 import os
 
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # msight_onboard_ui/
 
-def _load_deploy_env():
-    """
-    fill in the values from deploy.env 
-    """
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'deploy.env')
+
+def _load_env_file(name):
+    """KEY=value lines; '#' starts a comment. Never overrides a value already set."""
+    path = os.path.join(_ROOT, name)
     if not os.path.isfile(path):
         return
     with open(path) as f:
         for line in f:
-            line = line.split('#', 1)[0].strip()  
-            if '=' not in line:
-                continue
-            key, value = (part.strip() for part in line.split('=', 1))
-            os.environ.setdefault(key, value)
+            line = line.split('#', 1)[0].strip()
+            if '=' in line:
+                key, value = (part.strip() for part in line.split('=', 1))
+                os.environ.setdefault(key, value)
 
 
-_load_deploy_env()
+_load_env_file('deploy.local.env')  # loaded first, so it wins over deploy.env
+_load_env_file('deploy.env')
 
-HOST = os.environ.get('BACKEND_HOST', '127.0.0.1') # if frontend and backend run on different server, change 127.0.0.1 to 0.0.0.0
-PORT = int(os.environ.get('BACKEND_PORT', '5000'))
 
-# ica, rsa, sdsm, gps
-UDP_ICA_PORT = int(os.environ.get('UDP_ICA_PORT', '4000'))
-UDP_RSA_PORT = int(os.environ.get('UDP_RSA_PORT', '4001'))
-UDP_SDSM_PORT = int(os.environ.get('UDP_SDSM_PORT', '4002'))
-EGO_UDP_PORT = int(os.environ.get('EGO_UDP_PORT', '4003'))
+def _str(key, default):
+    return os.environ.get(key, default)
 
-# Origin(s) allowed to open a Socket.IO connection. 
-# '*' is fine for local dev (frontend + backend on the same machine, different ports)
-# if runs somewhere with untrusted network access, set this to the real frontend's origin
-FRONTEND_ORIGIN = os.environ.get('FRONTEND_ORIGIN', '*')
 
-#  print the first bytes (hex) of every received packet 
-DEBUG_HEX = os.environ.get('DEBUG_HEX', '0') == '1'
+def _int(key, default):
+    return int(os.environ.get(key, default))
 
-# RSA alerts carry an `extent` (how far from the hazard they apply). When on,
-# an RSA is dropped if this vehicle's latest GPS fix is farther than that
-# from the hazard. No fix / a stale fix -> always shown (fail open).
-RELEVANCE_FILTER = os.environ.get('RELEVANCE_FILTER', '1') == '1'
-EGO_FRESH_S = float(os.environ.get('EGO_FRESH_S', '10'))  # a GPS fix older than this counts as "no fix"
 
-# Straight-line ego vs VRU collision prediction from SDSM (see conflict.py)
-COLLISION_PREDICTION = os.environ.get('COLLISION_PREDICTION', '1') == '1'
-# simple = straight-line (conflict.py), right_turn = map-based (right_turn_conflict.py, needs environment.yml)
-COLLISION_MODE = os.environ.get('COLLISION_MODE', 'simple')  # right_turn needs the conda env in environment.yml
-# algorithm code, lane maps, and per-site configs, copied from the lab's msight_warning_app
-COLLISION_ENGINE_DIR = os.path.abspath(os.environ.get(
-    'COLLISION_ENGINE_DIR',
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'collision_engine'),
-))
-# auto = nearest mapped intersection to the car's GPS; or a folder name in map_files/ to pin one
-COLLISION_LOCATION = os.environ.get('COLLISION_LOCATION', 'auto')
-COLLISION_SITE_RADIUS_M = float(os.environ.get('COLLISION_SITE_RADIUS_M', '150'))  # "at an intersection" = within this of its map origin
-# only SDSM from this sensor system is used: ouster, derq, or msight (sourceID starts with O / D / M)
-COLLISION_SOURCE = os.environ.get('COLLISION_SOURCE', 'ouster')
-COLLISION_EGO_MATCH_M = float(os.environ.get('COLLISION_EGO_MATCH_M', '5.0'))  # max GPS-to-SDSM distance to identify ego
-COLLISION_HORIZON_S = float(os.environ.get('COLLISION_HORIZON_S', '5.0'))  # how far ahead to predict
-COLLISION_DT_S = float(os.environ.get('COLLISION_DT_S', '0.1'))  # prediction time step
-COLLISION_THRESHOLD_M = float(os.environ.get('COLLISION_THRESHOLD_M', '3.0'))  # warn at or below this predicted separation
-COLLISION_CONFIRM_FRAMES = int(os.environ.get('COLLISION_CONFIRM_FRAMES', '3'))  # consecutive SDSM frames before warning
-COLLISION_EGO_MAX_AGE_S = float(os.environ.get('COLLISION_EGO_MAX_AGE_S', '1.0'))  # no prediction with an older GPS fix
-COLLISION_MIN_EGO_SPEED = float(os.environ.get('COLLISION_MIN_EGO_SPEED', '0.5'))  # m/s, below this GPS heading is unreliable
+def _float(key, default):
+    return float(os.environ.get(key, default))
+
+
+def _bool(key, default):
+    return os.environ.get(key, '1' if default else '0') == '1'
+
+
+# --- Backend (Flask + Socket.IO) -------------------------------------------
+HOST = _str('BACKEND_HOST', '0.0.0.0')         # 0.0.0.0 = reachable from other devices, 127.0.0.1 = this computer only
+PORT = _int('BACKEND_PORT', 5000)
+FRONTEND_ORIGIN = _str('FRONTEND_ORIGIN', '*')  # who may open a Socket.IO connection; '*' = anyone
+
+# --- UDP ports the messages arrive on --------------------------------------
+UDP_ICA_PORT = _int('UDP_ICA_PORT', 3436)
+UDP_RSA_PORT = _int('UDP_RSA_PORT', 3434)
+UDP_SDSM_PORT = _int('UDP_SDSM_PORT', 3435)
+EGO_UDP_PORT = _int('EGO_UDP_PORT', 4003)      # this car's GPS, from gps_bridge.py
+
+# --- Logging ----------------------------------------------------------------
+DEBUG_HEX = _bool('DEBUG_HEX', True)           # print the first bytes of every packet received
+
+# --- RSA distance filter ------------------------------------------------------
+# An RSA is hidden when this car's GPS is farther from the hazard than the RSA's
+# extent. With no GPS fix, or one older than EGO_FRESH_S, it is always shown.
+RELEVANCE_FILTER = _bool('RELEVANCE_FILTER', True)
+EGO_FRESH_S = _float('EGO_FRESH_S', 10)
+
+# --- Collision prediction (SDSM objects vs this car) ------------------------
+COLLISION_PREDICTION = _bool('COLLISION_PREDICTION', True)
+# right_turn = the lab's map-based algorithm (right_turn_conflict.py, needs lanelet2)
+# simple     = straight-line prediction, no map (conflict.py)
+COLLISION_MODE = _str('COLLISION_MODE', 'right_turn')
+# right_turn mode: the lab's algorithm, lane maps and per-site configs
+COLLISION_ENGINE_DIR = os.path.abspath(_str('COLLISION_ENGINE_DIR', os.path.join(_ROOT, 'collision_engine')))
+COLLISION_LOCATION = _str('COLLISION_LOCATION', 'auto')       # auto = nearest mapped intersection, or a map_files/ folder name
+COLLISION_SITE_RADIUS_M = _float('COLLISION_SITE_RADIUS_M', 150)  # how close to an intersection's map origin counts as "at" it
+COLLISION_SOURCE = _str('COLLISION_SOURCE', 'ouster')          # only this sensor's SDSM is used: ouster, derq or msight
+COLLISION_EGO_MATCH_M = _float('COLLISION_EGO_MATCH_M', 5.0)   # SDSM vehicle within this of our GPS = this car
+# simple mode only
+COLLISION_HORIZON_S = _float('COLLISION_HORIZON_S', 5.0)       # how far ahead to predict
+COLLISION_DT_S = _float('COLLISION_DT_S', 0.1)                 # prediction time step
+COLLISION_THRESHOLD_M = _float('COLLISION_THRESHOLD_M', 3.0)   # warn at or below this predicted separation
+COLLISION_CONFIRM_FRAMES = _int('COLLISION_CONFIRM_FRAMES', 3)  # consecutive SDSM frames before warning
+COLLISION_MIN_EGO_SPEED = _float('COLLISION_MIN_EGO_SPEED', 0.5)  # m/s; slower than this, GPS heading is unreliable
+# both modes
+COLLISION_EGO_MAX_AGE_S = _float('COLLISION_EGO_MAX_AGE_S', 1.0)  # no prediction with an older GPS fix

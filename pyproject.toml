@@ -1,0 +1,20 @@
+# Lets `pip install .` install the backend's dependencies. Nothing else is
+# packaged: the app runs from this folder (./run_all.sh). The dependency list
+# lives in backend/requirements.txt so there is one place to change it.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msight-onboard-ui"
+version = "0.1.0"
+description = "In-vehicle UI for J2735 ICA, RSA and SDSM messages with collision prediction"
+requires-python = ">=3.10,<3.14"   # lanelet2's Linux builds cover 3.10-3.13
+dynamic = ["dependencies"]
+
+[tool.setuptools]
+packages = []                      # dependencies only, no code installed
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["backend/requirements.txt"] }

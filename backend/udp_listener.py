@@ -31,6 +31,10 @@ def _create_conflict_detector():
         return RightTurnConflictDetector()
     except Exception as e:
         print(f'[collision] PREDICTION DISABLED: {e!r}')
+        if isinstance(e, ImportError) and 'lanelet2' in str(e):
+            print('[collision] right_turn mode needs lanelet2: on Linux run ./scripts/setup.sh '
+                  '(or pip install -r backend/requirements.txt); on macOS use environment.yml. '
+                  'Or set COLLISION_MODE=simple.')
         return None
 
 
@@ -111,6 +115,7 @@ def _listen_loop(socketio, host, port, decode_fn, name):
         if event == 'sdsm' and _conflict_detector is not None and config.COLLISION_MODE == 'right_turn':
             try:
                 _conflict_detector.fill_missing_positions(message_hex(raw_bytes), message)
+                _conflict_detector.smooth_headings(message)
             except Exception as e:
                 _log(name, f'could not place SDSM objects: {e!r}')
 

@@ -4,13 +4,13 @@ import AlertIcon from './AlertIcon.vue'
 import { categoryMeta, formatEventTime } from '../../utils/alertVisuals.js'
 
 const props = defineProps({
-  type: { type: String, default: null },       // ICA or RSA
+  type: { type: String, default: null },       // ICA, RSA or CONFLICT
   category: { type: String, default: null },    // vehicle or pedestrian or weather or road hazard or other
   timestamp: { type: Number, default: null },   // epoch seconds this backend relayed the message - only used here to key the icon's replay-on-refresh animation, NOT for display (see occurredAt)
   occurredAt: { type: Number, default: null },  // epoch seconds "when this happened" - see alert_formatter.py's _event_epoch
 })
 
-const meta = computed(() => categoryMeta(props.category))
+const meta = computed(() => categoryMeta(props.category, props.type))
 
 // which one-shot entrance animation the icon badge plays - falls back to
 // the generic fade for anything not in this known set, same "never render
@@ -31,13 +31,16 @@ const eventTime = computed(() => formatEventTime(props.occurredAt))
          bumps it to top + refreshes this value) remounts the badge, so the
          entrance animation replays instead of only playing once ever -->
     <div :key="timestamp" class="icon-badge" :class="iconAnimClass" :style="{ color: `var(${meta.colorVar})`, background: `var(${meta.bgVar})` }">
-      <AlertIcon :category="category" :size="24" />
+      <AlertIcon :category="category" :size="32" />
     </div>
-    <div class="titles">
-      <span class="category">{{ meta.label }}</span>
-      <span v-if="type" class="type-tag">{{ type }}</span>
+    <!-- title row on top, time underneath, so the bigger title never collides with the time -->
+    <div class="heading">
+      <div class="titles">
+        <span class="category">{{ meta.label }}</span>
+        <span v-if="type" class="type-tag">{{ type }}</span>
+      </div>
+      <span v-if="eventTime" class="time">{{ eventTime }}</span>
     </div>
-    <span v-if="eventTime" class="time">{{ eventTime }}</span>
   </div>
 </template>
 
@@ -51,8 +54,8 @@ const eventTime = computed(() => formatEventTime(props.occurredAt))
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-md);
   flex-shrink: 0;
   animation-duration: 0.45s;
@@ -94,33 +97,40 @@ const eventTime = computed(() => formatEventTime(props.occurredAt))
   .icon-badge { animation: none; }
 }
 
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
 .titles {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex: 1;
   min-width: 0;
 }
 .category {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 1.25rem;
   color: var(--color-text);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .type-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 1px 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--color-surface-2);
   color: var(--color-text-faint);
   border: 1px solid var(--color-border);
 }
 .time {
-  font-size: 0.78rem;
-  color: var(--color-text-faint);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
   flex-shrink: 0;
 }
 </style>

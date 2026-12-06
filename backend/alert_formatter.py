@@ -479,6 +479,17 @@ def _sdsm_object_size_m(category: str, opt_data) -> str | None:
     return None
 
 
+def _sdsm_vehicle_footprint(category: str, opt_data) -> tuple:
+    """(length_m, width_m) when a vehicle's SDSM carries its size, else (None, None)."""
+    if category != 'vehicle' or not isinstance(opt_data, (list, tuple)) or not opt_data or opt_data[0] != 'detVeh':
+        return None, None
+    size = (opt_data[1] or {}).get('size') or {}
+    length, width = size.get('length'), size.get('width')
+    if isinstance(length, (int, float)) and isinstance(width, (int, float)) and length > 0 and width > 0:
+        return round(length, 2), round(width, 2)
+    return None, None
+
+
 def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> list:
     """
     Turns SDSM's `objects` (each given as a meters offset from refPos, see
@@ -506,6 +517,7 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
         category = _sdsm_object_category(det_common, opt_data)
         heading_deg = float(det_common.get('heading') or 0.0)
         speed = float(det_common.get('speed') or 0.0)
+        length_m, width_m = _sdsm_vehicle_footprint(category, opt_data)
 
         objects.append({
             'id': det_common.get('objectID'),
@@ -515,6 +527,8 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
             'speed': round(speed, 2),
             'heading_deg': round(heading_deg, 1),
             'size_m': _sdsm_object_size_m(category, opt_data),
+            'length_m': length_m,  # numeric footprint for the map's to-scale vehicle shape
+            'width_m': width_m,
             'detail': _sdsm_object_detail(category, det_common, opt_data),
         })
 
@@ -536,6 +550,10 @@ def format_conflict(conflict: dict, frame: dict) -> dict:
         'events': [f'Predicted to pass within {conflict["min_distance"]:.1f} m'],
         'lat': vru['lat'],
         'lon': vru['lon'],
+        'vru_id': vru['id'],                                # which map marker to highlight
+        'time_to_conflict': round(ttc, 2),
+        'conflict_point': conflict.get('conflict_point'),  # {lat, lon} where the paths are predicted to meet
+        'warning_circle': conflict.get('warning_circle'),  # {lat, lon, radius_m}, drawn like msight_warning_app's warning range
         'timestamp': time.time(),
         'occurred_at': frame.get('occurred_at'),
         'subject': {

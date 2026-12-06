@@ -10,14 +10,28 @@ const CATEGORY_META = {
   other: { label: 'Event', colorVar: '--color-cat-other', bgVar: '--color-cat-other-bg' },
 }
 
+// the card-colour key at the top of the alert panel (CardColorKey.vue), in the
+// order shown; a predicted collision is red whatever its category
+export const CARD_COLOR_KEY = [
+  { label: 'Collision', colorVar: '--color-critical' },
+  { label: 'Vehicle', colorVar: CATEGORY_META.vehicle.colorVar },
+  { label: 'Pedestrian', colorVar: CATEGORY_META.pedestrian.colorVar },
+  { label: 'Road hazard', colorVar: CATEGORY_META.road_hazard.colorVar },
+  { label: 'Weather', colorVar: CATEGORY_META.weather.colorVar },
+  { label: 'Other event', colorVar: CATEGORY_META.other.colorVar },
+]
+
 const COMPASS_DIRECTIONS = [
   'N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE',
   'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW',
 ]
 
-// falls back to 'other' for unrecognized/missing category - never silently render nothing
-export function categoryMeta(category) {
-  return CATEGORY_META[category] || CATEGORY_META.other
+// falls back to 'other' for unrecognized/missing category - never silently render nothing.
+// A predicted collision (type CONFLICT) keeps its category's label/icon but is red.
+export function categoryMeta(category, type = null) {
+  const meta = CATEGORY_META[category] || CATEGORY_META.other
+  if (type === 'CONFLICT') return { ...meta, colorVar: '--color-critical', bgVar: '--color-critical-bg' }
+  return meta
 }
 
 // heading in compass degrees (16 points)

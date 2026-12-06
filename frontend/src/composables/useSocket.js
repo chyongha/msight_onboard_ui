@@ -10,9 +10,22 @@ const MAX_ALERTS = 4
 export const EGO_STALE_AFTER_MS = 5000
 // wait 5 secs to receive further sdsm messages
 export const SDSM_STALE_AFTER_MS = 5000
+// A sensor can split one frame across several SDSM messages (Ouster sends
+// each 0.1 s frame as two halves), so an object missing from one message
+// isn't gone. Keep showing it until no message has mentioned it for this long.
+export const SDSM_OBJECT_LINGER_MS = 1000
+// The map's collision highlight (red object, X, banner) clears this soon after
+// the last CONFLICT update - much sooner than the alert card's CLEAR_AFTER_MS,
+// so a pedestrian isn't left marked red after the danger has passed
+export const CONFLICT_HIGHLIGHT_MS = 1000
 
-// backend url 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:5000'
+// backend url
+// - built UI (npm run build): served by the backend itself, so it is the page's own address
+// - dev server (npm run dev, port 3000): VITE_BACKEND_URL, else port 5000 on the
+//   same machine the page was opened from (also works from a tablet on the network)
+const BACKEND_URL = import.meta.env.DEV
+  ? import.meta.env.VITE_BACKEND_URL || `${window.location.protocol}//${window.location.hostname}:5000`
+  : window.location.origin
 
 // identity to tell rsu is re-broadcasting the same ongoing hazard instead of new alert
 // ica - offending vehicle's source ide
@@ -33,6 +46,7 @@ function alertFields(data) {
     subject: data.subject ?? null,
     extent: data.extent ?? null, // RSA only - see alert_formatter.py
     directionSlices: data.direction_slices ?? null, // RSA only - see alert_formatter.py
+    timeToConflict: typeof data.time_to_conflict === 'number' ? data.time_to_conflict : null, // CONFLICT only - seconds until the predicted collision
     trajectory: data.trajectory ?? null,
     timestamp: data.timestamp ?? Date.now() / 1000,
     occurredAt: data.occurred_at ?? data.timestamp ?? Date.now() / 1000, // "when it happened" - see alert_formatter.py's _event_epoch
@@ -55,6 +69,35 @@ export function useMsightSocket() {
   const clearTimers = new Map() // alert id -> timeout handle
   let egoStaleTimer = null // single timer - there's only ever one ego position, unlike the per-alert Map above
   let sdsmStaleTimer = null // same idea, one timer for the one latest SDSM frame
+  const sdsmObjects = new Map() // object id -> { obj, seenAt } across recent messages, see SDSM_OBJECT_LINGER_MS
+  // active collision predictions for the map: [{ vruId, point: {lat, lon}, ttc, severity }], most urgent first
+  const conflicts = ref([])
+  const intersections = ref([]) // [{ id, name, lat, lon }] sent by the backend on connect
+  const conflictEntries = new Map() // vru id -> entry + seenAt
+  let conflictTimer = null
+
+  function refreshConflicts() {
+    const now = Date.now()
+    for (const [id, entry] of conflictEntries) {
+      if (now - entry.seenAt > CONFLICT_HIGHLIGHT_MS) conflictEntries.delete(id)
+    }
+    conflicts.value = [...conflictEntries.values()].sort((a, b) => a.ttc - b.ttc)
+    if (conflictTimer) clearTimeout(conflictTimer)
+    conflictTimer = conflictEntries.size ? setTimeout(refreshConflicts, CONFLICT_HIGHLIGHT_MS / 4) : null
+  }
+
+  function noteConflict(data) {
+    if (data.vru_id === undefined || data.vru_id === null) return
+    conflictEntries.set(data.vru_id, {
+      vruId: data.vru_id,
+      point: data.conflict_point ?? null,
+      warningCircle: data.warning_circle ?? null, // { lat, lon, radius_m }
+      ttc: typeof data.time_to_conflict === 'number' ? data.time_to_conflict : Infinity,
+      severity: data.severity ?? null,
+      seenAt: Date.now(),
+    })
+    refreshConflicts()
+  }
 
   function scheduleEgoStale() {
     if (egoStaleTimer) clearTimeout(egoStaleTimer)
@@ -63,7 +106,10 @@ export function useMsightSocket() {
 
   function scheduleSdsmStale() {
     if (sdsmStaleTimer) clearTimeout(sdsmStaleTimer)
-    sdsmStaleTimer = setTimeout(() => { sdsmFrame.value = null }, SDSM_STALE_AFTER_MS)
+    sdsmStaleTimer = setTimeout(() => {
+      sdsmFrame.value = null
+      sdsmObjects.clear()
+    }, SDSM_STALE_AFTER_MS)
   }
 
   function stopTimer(id) {
@@ -118,7 +164,12 @@ export function useMsightSocket() {
       connected.value = false
     })
 
+    socket.on('intersections', (data) => {
+      intersections.value = Array.isArray(data) ? data : []
+    })
+
     socket.on('warning', (data) => {
+      if (data.type === 'CONFLICT') noteConflict(data)
       if (data.warning) upsertAlert(data)
     })
 
@@ -134,7 +185,12 @@ export function useMsightSocket() {
     // decoder.py/alert_formatter.py) - these are detected objects, not an
     // event, so they never touch the alert stack
     socket.on('sdsm', (data) => {
-      sdsmFrame.value = data
+      const now = Date.now()
+      for (const obj of data.objects || []) sdsmObjects.set(obj.id, { obj, seenAt: now })
+      for (const [id, entry] of sdsmObjects) {
+        if (now - entry.seenAt > SDSM_OBJECT_LINGER_MS) sdsmObjects.delete(id)
+      }
+      sdsmFrame.value = { ...data, objects: [...sdsmObjects.values()].map((entry) => entry.obj) }
       scheduleSdsmStale()
     })
   })
@@ -145,16 +201,19 @@ export function useMsightSocket() {
     clearTimers.clear()
     if (egoStaleTimer) clearTimeout(egoStaleTimer)
     if (sdsmStaleTimer) clearTimeout(sdsmStaleTimer)
+    if (conflictTimer) clearTimeout(conflictTimer)
     if (socket) socket.disconnect()
   })
 
   // MapView only shows one alert pin (map isn't the focus right now) - use
   // the newest/top-of-stack alert for that, same as before the stack existed
-  const isWarning = computed(() => alerts.value.length > 0)
-  const topAlert = computed(() => alerts.value[0] ?? null)
-  const warningText = computed(() => topAlert.value?.text ?? '')
-  const lat = computed(() => topAlert.value?.lat ?? null)
-  const lon = computed(() => topAlert.value?.lon ?? null)
+  // the map's red alert pin is for ICA/RSA - collision predictions get their
+  // own X at the predicted collision point instead (see `conflicts`)
+  const pinAlert = computed(() => alerts.value.find((a) => a.type !== 'CONFLICT') ?? null)
+  const isWarning = computed(() => pinAlert.value !== null)
+  const warningText = computed(() => pinAlert.value?.text ?? '')
+  const lat = computed(() => pinAlert.value?.lat ?? null)
+  const lon = computed(() => pinAlert.value?.lon ?? null)
 
-  return { alerts, isWarning, warningText, lat, lon, connected, egoPosition, sdsmFrame }
+  return { alerts, isWarning, warningText, lat, lon, connected, egoPosition, sdsmFrame, conflicts, intersections }
 }

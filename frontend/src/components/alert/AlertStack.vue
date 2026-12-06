@@ -3,14 +3,16 @@ import { computed, ref, toRef, watch } from 'vue'
 import { useVoiceAlarm } from '../../composables/useVoiceAlarm.js'
 import AlertCardFull from './AlertCardFull.vue'
 import AlertControls from './AlertControls.vue'
+import CardColorKey from './CardColorKey.vue'
 
 const props = defineProps({
   alerts: { type: Array, default: () => [] }, // newest/top of stack first
   connected: Boolean,
   viewMode: { type: String, default: 'both' }, // 'both' | 'map' | 'alerts'
-  showGpsBox: Boolean,
+  settings: { type: Object, required: true }, // map display settings, see App.vue
+  intersections: { type: Array, default: () => [] },
 })
-defineEmits(['set-view-mode', 'toggle-gps-box'])
+defineEmits(['set-view-mode', 'update-setting', 'go-to-intersection'])
 
 const hasActiveAlerts = computed(() => props.alerts.length > 0)
 const { soundEnabled, soundBlockedMessage, toggleSound } = useVoiceAlarm(toRef(hasActiveAlerts))
@@ -44,6 +46,8 @@ watch(
        place instead of content just appearing. -->
   <Transition name="panel">
     <div v-if="viewMode !== 'map'" class="side-panel" :class="{ full: viewMode === 'alerts' }">
+      <!-- what each card colour means (option A from the legend options) -->
+      <CardColorKey v-if="settings.showCardKey" class="card-key" />
       <div v-if="!connected" class="status">Connecting to backend...</div>
 
       <TransitionGroup v-else ref="stackEl" tag="div" name="stack" class="stack">
@@ -58,11 +62,13 @@ watch(
        switcher, so it can never itself be mode-hidden or there'd be no way back -->
   <AlertControls
     :view-mode="viewMode"
-    :show-gps-box="showGpsBox"
+    :settings="settings"
+    :intersections="intersections"
     :sound-enabled="soundEnabled"
     :sound-blocked-message="soundBlockedMessage"
     @set-view-mode="$emit('set-view-mode', $event)"
-    @toggle-gps-box="$emit('toggle-gps-box')"
+    @update-setting="(key, value) => $emit('update-setting', key, value)"
+    @go-to-intersection="$emit('go-to-intersection', $event)"
     @toggle-sound="toggleSound"
   />
 </template>
@@ -139,6 +145,10 @@ watch(
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
+}
+.side-panel.full .card-key {
+  align-self: center; /* alerts-only view: centered with the cards */
+  width: min(420px, 100%);
 }
 .side-panel.full .stack {
   align-items: center;

@@ -1,5 +1,5 @@
 <script setup>
-// which way + how fast indicator 
+// which way + how fast indicator
 import { computed } from 'vue'
 import { compassLabel, metersPerSecondToMph } from '../../utils/alertVisuals.js'
 
@@ -21,7 +21,7 @@ const mph = computed(() => metersPerSecondToMph(props.subject?.speed_mps))
 
     <template v-if="compass">
       <div :key="timestamp" class="arrow-wrap" :style="{ '--dot-color': `var(${accentVar})` }">
-        <svg width="28" height="28" viewBox="0 0 24 24" class="arrow" :style="{ transform: `rotate(${subject.heading_deg}deg)` }" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" class="arrow" :style="{ transform: `rotate(${subject.heading_deg}deg)` }" aria-hidden="true">
           <path d="M12 2.5 L19 19 L12 15 L5 19 Z" fill="var(--dot-color, var(--color-cat-vehicle))" />
         </svg>
       </div>
@@ -54,7 +54,7 @@ const mph = computed(() => metersPerSecondToMph(props.subject?.speed_mps))
   border-radius: var(--radius-md);
 }
 .panel-title {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -74,8 +74,9 @@ const mph = computed(() => metersPerSecondToMph(props.subject?.speed_mps))
 }
 .label {
   margin: 0;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
   text-align: center;
 }
 .label.muted {

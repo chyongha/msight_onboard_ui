@@ -1,9 +1,6 @@
 """
 Map-based right-turn vs VRU collision prediction.
 
-Runs the lab's algorithm (copied from msight_warning_app into collision_engine/),
-following its warning/onboard_realtime_warning.py:
-
     SDSM hex -> parse -> merge -> insert ego -> StreamPreprocessor
              -> WarningEngine -> keep ego conflicts -> WarningSignalController
 
@@ -16,7 +13,7 @@ Differences from that script:
     estimates its speed and heading from position), matched to the SDSM frame
     by time, and warnings stop when that GPS is stale
 
-Needs lanelet2: see environment.yml.
+Needs lanelet2: pip on Linux (backend/requirements.txt), conda on macOS (environment.yml).
 """
 import json
 import math
@@ -37,6 +34,7 @@ from lanelet2.core import BasicPoint3d, GPSPoint
 from msight_base.road_user import RoadUserCategory, RoadUserPoint
 
 from warning.conflict import WarningEngine, WarningSignalController
+from warning.conflict.conflict_detector import _path_intersection
 from warning.defaults import EGO_TRAJ_ID
 from warning.map.map import load_map
 from warning.preprocessing import SdsmMerger, StreamPreprocessor, parse_sdsm_hex
@@ -65,6 +63,7 @@ def mapped_intersections(app_dir=None) -> dict:
     sites = {}
     for name in sorted(os.listdir(root)):
         folder = os.path.join(root, name)
+        # no lane map = right turns can't be predicted there
         if not os.path.isfile(os.path.join(folder, 'lanelet2.osm')):
             continue
         try:
@@ -85,9 +84,33 @@ def load_site(location, source, app_dir=None):
     map_obj = load_map(map_dir)
     cfg = setup_configs(os.path.join(app_dir, 'configs'), location, source)
     prep = cfg.get('trajectory_preprocessing', {})
+    # correction for how this sensor is mounted, so its objects line up with the map
     offset = tuple(prep.get('offset') or [0.0, 0.0])
     rotate = math.radians(float(prep.get('rotate_angle') or 0.0))
     return map_obj, cfg, offset, rotate
+
+
+def _predicted_path(ru, route_type):
+    paths = (getattr(ru, 'predicted_paths', None) or []) if ru is not None else []
+    # an object can have several predicted paths; take the one of this type
+    return next((p.points for p in paths if p.route_type == route_type), None)
+
+
+def _meeting_point(vehicle_path, vru_path):
+    """Map x/y where two predicted [(t, x, y), ...] paths cross, using the
+    algorithm's own helper; if they never cross exactly, the midpoint of
+    their closest time-matched positions (the algorithm's own fallback)."""
+    if not vehicle_path or not vru_path:
+        return None
+    crossing = _path_intersection(vehicle_path, vru_path)
+    if crossing is not None:
+        return crossing[0], crossing[1]
+    # paths never cross: use the moment they are closest instead
+    (_, vx, vy), (_, ux, uy) = min(
+        zip(vehicle_path, vru_path),
+        key=lambda pair: math.hypot(pair[0][1] - pair[1][1], pair[0][2] - pair[1][2]),
+    )
+    return (vx + ux) / 2, (vy + uy) / 2
 
 
 class _Site:
@@ -96,12 +119,14 @@ class _Site:
     def __init__(self, name, source):
         self.name = name
         self.map, self.cfg, self.offset, self.rotate = load_site(name, source)
+        # settings come from collision_engine/configs; the numbers below are only defaults
         w = self.cfg.get('warning', {})
         kf = self.cfg.get('kalman_filter', {})
         lane = self.cfg.get('lane_matching', {})
         motion = self.cfg.get('motion', {})
         road_user = self.cfg.get('road_user', {})
         history = self.cfg.get('trajectory_manager', {})
+        # an object must be seen this many frames before it is trusted
         warmup = int(kf.get('warmup_frames', 5))
         sizes = {
             'vehicle_length': float(road_user.get('vehicle_length', 4.0)),
@@ -109,7 +134,9 @@ class _Site:
             'vru_length': float(road_user.get('vru_length', 0.5)),
             'vru_width': float(road_user.get('vru_width', 0.5)),
         }
+        # only warn about conflicts this many seconds away or less
         self.ttc_threshold = float(w.get('ttc_threshold', 5.0))
+        # the algorithm, part 1: track objects, match lanes, predict paths
         self.preprocessor = StreamPreprocessor(
             map_obj=self.map,
             kf_max_missed_frames=int(kf.get('max_missed_frames', 15)),
@@ -128,6 +155,7 @@ class _Site:
             build_pred_trajectory=False,
             **sizes,
         )
+        # the algorithm, part 2: compare predicted paths and find conflicts
         self.engine = WarningEngine(
             map_obj=self.map,
             spatial_threshold=float(w.get('spatial_threshold', 3.0)),
@@ -136,12 +164,15 @@ class _Site:
             min_crossing_angle_deg=float(w.get('min_crossing_angle_deg', 30.0)),
             **sizes,
         )
+        # joins SDSM messages from the same moment (Ouster splits one frame in two)
         self.merger = SdsmMerger(slot_tol=float(w.get('sdsm_merge_slot_tolerance_ms', 50.0)) / 1000.0)
+        # remembers which car/VRU pairs are already warning
         self.state = WarningSignalController(message_style='onboard')
         self.last_sdsm_ts = None
         self.pending_frame = None
 
     def to_latlon(self, x, y):
+        # map meters -> lat/lon, for drawing in the UI
         gps = self.map.origin_projector.reverse(BasicPoint3d(x, y, 0.0))
         return round(gps.lat, 7), round(gps.lon, 7)
 
@@ -150,6 +181,7 @@ class RightTurnConflictDetector:
     def __init__(self, location=None, source=None):
         self.source = source or config.COLLISION_SOURCE
         fixed = location or config.COLLISION_LOCATION
+        # 'auto' = choose the intersection from GPS
         self.fixed_location = None if fixed == 'auto' else fixed
         self.intersections = mapped_intersections()
         if self.fixed_location and self.fixed_location not in self.intersections:
@@ -163,6 +195,7 @@ class RightTurnConflictDetector:
         self._on_conflicts = None
         self._site = None                   # active _Site, or None away from mapped intersections
         self.last_frame_time = None         # time of the frame the latest result belongs to
+        self._display_headings = {}         # object id -> tracked compass heading, see smooth_headings()
         if self.fixed_location:
             self._switch_to(self.fixed_location)
 
@@ -180,6 +213,7 @@ class RightTurnConflictDetector:
         now = time.time() if now is None else now
         with self._ego_lock:
             self._fixes.append((now, lat, lon))
+            # forget GPS positions older than the history window
             while now - self._fixes[0][0] > _EGO_HISTORY_S:
                 self._fixes.popleft()
 
@@ -189,6 +223,7 @@ class RightTurnConflictDetector:
         threading.Thread(target=self._worker, daemon=True).start()
 
     def submit(self, hex_str: str, frame: dict):
+        # called by the SDSM listener: just queue it, _worker does the slow part
         item = (hex_str, frame, time.time())
         try:
             self._queue.put_nowait(item)
@@ -201,6 +236,7 @@ class RightTurnConflictDetector:
 
     def _worker(self):
         while True:
+            # waits here until the next SDSM is queued
             hex_str, frame, received_at = self._queue.get()
             try:
                 conflicts, conflict_frame = self.process(hex_str, frame, received_at)
@@ -219,6 +255,7 @@ class RightTurnConflictDetector:
             latest = self._fixes[-1] if self._fixes else None
         if latest is None:
             return None
+        # distance from the car to every mapped intersection, keep the smallest
         name, dist = min(
             ((n, distance_m(latest[1], latest[2], lat, lon)) for n, (lat, lon) in self.intersections.items()),
             key=lambda item: item[1],
@@ -227,13 +264,16 @@ class RightTurnConflictDetector:
 
     def _switch_to(self, name, restart=False):
         with self._site_lock:
+            # still at the same intersection: keep its tracking state
             if not restart and self._site is not None and self._site.name == name:
                 return self._site
+            # not near any mapped intersection: prediction pauses
             if name is None:
                 if self._site is not None:
                     print(f'[collision] left {self._site.name}')
                 self._site = None
                 return None
+            # new intersection: load its map and start tracking from zero
             site = _Site(name, self.source)
             if not restart:
                 print(f'[collision] at {name} ({site.map.name}), {len(site.map.right_turn_routes)} right-turn routes')
@@ -256,6 +296,7 @@ class RightTurnConflictDetector:
         Some sensors (e.g. Ouster) send refPos 0,0, meaning the map origin. Place
         the UI's markers the same way the algorithm does so the two agree.
         """
+        # sensor sent a real position: nothing to fix
         if frame.get('lat') != 0 or frame.get('lon') != 0:
             return
         site = self._current_site()
@@ -271,13 +312,54 @@ class RightTurnConflictDetector:
                 obj['lat'], obj['lon'] = site.to_latlon(located.x, located.y)
         frame['lat'], frame['lon'] = site.map.lat, site.map.lon
 
+    @staticmethod
+    def _warning_circle(site, conflict):
+        """msight_warning_app's warning range (realtime_plot.py): a circle centered
+        halfway between the vehicle and the VRU, as wide as the gap between them."""
+        mid_x = (conflict.vehicle_x + conflict.vru_x) / 2.0
+        mid_y = (conflict.vehicle_y + conflict.vru_y) / 2.0
+        lat, lon = site.to_latlon(mid_x, mid_y)
+        radius = math.hypot(conflict.vehicle_x - conflict.vru_x, conflict.vehicle_y - conflict.vru_y)
+        return {'lat': lat, 'lon': lon, 'radius_m': round(radius, 2)}
+
+    @staticmethod
+    def _tracked_headings(tracked, site):
+        """Compass heading per object where the tracker's is better than the
+        sensor's: moving objects (direction of travel) and vehicles snapped to
+        a lane (the lane's direction, which the preprocessor uses for stopped
+        vehicles). A stopped object off any lane keeps the sensor's heading."""
+        stopped_speed = float(site.cfg.get('motion', {}).get('stopped_speed', 0.5))
+        headings = {}
+        for ru in tracked:
+            if ru.traj_id in (EGO_TRAJ_ID, _SDSM_ID_ZERO_ALIAS):
+                continue
+            on_lane = ru.category != RoadUserCategory.PEDESTRIAN and getattr(ru, 'map_info', None) is not None
+            if ru.speed >= stopped_speed or on_lane:
+                # tracker heading: radians from east, counterclockwise -> compass degrees
+                headings[ru.traj_id] = round((90.0 - math.degrees(ru.heading)) % 360, 1)
+        return headings
+
+    def smooth_headings(self, frame: dict):
+        """Roadside sensors' heading for a stopped vehicle jumps around (Ouster's
+        moves a median 31 degrees between messages), so show the tracker's
+        instead, the same way msight_warning_app's own map does."""
+        headings = self._display_headings
+        for obj in frame.get('objects', []):
+            heading = headings.get(obj.get('id'))
+            if heading is not None:
+                obj['heading_deg'] = heading
+
     def _ego_at(self, site, timestamp: float):
         """Newest fix at or before the frame time, if it's recent enough."""
         with self._ego_lock:
+            # newest to oldest: first GPS fix not newer than this SDSM frame
             fix = next((f for f in reversed(self._fixes) if f[0] <= timestamp), None)
+        # GPS lost or too old: no ego, so no warnings
         if fix is None or timestamp - fix[0] > config.COLLISION_EGO_MAX_AGE_S:
             return None
+        # lat/lon -> map meters
         point = site.map.origin_projector.forward(GPSPoint(fix[1], fix[2]))
+        # speed/heading stay 0: the Kalman filter works them out from the positions
         return RoadUserPoint(
             traj_id=EGO_TRAJ_ID, x=point.x, y=point.y, speed=0.0, heading=0.0,
             category=RoadUserCategory.SEDAN, length=_EGO_LENGTH_M, width=_EGO_WIDTH_M,
@@ -287,11 +369,14 @@ class RightTurnConflictDetector:
     def _substitute_ego(objects, ego):
         """Replace ego's own SDSM detection (the nearest vehicle) with the GPS position."""
         result = list(objects)
+        # vehicles only, so a pedestrian close to the car is never removed by mistake
         vehicles = [o for o in result if o.category != RoadUserCategory.PEDESTRIAN]
         if vehicles:
             nearest = min(vehicles, key=lambda o: math.hypot(o.x - ego.x, o.y - ego.y))
+            # close enough to be this car seen by the sensor: drop it, GPS takes its place
             if math.hypot(nearest.x - ego.x, nearest.y - ego.y) <= config.COLLISION_EGO_MATCH_M:
                 result.remove(nearest)
+        # GPS is added even when no SDSM vehicle matched
         result.append(ego)
         return result
 
@@ -305,12 +390,14 @@ class RightTurnConflictDetector:
     def process(self, hex_str: str, frame: dict, received_at: float | None = None):
         """Returns (conflicts, the UI frame they belong to)."""
         received_at = time.time() if received_at is None else received_at
+        # 1. ignore other sensors and other intersections
         if source_of(frame.get('source_id')) != self.source:
             return [], frame
         site = self._current_site()
         if site is None or self._from_other_intersection(site, frame):
             return [], frame
 
+        # 2. decode into objects with positions in map meters
         parsed = self._parse(site, hex_str, received_at)
         if parsed is None:
             return [], frame
@@ -318,6 +405,7 @@ class RightTurnConflictDetector:
         if not objects:
             return [], frame
 
+        # 3. check the SDSM clock: restart after a jump or long gap, skip late packets
         if site.last_sdsm_ts is not None:
             if sdsm_ts < site.last_sdsm_ts - _RESET_BACKWARD_S or sdsm_ts > site.last_sdsm_ts + _RESET_GAP_S:
                 site = self._switch_to(site.name, restart=True)  # restart tracking from scratch
@@ -325,10 +413,12 @@ class RightTurnConflictDetector:
                 return [], frame  # late packet
         site.last_sdsm_ts = sdsm_ts
 
+        # 4. ID 0 is reserved for this car, so rename a sensor object that uses it
         for obj in objects:
             if obj.traj_id == EGO_TRAJ_ID:
                 obj.traj_id = _SDSM_ID_ZERO_ALIAS
 
+        # 5. merge messages that belong to the same moment
         # the merger returns the *previous* time slot once a new one starts
         merged = site.merger.push(file_ts, sdsm_ts, objects)
         previous_frame, site.pending_frame = site.pending_frame, frame
@@ -336,23 +426,36 @@ class RightTurnConflictDetector:
             return [], frame
         self.last_frame_time = merged.timestamp
 
+        # 6. replace this car's SDSM detection with its GPS position
         ego = self._ego_at(site, merged.timestamp)
         if ego is not None:
             merged.objects = self._substitute_ego(merged.objects, ego)
+        # 7. Kalman tracking, lane matching, and 5 s path prediction
         tracked = site.preprocessor.process(merged)
+        self._display_headings = self._tracked_headings(tracked, site)
+        # 8. every right-turning vehicle vs every moving VRU, not only this car
         all_conflicts = site.engine.process(tracked, merged.timestamp)
 
+        # 9. keep only conflicts where the vehicle is this car, and soon enough
         ego_conflicts = [] if ego is None else [
             c for c in all_conflicts
             if c.vehicle_id == EGO_TRAJ_ID and c.time_to_conflict <= site.ttc_threshold
         ]
+        # 10. work out which warnings are new
         snapshot = site.state.update(ego_conflicts)
         conflicts = []
+        ego_ru = next((o for o in tracked if o.traj_id == EGO_TRAJ_ID), None)
+        # 11. collect what the UI needs to draw each warning
+        ego_path = _predicted_path(ego_ru, 'right_turn')
         for c in snapshot.active_conflicts:
             ru = next((o for o in tracked if o.traj_id == c.vru_id), None)
             lat, lon = site.to_latlon(c.vru_x, c.vru_y)
+            # the X on the map; if there is no path to use, put it on the VRU
+            meet = _meeting_point(ego_path, _predicted_path(ru, 'constant_velocity')) or (c.vru_x, c.vru_y)
+            meet_lat, meet_lon = site.to_latlon(*meet)
             conflicts.append({
                 'vru': {
+                    # undo step 4, so the UI gets the ID the sensor sent
                     'id': 0 if c.vru_id == _SDSM_ID_ZERO_ALIAS else c.vru_id,
                     'lat': lat,
                     'lon': lon,
@@ -363,5 +466,7 @@ class RightTurnConflictDetector:
                 'min_distance': c.min_distance,
                 'is_new': (c.vehicle_id, c.vru_id) in snapshot.new_keys,
                 'intersection': site.name,
+                'conflict_point': {'lat': meet_lat, 'lon': meet_lon},
+                'warning_circle': self._warning_circle(site, c),
             })
         return conflicts, previous_frame or frame

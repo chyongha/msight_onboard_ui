@@ -1,17 +1,23 @@
-bidict==0.23.1
-blinker==1.9.0
-click==8.4.2
+# Everything the backend needs (Python 3.10-3.13). Installed by scripts/setup.sh,
+# or by hand:  pip install -r backend/requirements.txt
+# pyproject.toml reads this same file, so `pip install .` installs the same set.
+
+# web server
 Flask==3.1.3
 Flask-SocketIO==5.6.1
-h11==0.16.0
-itsdangerous==2.2.0
-Jinja2==3.1.6
-MarkupSafe==3.0.3
-packaging==26.0
+simple-websocket==1.1.0        # WebSocket transport for Socket.IO
+
+# J2735 encoding/decoding (backend/codec)
 pycrate==0.8.1
-python-engineio==4.13.3
-python-socketio==5.16.3
-simple-websocket==1.1.0
-tqdm==4.70.1
-Werkzeug==3.1.8
-wsproto==1.3.2
+
+# collision prediction (collision_engine/)
+numpy==2.2.6
+pandas==2.3.3
+PyYAML==6.0.3
+pillow==12.0.0
+requests==2.32.5
+# lane maps. pip builds exist for Linux x86_64 only; on macOS use environment.yml (conda) instead
+lanelet2==1.2.3; sys_platform == "linux"
+
+# test scripts (test_cases/) listen for the warnings the UI receives
+python-socketio[client]==5.16.3

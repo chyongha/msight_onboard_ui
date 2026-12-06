@@ -1,4 +1,14 @@
 __pycache__/
-deploy.env
+.DS_Store
+
+# this computer only
+.venv/
+deploy.local.env
+
+# not shared
 test_cases/
 error_texts/
+
+# pip install . build output
+build/
+*.egg-info/

@@ -87,7 +87,7 @@ const wedges = computed(() => {
   border-radius: var(--radius-md);
 }
 .panel-title {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -106,8 +106,9 @@ const wedges = computed(() => {
 }
 .label {
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
   text-align: center;
 }
 </style>

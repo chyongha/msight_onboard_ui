@@ -61,8 +61,8 @@ function dotColor(category) {
 <style scoped>
 .sdsm-box {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: 10px; /* lines up with Leaflet's zoom buttons */
+  left: 54px; /* right of the zoom buttons (10px margin + 34px wide + gap) so it doesn't cover them */
   z-index: 1000;
   display: flex;
   flex-direction: column;

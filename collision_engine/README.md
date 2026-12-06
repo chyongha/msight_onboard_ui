@@ -21,7 +21,7 @@ is the only thing that uses it.
 
 Nothing else in the algorithm was changed. To pick up fixes from the lab,
 copy the updated files over and rerun
-`python test_cases/collision/check_collision_scenarios.py`.
+`python test_cases/collision/check_against_lab.py`.
 
 ## Known issue in the original algorithm
 

@@ -14,10 +14,11 @@ shared design of the alert UI
   --color-text-faint: #8a909c;
 
   /* category color */
-  --color-cat-vehicle: #2f6fed;
-  --color-cat-vehicle-bg: rgba(47, 111, 237, 0.1);
-  --color-cat-pedestrian: #dd8b19;
-  --color-cat-pedestrian-bg: rgba(221, 139, 25, 0.12);
+  /* vehicle, pedestrian and critical match msight_warning_app's map colors (realtime_plot.py) */
+  --color-cat-vehicle: #3388ff;
+  --color-cat-vehicle-bg: rgba(51, 136, 255, 0.1);
+  --color-cat-pedestrian: #22aa44;
+  --color-cat-pedestrian-bg: rgba(34, 170, 68, 0.12);
   --color-cat-hazard: #0f8f83;
   --color-cat-hazard-bg: rgba(15, 143, 131, 0.1);
   --color-cat-weather: #7c5cf0;
@@ -26,12 +27,12 @@ shared design of the alert UI
   --color-cat-other-bg: rgba(100, 116, 139, 0.1);
 
   /* severity tiers - computed in alert_formatter.py but not displayed yet */
-  --color-critical: #d9382c;
-  --color-critical-bg: rgba(217, 56, 44, 0.1);
+  --color-critical: #cc0000;
+  --color-critical-bg: rgba(204, 0, 0, 0.1);
   --color-caution: #b9740a;
   --color-caution-bg: rgba(185, 116, 10, 0.1);
-  --color-info: #2f6fed;
-  --color-info-bg: rgba(47, 111, 237, 0.1);
+  --color-info: #3388ff;
+  --color-info-bg: rgba(51, 136, 255, 0.1);
   --color-idle: #9aa1ac;
 
   /* layout */
@@ -45,20 +46,23 @@ shared design of the alert UI
   --space-5: 24px;
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-card: 'Atkinson Hyperlegible Next', var(--font-sans); /* warning cards */
   --shadow-card: 0 10px 28px rgba(28, 32, 39, 0.14);
 }
 
-/* Without this, an element's `width` only sets its CONTENT box - padding
-   and border are added on top, making the element render wider than the
-   width you set. That's what was clipping the right edge of the alert
-   panel: .side-panel has `width: 420px` + `padding: var(--space-4)` (16px
-   each side), so it was actually rendering ~452px wide while the flex
-   layout only reserved it 420px - the extra ~32px (exactly one side's
-   padding) got cut off by .app's overflow:hidden. border-box makes `width`
-   mean the TOTAL rendered size (padding/border included), matching what
-   every `width`/`min(…, 100%)` value elsewhere in this app already assumes. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* browsers add an 8px body margin by default; with the 100vw x 100vh app on
+   top of it the page was 16px taller than the window, so the map's bottom
+   edge went off screen and a Leaflet zoom scrolled the page (top offset
+   vanished). The offset around the map now comes from App.vue's .map-col. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
 }
