@@ -90,7 +90,7 @@ cd frontend && npm ci && cd ..                     # optional, only for npm run 
 `setup.sh` ends with this line when everything is installed correctly:
 
 ```
-OK: backend loads, lanelet2 works, 15 intersection maps found
+OK: backend loads, lanelet2 works, 30 intersection maps found
 ```
 
 Node.js is not required: the UI is already built (`frontend/dist/`) and the backend
@@ -176,7 +176,7 @@ Two things to keep apart:
 | Where | What you should see |
 |---|---|
 | Any terminal, after `. install/setup.sh` | `ros2 topic echo /ins/nav_sat_fix` prints the car's latitude and longitude |
-| Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] right-turn mode: auto, 15 mapped intersections, sensor ouster` |
+| Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] right-turn mode: auto, 30 mapped intersections, sensor ouster` |
 | GPS bridge | `Forwarding GPS fixes to 127.0.0.1:4003` |
 | Backend, with `DEBUG_HEX=1` | one line for every packet that arrives from the RSU or the bridge |
 | UI | the GPS box shows coordinates and the cyan car moves on the map; the SDSM box lists objects when the RSU sends SDSM; warnings appear as cards on the right |

@@ -23,8 +23,8 @@ const emit = defineEmits(['stop-following'])
 
 
 const DEFAULT_CENTER = [
-  Number(import.meta.env.VITE_DEFAULT_LAT) || 42.2975,
-  Number(import.meta.env.VITE_DEFAULT_LON) || -83.7042,
+  Number(import.meta.env.VITE_DEFAULT_LAT) || 42.3009, // Mcity test facility
+  Number(import.meta.env.VITE_DEFAULT_LON) || -83.6980,
 ]
 
 // colors follow msight_warning_app's live map (warning/visualization/realtime_plot.py):

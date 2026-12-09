@@ -1,0 +1,2589 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="msight_onboard_ui make_mcity_maps.py">
+  <node id="631" lat="42.301535389251775" lon="-83.69780104984638" visible="true" version="1" />
+  <node id="657" lat="42.301504332208616" lon="-83.69776669034569" visible="true" version="1" />
+  <node id="2109" lat="42.3015382460867" lon="-83.69779636394998" visible="true" version="1" />
+  <node id="2110" lat="42.30154110292143" lon="-83.69779167805314" visible="true" version="1" />
+  <node id="2111" lat="42.30154396546965" lon="-83.69778698278407" visible="true" version="1" />
+  <node id="2112" lat="42.30154682230399" lon="-83.69778229688639" visible="true" version="1" />
+  <node id="2113" lat="42.30154967913817" lon="-83.69777761098825" visible="true" version="1" />
+  <node id="2114" lat="42.301552535972114" lon="-83.69777292508972" visible="true" version="1" />
+  <node id="2115" lat="42.3015553928059" lon="-83.69776823919075" visible="true" version="1" />
+  <node id="2116" lat="42.30155824963947" lon="-83.69776355329138" visible="true" version="1" />
+  <node id="2117" lat="42.30156111218652" lon="-83.69775885801978" visible="true" version="1" />
+  <node id="2118" lat="42.30156396901971" lon="-83.69775417211955" visible="true" version="1" />
+  <node id="2119" lat="42.3015668273893" lon="-83.69774948792065" visible="true" version="1" />
+  <node id="2120" lat="42.301569701364826" lon="-83.69774482109901" visible="true" version="1" />
+  <node id="2121" lat="42.30157261043307" lon="-83.69774019393601" visible="true" version="1" />
+  <node id="2122" lat="42.301575563776055" lon="-83.69773561795569" visible="true" version="1" />
+  <node id="2123" lat="42.30157856727631" lon="-83.69773108533714" visible="true" version="1" />
+  <node id="2124" lat="42.30158160843155" lon="-83.69772661494778" visible="true" version="1" />
+  <node id="2125" lat="42.30158469267389" lon="-83.69772219845059" visible="true" version="1" />
+  <node id="2126" lat="42.301587819477135" lon="-83.69771783659911" visible="true" version="1" />
+  <node id="2127" lat="42.3015909883078" lon="-83.69771353013763" visible="true" version="1" />
+  <node id="2128" lat="42.30159419695867" lon="-83.69770927750163" visible="true" version="1" />
+  <node id="2129" lat="42.30159743816629" lon="-83.69770505241308" visible="true" version="1" />
+  <node id="2130" lat="42.3016006830973" lon="-83.69770084998649" visible="true" version="1" />
+  <node id="2131" lat="42.30160396292917" lon="-83.69769669716885" visible="true" version="1" />
+  <node id="2132" lat="42.301607332765144" lon="-83.6976926776479" visible="true" version="1" />
+  <node id="2133" lat="42.30161082237666" lon="-83.6976888481807" visible="true" version="1" />
+  <node id="2134" lat="42.30161442811576" lon="-83.69768521918617" visible="true" version="1" />
+  <node id="2135" lat="42.301618151177074" lon="-83.69768179041434" visible="true" version="1" />
+  <node id="2136" lat="42.30162197015185" lon="-83.69767858158175" visible="true" version="1" />
+  <node id="2137" lat="42.301625885646594" lon="-83.69767559127965" visible="true" version="1" />
+  <node id="2138" lat="42.30162989077442" lon="-83.69767282476762" visible="true" version="1" />
+  <node id="2139" lat="42.30163397646199" lon="-83.69767028078694" visible="true" version="1" />
+  <node id="2140" lat="42.30163811453549" lon="-83.69766789472801" visible="true" version="1" />
+  <node id="2141" lat="42.30164227861386" lon="-83.69766556023785" visible="true" version="1" />
+  <node id="2142" lat="42.30164643710679" lon="-83.69766323925867" visible="true" version="1" />
+  <node id="2143" lat="42.30165061141821" lon="-83.69766097052869" visible="true" version="1" />
+  <node id="2144" lat="42.30165481847028" lon="-83.69765881462406" visible="true" version="1" />
+  <node id="2145" lat="42.30165906613646" lon="-83.69765680850048" visible="true" version="1" />
+  <node id="2146" lat="42.30166335207207" lon="-83.69765495595993" visible="true" version="1" />
+  <node id="2147" lat="42.301667681893086" lon="-83.69765325508568" visible="true" version="1" />
+  <node id="2148" lat="42.301672035224975" lon="-83.69765171388143" visible="true" version="1" />
+  <node id="2149" lat="42.30167641756827" lon="-83.69765032989713" visible="true" version="1" />
+  <node id="2150" lat="42.30168082579462" lon="-83.69764910412076" visible="true" version="1" />
+  <node id="2151" lat="42.301685256757224" lon="-83.69764803742737" visible="true" version="1" />
+  <node id="2152" lat="42.301689706294404" lon="-83.69764712133849" visible="true" version="1" />
+  <node id="2153" lat="42.301694175425624" lon="-83.69764630255467" visible="true" version="1" />
+  <node id="2154" lat="42.30169863915015" lon="-83.69764552075564" visible="true" version="1" />
+  <node id="2155" lat="42.30170310302733" lon="-83.69764474053599" visible="true" version="1" />
+  <node id="2156" lat="42.301707566908966" lon="-83.69764396036273" visible="true" version="1" />
+  <node id="2157" lat="42.30171203217107" lon="-83.69764319473597" visible="true" version="1" />
+  <node id="2158" lat="42.301716503184394" lon="-83.6976424930737" visible="true" version="1" />
+  <node id="2159" lat="42.30172099234435" lon="-83.69764190689519" visible="true" version="1" />
+  <node id="2160" lat="42.301725481358176" lon="-83.69764146111018" visible="true" version="1" />
+  <node id="2161" lat="42.30172997681846" lon="-83.69764115513203" visible="true" version="1" />
+  <node id="2162" lat="42.30173447632606" lon="-83.69764098912405" visible="true" version="1" />
+  <node id="2163" lat="42.30173897747969" lon="-83.69764096317489" visible="true" version="1" />
+  <node id="2164" lat="42.301743486875644" lon="-83.69764107766696" visible="true" version="1" />
+  <node id="2165" lat="42.30174798410661" lon="-83.6976413320822" visible="true" version="1" />
+  <node id="2166" lat="42.30150719050512" lon="-83.69776200606854" visible="true" version="1" />
+  <node id="2167" lat="42.30151005169382" lon="-83.69775732499092" visible="true" version="1" />
+  <node id="2168" lat="42.301512921438054" lon="-83.69775263768535" visible="true" version="1" />
+  <node id="2169" lat="42.30151578826015" lon="-83.69774796283976" visible="true" version="1" />
+  <node id="2170" lat="42.30151865782348" lon="-83.69774329102664" visible="true" version="1" />
+  <node id="2171" lat="42.30152153007766" lon="-83.6977386221903" visible="true" version="1" />
+  <node id="2172" lat="42.30152440497244" lon="-83.6977339562751" visible="true" version="1" />
+  <node id="2173" lat="42.30152728245743" lon="-83.69772929322536" visible="true" version="1" />
+  <node id="2174" lat="42.301530168195995" lon="-83.69772462361358" visible="true" version="1" />
+  <node id="2175" lat="42.30153305071048" lon="-83.69771996612772" visible="true" version="1" />
+  <node id="2176" lat="42.30153598099541" lon="-83.69771524133432" visible="true" version="1" />
+  <node id="2177" lat="42.3015390743185" lon="-83.69771030193417" visible="true" version="1" />
+  <node id="2178" lat="42.30154233622675" lon="-83.69770520237337" visible="true" version="1" />
+  <node id="2179" lat="42.30154566556273" lon="-83.6977001371728" visible="true" version="1" />
+  <node id="2180" lat="42.301549052217425" lon="-83.69769512416664" visible="true" version="1" />
+  <node id="2181" lat="42.301552482102004" lon="-83.69769018443476" visible="true" version="1" />
+  <node id="2182" lat="42.301555961135435" lon="-83.69768530870178" visible="true" version="1" />
+  <node id="2183" lat="42.30155948858991" lon="-83.69768049782758" visible="true" version="1" />
+  <node id="2184" lat="42.301563063730185" lon="-83.69767575265534" visible="true" version="1" />
+  <node id="2185" lat="42.301566628994486" lon="-83.69767114392504" visible="true" version="1" />
+  <node id="2186" lat="42.301570067658425" lon="-83.69766678191962" visible="true" version="1" />
+  <node id="2187" lat="42.30157346395635" lon="-83.69766250853085" visible="true" version="1" />
+  <node id="2188" lat="42.301577377325245" lon="-83.6976576837957" visible="true" version="1" />
+  <node id="2189" lat="42.301581915456794" lon="-83.69765240234342" visible="true" version="1" />
+  <node id="2190" lat="42.30158672640388" lon="-83.6976472509583" visible="true" version="1" />
+  <node id="2191" lat="42.301591692252785" lon="-83.69764238072388" visible="true" version="1" />
+  <node id="2192" lat="42.301596814130676" lon="-83.69763779102159" visible="true" version="1" />
+  <node id="2193" lat="42.3016020623528" lon="-83.69763350841124" visible="true" version="1" />
+  <node id="2194" lat="42.30160743728079" lon="-83.69762953058833" visible="true" version="1" />
+  <node id="2195" lat="42.30161292907287" lon="-83.69762586429806" visible="true" version="1" />
+  <node id="2196" lat="42.30161835904165" lon="-83.69762260800198" visible="true" version="1" />
+  <node id="2197" lat="42.3016232117897" lon="-83.69761993655216" visible="true" version="1" />
+  <node id="2198" lat="42.3016274989918" lon="-83.69761766330424" visible="true" version="1" />
+  <node id="2199" lat="42.30163183488802" lon="-83.69761537621953" visible="true" version="1" />
+  <node id="2200" lat="42.30163656667474" lon="-83.6976129397624" visible="true" version="1" />
+  <node id="2201" lat="42.30164169002323" lon="-83.6976104507925" visible="true" version="1" />
+  <node id="2202" lat="42.30164693195251" lon="-83.69760811155027" visible="true" version="1" />
+  <node id="2203" lat="42.30165221637991" lon="-83.69760596464434" visible="true" version="1" />
+  <node id="2204" lat="42.30165754999578" lon="-83.69760400742268" visible="true" version="1" />
+  <node id="2205" lat="42.301662907654325" lon="-83.69760224937625" visible="true" version="1" />
+  <node id="2206" lat="42.3016682959341" lon="-83.69760068717206" visible="true" version="1" />
+  <node id="2207" lat="42.30167371084967" lon="-83.69759932168016" visible="true" version="1" />
+  <node id="2208" lat="42.301679148406286" lon="-83.69759815362161" visible="true" version="1" />
+  <node id="2209" lat="42.30168442334697" lon="-83.69759720834853" visible="true" version="1" />
+  <node id="2210" lat="42.30168931778517" lon="-83.69759645383542" visible="true" version="1" />
+  <node id="2211" lat="42.301693850487716" lon="-83.69759580370055" visible="true" version="1" />
+  <node id="2212" lat="42.301698328088555" lon="-83.69759516596282" visible="true" version="1" />
+  <node id="2213" lat="42.30170281072844" lon="-83.69759452840682" visible="true" version="1" />
+  <node id="2214" lat="42.30170751293717" lon="-83.69759386915867" visible="true" version="1" />
+  <node id="2215" lat="42.301712551157145" lon="-83.69759322647135" visible="true" version="1" />
+  <node id="2216" lat="42.301717873637855" lon="-83.69759267960545" visible="true" version="1" />
+  <node id="2217" lat="42.30172321443178" lon="-83.6975922974554" visible="true" version="1" />
+  <node id="2218" lat="42.301728557838075" lon="-83.69759208234042" visible="true" version="1" />
+  <node id="2219" lat="42.30173390096895" lon="-83.69759203413139" visible="true" version="1" />
+  <node id="2220" lat="42.30173924094547" lon="-83.69759215260841" visible="true" version="1" />
+  <node id="2221" lat="42.301744585565835" lon="-83.69759243789834" visible="true" version="1" />
+  <node id="2222" lat="42.30174991062459" lon="-83.69759288905921" visible="true" version="1" />
+  <node id="2285" lat="42.3018642710236" lon="-83.69768380288093" visible="true" version="1" />
+  <node id="2286" lat="42.30186823878826" lon="-83.69768666611914" visible="true" version="1" />
+  <node id="2287" lat="42.301872160331136" lon="-83.69768964272365" visible="true" version="1" />
+  <node id="2288" lat="42.30187604853074" lon="-83.69769269781342" visible="true" version="1" />
+  <node id="2289" lat="42.30187992407245" lon="-83.69769578200271" visible="true" version="1" />
+  <node id="2290" lat="42.30188380668445" lon="-83.69769887391357" visible="true" version="1" />
+  <node id="2291" lat="42.30188768082804" lon="-83.69770196128934" visible="true" version="1" />
+  <node id="2292" lat="42.30189154598205" lon="-83.69770506902333" visible="true" version="1" />
+  <node id="2293" lat="42.30189539181822" lon="-83.69770821992985" visible="true" version="1" />
+  <node id="2294" lat="42.301899216311384" lon="-83.69771141763066" visible="true" version="1" />
+  <node id="2295" lat="42.3019030191478" lon="-83.69771466186332" visible="true" version="1" />
+  <node id="2296" lat="42.301906800015495" lon="-83.69771795236178" visible="true" version="1" />
+  <node id="2297" lat="42.30191055862191" lon="-83.69772128882043" visible="true" version="1" />
+  <node id="2298" lat="42.301914306075204" lon="-83.69772466983518" visible="true" version="1" />
+  <node id="2299" lat="42.30191803969606" lon="-83.69772805685612" visible="true" version="1" />
+  <node id="2300" lat="42.30192177430141" lon="-83.69773144190681" visible="true" version="1" />
+  <node id="2301" lat="42.301925511747854" lon="-83.69773482126226" visible="true" version="1" />
+  <node id="2302" lat="42.30192925241432" lon="-83.69773819414645" visible="true" version="1" />
+  <node id="2303" lat="42.30193299629463" lon="-83.69774156055374" visible="true" version="1" />
+  <node id="2304" lat="42.301936743382655" lon="-83.69774492047858" visible="true" version="1" />
+  <node id="2305" lat="42.301940493672056" lon="-83.69774827391568" visible="true" version="1" />
+  <node id="2306" lat="42.30194425426112" lon="-83.69775162837279" visible="true" version="1" />
+  <node id="2307" lat="42.301948008457735" lon="-83.69775497386804" visible="true" version="1" />
+  <node id="2308" lat="42.3019517627089" lon="-83.69775831925239" visible="true" version="1" />
+  <node id="2309" lat="42.30195551695999" lon="-83.69776166463714" visible="true" version="1" />
+  <node id="2310" lat="42.30195927121097" lon="-83.69776501002228" visible="true" version="1" />
+  <node id="2311" lat="42.30196302546184" lon="-83.69776835540783" visible="true" version="1" />
+  <node id="2312" lat="42.30196677971261" lon="-83.6977717007938" visible="true" version="1" />
+  <node id="2313" lat="42.30197053396328" lon="-83.69777504618011" visible="true" version="1" />
+  <node id="2314" lat="42.30197429572237" lon="-83.69777839825764" visible="true" version="1" />
+  <node id="2315" lat="42.301978049972845" lon="-83.69778174364477" visible="true" version="1" />
+  <node id="2316" lat="42.30198180422322" lon="-83.69778508903231" visible="true" version="1" />
+  <node id="2317" lat="42.30198555847349" lon="-83.69778843442023" visible="true" version="1" />
+  <node id="2318" lat="42.30198931272367" lon="-83.69779177980855" visible="true" version="1" />
+  <node id="2319" lat="42.30199321213609" lon="-83.69779525352857" visible="true" version="1" />
+  <node id="2320" lat="42.301997111489186" lon="-83.69779872106437" visible="true" version="1" />
+  <node id="2321" lat="42.30200101501965" lon="-83.69780218005938" visible="true" version="1" />
+  <node id="2322" lat="42.30200491725632" lon="-83.69780561960098" visible="true" version="1" />
+  <node id="2323" lat="42.30200883530857" lon="-83.69780904866803" visible="true" version="1" />
+  <node id="2324" lat="42.302012763664976" lon="-83.69781245627166" visible="true" version="1" />
+  <node id="2325" lat="42.30201670430162" lon="-83.69781583804327" visible="true" version="1" />
+  <node id="2326" lat="42.302020659147516" lon="-83.69781918957463" visible="true" version="1" />
+  <node id="2327" lat="42.30202463007653" lon="-83.69782250641181" visible="true" version="1" />
+  <node id="2328" lat="42.30202861119511" lon="-83.6978257777749" visible="true" version="1" />
+  <node id="2329" lat="42.301879622083256" lon="-83.69764415915091" visible="true" version="1" />
+  <node id="2330" lat="42.30188418966621" lon="-83.69764759176441" visible="true" version="1" />
+  <node id="2331" lat="42.301888626372886" lon="-83.69765109422374" visible="true" version="1" />
+  <node id="2332" lat="42.301892761737456" lon="-83.69765447696072" visible="true" version="1" />
+  <node id="2333" lat="42.30189663867077" lon="-83.69765769361409" visible="true" version="1" />
+  <node id="2334" lat="42.301900479523376" lon="-83.697660880685" visible="true" version="1" />
+  <node id="2335" lat="42.301904350908956" lon="-83.69766409122101" visible="true" version="1" />
+  <node id="2336" lat="42.30190836249708" lon="-83.69766743925831" visible="true" version="1" />
+  <node id="2337" lat="42.30191242090769" lon="-83.69767088401674" visible="true" version="1" />
+  <node id="2338" lat="42.30191645656446" lon="-83.69767437517498" visible="true" version="1" />
+  <node id="2339" lat="42.301920469228065" lon="-83.69767791240098" visible="true" version="1" />
+  <node id="2340" lat="42.301924458662704" lon="-83.69768149536168" visible="true" version="1" />
+  <node id="2341" lat="42.301928421761914" lon="-83.69768512109552" visible="true" version="1" />
+  <node id="2342" lat="42.30193227210195" lon="-83.697688699164" visible="true" version="1" />
+  <node id="2343" lat="42.30193598122296" lon="-83.69769216441851" visible="true" version="1" />
+  <node id="2344" lat="42.30193966013301" lon="-83.69769559525362" visible="true" version="1" />
+  <node id="2345" lat="42.30194333185933" lon="-83.69769900710078" visible="true" version="1" />
+  <node id="2346" lat="42.301947008369815" lon="-83.69770240959528" visible="true" version="1" />
+  <node id="2347" lat="42.30195068971401" lon="-83.69770580267587" visible="true" version="1" />
+  <node id="2348" lat="42.301954375913084" lon="-83.69770918625568" visible="true" version="1" />
+  <node id="2349" lat="42.30195806704298" lon="-83.69771256029723" visible="true" version="1" />
+  <node id="2350" lat="42.30196178208751" lon="-83.69771594279102" visible="true" version="1" />
+  <node id="2351" lat="42.30196551133027" lon="-83.69771932980638" visible="true" version="1" />
+  <node id="2352" lat="42.301969245509056" lon="-83.69772271606847" visible="true" version="1" />
+  <node id="2353" lat="42.30197298142902" lon="-83.6977260987849" visible="true" version="1" />
+  <node id="2354" lat="42.30197671912607" lon="-83.6977294778825" visible="true" version="1" />
+  <node id="2355" lat="42.301980458636145" lon="-83.69773285328816" visible="true" version="1" />
+  <node id="2356" lat="42.301984199995154" lon="-83.69773622492869" visible="true" version="1" />
+  <node id="2357" lat="42.30198794323904" lon="-83.69773959273097" visible="true" version="1" />
+  <node id="2358" lat="42.301991695912164" lon="-83.6977429633126" visible="true" version="1" />
+  <node id="2359" lat="42.30199544303352" lon="-83.69774632321892" visible="true" version="1" />
+  <node id="2360" lat="42.30199919214747" lon="-83.69774967906753" visible="true" version="1" />
+  <node id="2361" lat="42.30200294328995" lon="-83.69775303078524" visible="true" version="1" />
+  <node id="2362" lat="42.302006696496896" lon="-83.69775637829898" visible="true" version="1" />
+  <node id="2363" lat="42.3020083318854" lon="-83.69776443543346" visible="true" version="1" />
+  <node id="2364" lat="42.30201220334512" lon="-83.69776787816657" visible="true" version="1" />
+  <node id="2365" lat="42.302016060336214" lon="-83.69777129592636" visible="true" version="1" />
+  <node id="2366" lat="42.30201989745692" lon="-83.69777467807948" visible="true" version="1" />
+  <node id="2367" lat="42.30202373146198" lon="-83.69777803359771" visible="true" version="1" />
+  <node id="2368" lat="42.30202755681565" lon="-83.69778135186435" visible="true" version="1" />
+  <node id="2369" lat="42.30203137533457" lon="-83.69778462885087" visible="true" version="1" />
+  <node id="2370" lat="42.30203518876166" lon="-83.69778786055308" visible="true" version="1" />
+  <node id="2371" lat="42.302038998759336" lon="-83.69779104298597" visible="true" version="1" />
+  <node id="2372" lat="42.302042799565974" lon="-83.69779416620382" visible="true" version="1" />
+  <node id="5190" lat="42.301712745852896" lon="-83.69820941098479" visible="true" version="1" />
+  <node id="5191" lat="42.301708190542406" lon="-83.69820941165901" visible="true" version="1" />
+  <node id="5192" lat="42.30170363523192" lon="-83.69820941233323" visible="true" version="1" />
+  <node id="5193" lat="42.30169907992142" lon="-83.69820941300746" visible="true" version="1" />
+  <node id="5194" lat="42.301694524610916" lon="-83.69820941368168" visible="true" version="1" />
+  <node id="5195" lat="42.301689960297836" lon="-83.69820941435725" visible="true" version="1" />
+  <node id="5196" lat="42.30168540498733" lon="-83.69820941503146" visible="true" version="1" />
+  <node id="5197" lat="42.301680849676806" lon="-83.69820941570568" visible="true" version="1" />
+  <node id="5198" lat="42.30167629436631" lon="-83.6982094163799" visible="true" version="1" />
+  <node id="5199" lat="42.30167173905579" lon="-83.69820941705413" visible="true" version="1" />
+  <node id="5200" lat="42.301667183745266" lon="-83.69820941772835" visible="true" version="1" />
+  <node id="5201" lat="42.30166262843475" lon="-83.69820941840257" visible="true" version="1" />
+  <node id="5202" lat="42.301658073124216" lon="-83.69820941907679" visible="true" version="1" />
+  <node id="5203" lat="42.30165351781368" lon="-83.69820941975102" visible="true" version="1" />
+  <node id="5204" lat="42.30164896250313" lon="-83.69820942042523" visible="true" version="1" />
+  <node id="5205" lat="42.30164440719262" lon="-83.69820942109945" visible="true" version="1" />
+  <node id="5206" lat="42.30163985188208" lon="-83.69820942177368" visible="true" version="1" />
+  <node id="5207" lat="42.30163529657153" lon="-83.6982094224479" visible="true" version="1" />
+  <node id="5208" lat="42.30163074126098" lon="-83.69820942312212" visible="true" version="1" />
+  <node id="5209" lat="42.30162618595044" lon="-83.69820942379633" visible="true" version="1" />
+  <node id="5210" lat="42.30162163063987" lon="-83.69820942447058" visible="true" version="1" />
+  <node id="5211" lat="42.30161707532933" lon="-83.69820942514478" visible="true" version="1" />
+  <node id="5212" lat="42.30161252001876" lon="-83.698209425819" visible="true" version="1" />
+  <node id="5213" lat="42.3016079647082" lon="-83.69820942649324" visible="true" version="1" />
+  <node id="5214" lat="42.30160340939762" lon="-83.69820942716746" visible="true" version="1" />
+  <node id="5215" lat="42.30159885408705" lon="-83.69820942784166" visible="true" version="1" />
+  <node id="5216" lat="42.301594298776465" lon="-83.69820942851588" visible="true" version="1" />
+  <node id="5217" lat="42.30158974346589" lon="-83.69820942919011" visible="true" version="1" />
+  <node id="5218" lat="42.3015851881553" lon="-83.69820942986433" visible="true" version="1" />
+  <node id="5219" lat="42.30158063284471" lon="-83.69820943053854" visible="true" version="1" />
+  <node id="5220" lat="42.30157607753412" lon="-83.69820943121277" visible="true" version="1" />
+  <node id="5221" lat="42.301571522223526" lon="-83.698209431887" visible="true" version="1" />
+  <node id="5222" lat="42.301566966912944" lon="-83.69820943256121" visible="true" version="1" />
+  <node id="5223" lat="42.30156241160231" lon="-83.69820943323543" visible="true" version="1" />
+  <node id="5224" lat="42.30155785629172" lon="-83.69820943390965" visible="true" version="1" />
+  <node id="5225" lat="42.301553300981105" lon="-83.69820943458387" visible="true" version="1" />
+  <node id="5226" lat="42.30154874567049" lon="-83.69820943525808" visible="true" version="1" />
+  <node id="5227" lat="42.30154419035988" lon="-83.6982094359323" visible="true" version="1" />
+  <node id="5228" lat="42.30153963504925" lon="-83.69820943660653" visible="true" version="1" />
+  <node id="5229" lat="42.30153507973863" lon="-83.69820943728075" visible="true" version="1" />
+  <node id="5230" lat="42.30153052442801" lon="-83.69820943795496" visible="true" version="1" />
+  <node id="5231" lat="42.301525969117364" lon="-83.69820943862918" visible="true" version="1" />
+  <node id="5232" lat="42.30152141380673" lon="-83.6982094393034" visible="true" version="1" />
+  <node id="5233" lat="42.3015168584961" lon="-83.69820943997763" visible="true" version="1" />
+  <node id="5234" lat="42.301512303185454" lon="-83.69820944065185" visible="true" version="1" />
+  <node id="5235" lat="42.301507747874815" lon="-83.69820944132604" visible="true" version="1" />
+  <node id="5236" lat="42.30150319256416" lon="-83.69820944200028" visible="true" version="1" />
+  <node id="5237" lat="42.301498628250926" lon="-83.69820944267583" visible="true" version="1" />
+  <node id="5238" lat="42.30149407294026" lon="-83.69820944335005" visible="true" version="1" />
+  <node id="5239" lat="42.30148951762961" lon="-83.69820944402426" visible="true" version="1" />
+  <node id="5240" lat="42.30148496231894" lon="-83.69820944469848" visible="true" version="1" />
+  <node id="5241" lat="42.30148040700826" lon="-83.69820944537271" visible="true" version="1" />
+  <node id="5242" lat="42.30147585169759" lon="-83.69820944604692" visible="true" version="1" />
+  <node id="5243" lat="42.301471296386914" lon="-83.69820944672114" visible="true" version="1" />
+  <node id="5244" lat="42.30146674107623" lon="-83.69820944739534" visible="true" version="1" />
+  <node id="5245" lat="42.30146218576555" lon="-83.69820944806956" visible="true" version="1" />
+  <node id="5246" lat="42.30145763045488" lon="-83.6982094487438" visible="true" version="1" />
+  <node id="5247" lat="42.30145307514417" lon="-83.69820944941802" visible="true" version="1" />
+  <node id="5248" lat="42.30144851983349" lon="-83.69820945009222" visible="true" version="1" />
+  <node id="5249" lat="42.30144396452279" lon="-83.69820945076643" visible="true" version="1" />
+  <node id="5250" lat="42.3014394092121" lon="-83.69820945144068" visible="true" version="1" />
+  <node id="5251" lat="42.30143485390139" lon="-83.69820945211488" visible="true" version="1" />
+  <node id="5252" lat="42.30143029859068" lon="-83.6982094527891" visible="true" version="1" />
+  <node id="5253" lat="42.30142574327996" lon="-83.6982094534633" visible="true" version="1" />
+  <node id="5254" lat="42.301421187969254" lon="-83.69820945413751" visible="true" version="1" />
+  <node id="5255" lat="42.30141663265854" lon="-83.69820945481175" visible="true" version="1" />
+  <node id="5256" lat="42.301412077347806" lon="-83.69820945548597" visible="true" version="1" />
+  <node id="5257" lat="42.30140752203709" lon="-83.69820945616019" visible="true" version="1" />
+  <node id="5258" lat="42.30171275037198" lon="-83.69826498289424" visible="true" version="1" />
+  <node id="5259" lat="42.3017081950615" lon="-83.69826498356446" visible="true" version="1" />
+  <node id="5260" lat="42.301703639751004" lon="-83.69826498423467" visible="true" version="1" />
+  <node id="5261" lat="42.301699084440514" lon="-83.6982649849049" visible="true" version="1" />
+  <node id="5262" lat="42.30169452913002" lon="-83.69826498557511" visible="true" version="1" />
+  <node id="5263" lat="42.30168996481692" lon="-83.69826498624667" visible="true" version="1" />
+  <node id="5264" lat="42.30168540950643" lon="-83.69826498691688" visible="true" version="1" />
+  <node id="5265" lat="42.301680854195915" lon="-83.69826498758708" visible="true" version="1" />
+  <node id="5266" lat="42.30167629888539" lon="-83.69826498825729" visible="true" version="1" />
+  <node id="5267" lat="42.301671743574886" lon="-83.69826498892752" visible="true" version="1" />
+  <node id="5268" lat="42.30166718826437" lon="-83.69826498959773" visible="true" version="1" />
+  <node id="5269" lat="42.301662632953835" lon="-83.69826499026797" visible="true" version="1" />
+  <node id="5270" lat="42.30165807764333" lon="-83.69826499093817" visible="true" version="1" />
+  <node id="5271" lat="42.301653522332785" lon="-83.6982649916084" visible="true" version="1" />
+  <node id="5272" lat="42.30164896702226" lon="-83.6982649922786" visible="true" version="1" />
+  <node id="5273" lat="42.30164441171171" lon="-83.69826499294882" visible="true" version="1" />
+  <node id="5274" lat="42.30163985640117" lon="-83.69826499361903" visible="true" version="1" />
+  <node id="5275" lat="42.30163530109062" lon="-83.69826499428926" visible="true" version="1" />
+  <node id="5276" lat="42.30163074578009" lon="-83.69826499495947" visible="true" version="1" />
+  <node id="5277" lat="42.301626190469534" lon="-83.69826499562967" visible="true" version="1" />
+  <node id="5278" lat="42.301621635158966" lon="-83.69826499629988" visible="true" version="1" />
+  <node id="5279" lat="42.301617079848405" lon="-83.69826499697011" visible="true" version="1" />
+  <node id="5280" lat="42.30161252453786" lon="-83.69826499764032" visible="true" version="1" />
+  <node id="5281" lat="42.30160796922728" lon="-83.69826499831055" visible="true" version="1" />
+  <node id="5282" lat="42.301603413916716" lon="-83.69826499898076" visible="true" version="1" />
+  <node id="5283" lat="42.30159885860615" lon="-83.69826499965097" visible="true" version="1" />
+  <node id="5284" lat="42.30159430329555" lon="-83.69826500032119" visible="true" version="1" />
+  <node id="5285" lat="42.30158974798497" lon="-83.69826500099141" visible="true" version="1" />
+  <node id="5286" lat="42.30158519267439" lon="-83.69826500166162" visible="true" version="1" />
+  <node id="5287" lat="42.301580637363806" lon="-83.69826500233184" visible="true" version="1" />
+  <node id="5288" lat="42.30157608205322" lon="-83.69826500300205" visible="true" version="1" />
+  <node id="5289" lat="42.30157152674262" lon="-83.69826500367225" visible="true" version="1" />
+  <node id="5290" lat="42.30156697143202" lon="-83.69826500434249" visible="true" version="1" />
+  <node id="5291" lat="42.30156241612142" lon="-83.6982650050127" visible="true" version="1" />
+  <node id="5292" lat="42.30155786081082" lon="-83.69826500568291" visible="true" version="1" />
+  <node id="5293" lat="42.301553305500214" lon="-83.69826500635311" visible="true" version="1" />
+  <node id="5294" lat="42.301548750189596" lon="-83.69826500702332" visible="true" version="1" />
+  <node id="5295" lat="42.30154419487896" lon="-83.69826500769355" visible="true" version="1" />
+  <node id="5296" lat="42.30153963956833" lon="-83.69826500836376" visible="true" version="1" />
+  <node id="5297" lat="42.30153508425772" lon="-83.69826500903396" visible="true" version="1" />
+  <node id="5298" lat="42.30153052894709" lon="-83.69826500970419" visible="true" version="1" />
+  <node id="5299" lat="42.30152597363646" lon="-83.6982650103744" visible="true" version="1" />
+  <node id="5300" lat="42.30152141832583" lon="-83.69826501104463" visible="true" version="1" />
+  <node id="5301" lat="42.30151686301518" lon="-83.69826501171482" visible="true" version="1" />
+  <node id="5302" lat="42.301512307704535" lon="-83.69826501238504" visible="true" version="1" />
+  <node id="5303" lat="42.301507752393896" lon="-83.69826501305525" visible="true" version="1" />
+  <node id="5304" lat="42.30150319708325" lon="-83.69826501372548" visible="true" version="1" />
+  <node id="5305" lat="42.301498632770006" lon="-83.69826501439701" visible="true" version="1" />
+  <node id="5306" lat="42.301494077459346" lon="-83.69826501506721" visible="true" version="1" />
+  <node id="5307" lat="42.301489522148685" lon="-83.69826501573742" visible="true" version="1" />
+  <node id="5308" lat="42.301484966838004" lon="-83.69826501640765" visible="true" version="1" />
+  <node id="5309" lat="42.30148041152736" lon="-83.69826501707786" visible="true" version="1" />
+  <node id="5310" lat="42.30147585621667" lon="-83.69826501774806" visible="true" version="1" />
+  <node id="5311" lat="42.301471300906" lon="-83.69826501841827" visible="true" version="1" />
+  <node id="5312" lat="42.30146674559532" lon="-83.69826501908848" visible="true" version="1" />
+  <node id="5313" lat="42.30146219028465" lon="-83.69826501975871" visible="true" version="1" />
+  <node id="5314" lat="42.30145763497394" lon="-83.6982650204289" visible="true" version="1" />
+  <node id="5315" lat="42.30145307966326" lon="-83.69826502109912" visible="true" version="1" />
+  <node id="5316" lat="42.301448524352566" lon="-83.69826502176934" visible="true" version="1" />
+  <node id="5317" lat="42.30144396904187" lon="-83.69826502243954" visible="true" version="1" />
+  <node id="5318" lat="42.30143941373117" lon="-83.69826502310976" visible="true" version="1" />
+  <node id="5319" lat="42.301434858420464" lon="-83.69826502377995" visible="true" version="1" />
+  <node id="5320" lat="42.301430303109754" lon="-83.69826502445018" visible="true" version="1" />
+  <node id="5321" lat="42.301425747799044" lon="-83.69826502512039" visible="true" version="1" />
+  <node id="5322" lat="42.30142119248832" lon="-83.69826502579059" visible="true" version="1" />
+  <node id="5323" lat="42.3014166371776" lon="-83.69826502646082" visible="true" version="1" />
+  <node id="5324" lat="42.30141208186688" lon="-83.69826502713103" visible="true" version="1" />
+  <node id="5325" lat="42.30140752655616" lon="-83.69826502780123" visible="true" version="1" />
+  <node id="7574" lat="42.30201230827235" lon="-83.6978621005083" visible="true" version="1" />
+  <node id="8409" lat="42.3017949712311" lon="-83.69774889383643" visible="true" version="1" />
+  <node id="8410" lat="42.30179505632258" lon="-83.69775513837861" visible="true" version="1" />
+  <node id="8411" lat="42.301795141578935" lon="-83.69776139504614" visible="true" version="1" />
+  <node id="8412" lat="42.301795226669746" lon="-83.69776763958835" visible="true" version="1" />
+  <node id="8413" lat="42.30179531176022" lon="-83.69777388413058" visible="true" version="1" />
+  <node id="8414" lat="42.301795396850345" lon="-83.69778012867283" visible="true" version="1" />
+  <node id="8415" lat="42.30179548210534" lon="-83.69778638534044" visible="true" version="1" />
+  <node id="8416" lat="42.30179556719478" lon="-83.69779262988273" visible="true" version="1" />
+  <node id="8417" lat="42.301795652283886" lon="-83.69779887442502" visible="true" version="1" />
+  <node id="8418" lat="42.301795737537866" lon="-83.69780513109266" visible="true" version="1" />
+  <node id="8419" lat="42.30179582262628" lon="-83.69781137563501" visible="true" version="1" />
+  <node id="8420" lat="42.30179590771435" lon="-83.69781762017735" visible="true" version="1" />
+  <node id="8421" lat="42.3017959928021" lon="-83.69782386471972" visible="true" version="1" />
+  <node id="8422" lat="42.301796078054714" lon="-83.69783012138743" visible="true" version="1" />
+  <node id="8423" lat="42.30179616314177" lon="-83.69783636592985" visible="true" version="1" />
+  <node id="8424" lat="42.3017962482285" lon="-83.69784261047226" visible="true" version="1" />
+  <node id="8425" lat="42.3017963334801" lon="-83.69784886714001" visible="true" version="1" />
+  <node id="8426" lat="42.30182647498813" lon="-83.69774811481922" visible="true" version="1" />
+  <node id="8427" lat="42.30182656007967" lon="-83.69775435936451" visible="true" version="1" />
+  <node id="8428" lat="42.30182664533608" lon="-83.69776061603514" visible="true" version="1" />
+  <node id="8429" lat="42.301826730426924" lon="-83.69776686058049" visible="true" version="1" />
+  <node id="8430" lat="42.30182681551742" lon="-83.69777310512582" visible="true" version="1" />
+  <node id="8431" lat="42.30182690060759" lon="-83.69777934967118" visible="true" version="1" />
+  <node id="8432" lat="42.30182698586264" lon="-83.6977856063419" visible="true" version="1" />
+  <node id="8433" lat="42.301827070952115" lon="-83.6977918508873" visible="true" version="1" />
+  <node id="8434" lat="42.30182715604127" lon="-83.6977980954327" visible="true" version="1" />
+  <node id="8435" lat="42.30182724129528" lon="-83.69780435210346" visible="true" version="1" />
+  <node id="8436" lat="42.30182732638375" lon="-83.69781059664892" visible="true" version="1" />
+  <node id="8437" lat="42.30182741147187" lon="-83.69781684119438" visible="true" version="1" />
+  <node id="8438" lat="42.30182749655965" lon="-83.69782308573987" visible="true" version="1" />
+  <node id="8439" lat="42.301827581812326" lon="-83.6978293424107" visible="true" version="1" />
+  <node id="8440" lat="42.30182766689941" lon="-83.69783558695622" visible="true" version="1" />
+  <node id="8441" lat="42.301827751986174" lon="-83.69784183150173" visible="true" version="1" />
+  <node id="8442" lat="42.30182783723781" lon="-83.69784808817263" visible="true" version="1" />
+  <node id="8488" lat="42.30174595068283" lon="-83.6979222746827" visible="true" version="1" />
+  <node id="8497" lat="42.301747498774134" lon="-83.6979646691746" visible="true" version="1" />
+  <node id="10915" lat="42.30181022665831" lon="-83.69801885520833" visible="true" version="1" />
+  <node id="10916" lat="42.301809249561764" lon="-83.69802478665319" visible="true" version="1" />
+  <node id="10917" lat="42.30180830923953" lon="-83.69803072895463" visible="true" version="1" />
+  <node id="10918" lat="42.30180736973177" lon="-83.69803667149016" visible="true" version="1" />
+  <node id="10919" lat="42.3018064302237" lon="-83.6980426140255" visible="true" version="1" />
+  <node id="10920" lat="42.30180549071534" lon="-83.69804855656068" visible="true" version="1" />
+  <node id="10921" lat="42.30180455308192" lon="-83.69805448723433" visible="true" version="1" />
+  <node id="10922" lat="42.30180361357293" lon="-83.69806042976917" visible="true" version="1" />
+  <node id="10923" lat="42.301802674063644" lon="-83.69806637230381" visible="true" version="1" />
+  <node id="10924" lat="42.30180173455401" lon="-83.69807231483826" visible="true" version="1" />
+  <node id="10925" lat="42.30180079504411" lon="-83.69807825737256" visible="true" version="1" />
+  <node id="10926" lat="42.301799857409165" lon="-83.69808418804533" visible="true" version="1" />
+  <node id="10927" lat="42.30179891789864" lon="-83.69809013057927" visible="true" version="1" />
+  <node id="10928" lat="42.301797978387796" lon="-83.69809607311302" visible="true" version="1" />
+  <node id="10929" lat="42.30179703887666" lon="-83.69810201564663" visible="true" version="1" />
+  <node id="10930" lat="42.3017960993652" lon="-83.69810795818003" visible="true" version="1" />
+  <node id="10931" lat="42.30179515985343" lon="-83.69811390071325" visible="true" version="1" />
+  <node id="10932" lat="42.30179422221663" lon="-83.69811983138497" visible="true" version="1" />
+  <node id="10933" lat="42.301793282704246" lon="-83.69812577391784" visible="true" version="1" />
+  <node id="10934" lat="42.30179234319158" lon="-83.69813171645055" visible="true" version="1" />
+  <node id="10935" lat="42.30179139690984" lon="-83.69813770179611" visible="true" version="1" />
+  <node id="10936" lat="42.30179045177071" lon="-83.69814367991249" visible="true" version="1" />
+  <node id="10937" lat="42.30178950475598" lon="-83.69814966989001" visible="true" version="1" />
+  <node id="10938" lat="42.301788559616234" lon="-83.69815564800604" visible="true" version="1" />
+  <node id="10939" lat="42.301787614476176" lon="-83.69816162612187" visible="true" version="1" />
+  <node id="10940" lat="42.30178666746048" lon="-83.69816761609886" visible="true" version="1" />
+  <node id="10941" lat="42.30178572069866" lon="-83.69817359374845" visible="true" version="1" />
+  <node id="10942" lat="42.301784763148234" lon="-83.69817956827542" visible="true" version="1" />
+  <node id="10943" lat="42.30178378322487" lon="-83.69818554863244" visible="true" version="1" />
+  <node id="10944" lat="42.30178278276245" lon="-83.69819151038226" visible="true" version="1" />
+  <node id="10945" lat="42.30184091491304" lon="-83.69802848033133" visible="true" version="1" />
+  <node id="10946" lat="42.301840057916884" lon="-83.69803368835159" visible="true" version="1" />
+  <node id="10947" lat="42.30183912713271" lon="-83.69803957053685" visible="true" version="1" />
+  <node id="10948" lat="42.301838187624504" lon="-83.69804551307514" visible="true" version="1" />
+  <node id="10949" lat="42.30183724811599" lon="-83.69805145561327" visible="true" version="1" />
+  <node id="10950" lat="42.30183630860715" lon="-83.69805739815119" visible="true" version="1" />
+  <node id="10951" lat="42.30183537097328" lon="-83.69806332882762" visible="true" version="1" />
+  <node id="10952" lat="42.301834431463845" lon="-83.69806927136521" visible="true" version="1" />
+  <node id="10953" lat="42.301833491954085" lon="-83.69807521390263" visible="true" version="1" />
+  <node id="10954" lat="42.30183255244404" lon="-83.69808115643986" visible="true" version="1" />
+  <node id="10955" lat="42.30183161293367" lon="-83.6980870989769" visible="true" version="1" />
+  <node id="10956" lat="42.30183067529825" lon="-83.69809302965244" visible="true" version="1" />
+  <node id="10957" lat="42.30182973578728" lon="-83.69809897218914" visible="true" version="1" />
+  <node id="10958" lat="42.301828796275984" lon="-83.69810491472568" visible="true" version="1" />
+  <node id="10959" lat="42.30182785676438" lon="-83.69811085726204" visible="true" version="1" />
+  <node id="10960" lat="42.30182691725247" lon="-83.69811679979819" visible="true" version="1" />
+  <node id="10961" lat="42.30182597774026" lon="-83.6981227423342" visible="true" version="1" />
+  <node id="10962" lat="42.30182504010301" lon="-83.69812867300868" visible="true" version="1" />
+  <node id="10963" lat="42.3018241005902" lon="-83.69813461554432" visible="true" version="1" />
+  <node id="10964" lat="42.301823161077046" lon="-83.69814055807979" visible="true" version="1" />
+  <node id="10965" lat="42.30182221479488" lon="-83.69814654342814" visible="true" version="1" />
+  <node id="10966" lat="42.30182126965529" lon="-83.69815252154729" visible="true" version="1" />
+  <node id="10967" lat="42.301820322640104" lon="-83.69815851152762" visible="true" version="1" />
+  <node id="10968" lat="42.301819377499875" lon="-83.6981644896464" visible="true" version="1" />
+  <node id="10969" lat="42.30181843235936" lon="-83.69817046776504" visible="true" version="1" />
+  <node id="10970" lat="42.30181748534325" lon="-83.69817645774482" visible="true" version="1" />
+  <node id="10971" lat="42.301816530983395" lon="-83.6981824833166" visible="true" version="1" />
+  <node id="10972" lat="42.301815548720384" lon="-83.69818861187558" visible="true" version="1" />
+  <node id="10973" lat="42.30181453429342" lon="-83.69819480280333" visible="true" version="1" />
+  <node id="10974" lat="42.30181349859604" lon="-83.69820097451783" visible="true" version="1" />
+  <node id="10978" lat="42.30186646231485" lon="-83.69793141723737" visible="true" version="1" />
+  <node id="10979" lat="42.30187080830753" lon="-83.69792975153297" visible="true" version="1" />
+  <node id="10980" lat="42.30187523544086" lon="-83.69792847462982" visible="true" version="1" />
+  <node id="10981" lat="42.301879706722374" lon="-83.69792759719766" visible="true" version="1" />
+  <node id="10982" lat="42.30188422029196" lon="-83.6979271196016" visible="true" version="1" />
+  <node id="10983" lat="42.30188873853984" lon="-83.69792702634321" visible="true" version="1" />
+  <node id="10984" lat="42.30189326684109" lon="-83.69792703084654" visible="true" version="1" />
+  <node id="10985" lat="42.30189778613135" lon="-83.6979270431063" visible="true" version="1" />
+  <node id="10986" lat="42.30190231439318" lon="-83.69792706862552" visible="true" version="1" />
+  <node id="10987" lat="42.301906833592476" lon="-83.69792710903667" visible="true" version="1" />
+  <node id="10988" lat="42.30191136170669" lon="-83.69792716451028" visible="true" version="1" />
+  <node id="10989" lat="42.3019158807041" lon="-83.69792723482539" visible="true" version="1" />
+  <node id="10990" lat="42.30192040856137" lon="-83.6979273202617" visible="true" version="1" />
+  <node id="10991" lat="42.30192492724786" lon="-83.69792742047905" visible="true" version="1" />
+  <node id="10992" lat="42.301929454738946" lon="-83.69792753587606" visible="true" version="1" />
+  <node id="10993" lat="42.30193397300564" lon="-83.6979276659839" visible="true" version="1" />
+  <node id="10994" lat="42.30193849105274" lon="-83.69792780929254" visible="true" version="1" />
+  <node id="10995" lat="42.30194301796047" lon="-83.69792796068009" visible="true" version="1" />
+  <node id="10996" lat="42.30194753583612" lon="-83.69792811351154" visible="true" version="1" />
+  <node id="10997" lat="42.30195206301163" lon="-83.69792824919519" visible="true" version="1" />
+  <node id="10998" lat="42.30195658189605" lon="-83.69792832879541" visible="true" version="1" />
+  <node id="10999" lat="42.3019611101328" lon="-83.69792831578556" visible="true" version="1" />
+  <node id="11000" lat="42.30196562853335" lon="-83.69792819814931" visible="true" version="1" />
+  <node id="11001" lat="42.30197015375912" lon="-83.69792797537242" visible="true" version="1" />
+  <node id="11002" lat="42.301974666480824" lon="-83.69792764840645" visible="true" version="1" />
+  <node id="11003" lat="42.30197918333858" lon="-83.69792721604571" visible="true" version="1" />
+  <node id="11004" lat="42.30198368503889" lon="-83.69792668013699" visible="true" version="1" />
+  <node id="11005" lat="42.301988188181205" lon="-83.6979260387042" visible="true" version="1" />
+  <node id="11006" lat="42.301992673530634" lon="-83.6979252944871" visible="true" version="1" />
+  <node id="11007" lat="42.30199715809887" lon="-83.697924449136" visible="true" version="1" />
+  <node id="11008" lat="42.302001626287705" lon="-83.69792353623787" visible="true" version="1" />
+  <node id="11009" lat="42.302006091065934" lon="-83.69792259343882" visible="true" version="1" />
+  <node id="11010" lat="42.30201056440438" lon="-83.69792164589158" visible="true" version="1" />
+  <node id="11011" lat="42.30201502885027" lon="-83.69792070023492" visible="true" version="1" />
+  <node id="11012" lat="42.301856841365876" lon="-83.69789099846346" visible="true" version="1" />
+  <node id="11013" lat="42.30186319333981" lon="-83.69788856391521" visible="true" version="1" />
+  <node id="11014" lat="42.30186966390672" lon="-83.6978866976272" visible="true" version="1" />
+  <node id="11015" lat="42.30187619899953" lon="-83.69788541519397" visible="true" version="1" />
+  <node id="11016" lat="42.30188279589954" lon="-83.69788471714922" visible="true" version="1" />
+  <node id="11017" lat="42.30188875190501" lon="-83.69788458049855" visible="true" version="1" />
+  <node id="11018" lat="42.30189330510156" lon="-83.69788458502632" visible="true" version="1" />
+  <node id="11019" lat="42.3018978798579" lon="-83.69788459743951" visible="true" version="1" />
+  <node id="11020" lat="42.30190248488384" lon="-83.69788462338921" visible="true" version="1" />
+  <node id="11021" lat="42.301907081393736" lon="-83.69788466448863" visible="true" version="1" />
+  <node id="11022" lat="42.30191168697104" lon="-83.69788472090812" visible="true" version="1" />
+  <node id="11023" lat="42.3019162832756" lon="-83.69788479242301" visible="true" version="1" />
+  <node id="11024" lat="42.30192088859159" lon="-83.69788487931784" visible="true" version="1" />
+  <node id="11025" lat="42.30192548457991" lon="-83.69788498124652" visible="true" version="1" />
+  <node id="11026" lat="42.30193008952348" lon="-83.69788509861456" visible="true" version="1" />
+  <node id="11027" lat="42.30193468439977" lon="-83.69788523092441" visible="true" version="1" />
+  <node id="11028" lat="42.30193925797422" lon="-83.6978853759852" visible="true" version="1" />
+  <node id="11029" lat="42.30194380984625" lon="-83.69788552820181" visible="true" version="1" />
+  <node id="11030" lat="42.30194831254672" lon="-83.69788568052122" visible="true" version="1" />
+  <node id="11031" lat="42.30195265360448" lon="-83.69788581076072" visible="true" version="1" />
+  <node id="11032" lat="42.30195678098859" lon="-83.69788588374864" visible="true" version="1" />
+  <node id="11033" lat="42.30196077202476" lon="-83.69788587233235" visible="true" version="1" />
+  <node id="11034" lat="42.30196474896992" lon="-83.69788576879021" visible="true" version="1" />
+  <node id="11035" lat="42.30196873192236" lon="-83.69788557270677" visible="true" version="1" />
+  <node id="11036" lat="42.30197270386911" lon="-83.69788528491958" visible="true" version="1" />
+  <node id="11037" lat="42.30197667945625" lon="-83.69788490436744" visible="true" version="1" />
+  <node id="11038" lat="42.30198064170228" lon="-83.69788443267586" visible="true" version="1" />
+  <node id="11039" lat="42.301984605217484" lon="-83.69788386810554" visible="true" version="1" />
+  <node id="11040" lat="42.30198855307192" lon="-83.69788321306793" visible="true" version="1" />
+  <node id="11041" lat="42.30199257820176" lon="-83.69788245399005" visible="true" version="1" />
+  <node id="11042" lat="42.301996790432895" lon="-83.69788159319224" visible="true" version="1" />
+  <node id="11043" lat="42.30200119664818" lon="-83.69788066271911" visible="true" version="1" />
+  <node id="11044" lat="42.30200566998627" lon="-83.697879715169" visible="true" version="1" />
+  <node id="11045" lat="42.30201013529833" lon="-83.69787876932588" visible="true" version="1" />
+  <node id="11049" lat="42.302019922386876" lon="-83.69796263115043" visible="true" version="1" />
+  <node id="11085" lat="42.30232757677959" lon="-83.69791292277529" visible="true" version="1" />
+  <node id="11216" lat="42.302325061189904" lon="-83.69787061212395" visible="true" version="1" />
+  <node id="11792" lat="42.301746124553816" lon="-83.69830983719783" visible="true" version="1" />
+  <node id="11821" lat="42.30177100046746" lon="-83.69833588916141" visible="true" version="1" />
+  <node id="19410" lat="42.3017528049251" lon="-83.69764176079093" visible="true" version="1" />
+  <node id="19411" lat="42.30175762919685" lon="-83.69764233886046" visible="true" version="1" />
+  <node id="19412" lat="42.30176243817886" lon="-83.69764300547516" visible="true" version="1" />
+  <node id="19413" lat="42.301767244942226" lon="-83.69764370069689" visible="true" version="1" />
+  <node id="19414" lat="42.30177174413276" lon="-83.69764439102651" visible="true" version="1" />
+  <node id="19415" lat="42.301776235055" lon="-83.69764517245886" visible="true" version="1" />
+  <node id="19416" lat="42.30178071255273" lon="-83.69764608282537" visible="true" version="1" />
+  <node id="19417" lat="42.30178517401251" lon="-83.69764712634006" visible="true" version="1" />
+  <node id="19418" lat="42.30178961725271" lon="-83.69764830249271" visible="true" version="1" />
+  <node id="19419" lat="42.30179404010062" lon="-83.69764961070817" visible="true" version="1" />
+  <node id="19420" lat="42.301798440393476" lon="-83.69765105034678" visible="true" version="1" />
+  <node id="19421" lat="42.30180280730648" lon="-83.69765261745343" visible="true" version="1" />
+  <node id="19422" lat="42.30180715610162" lon="-83.69765431750504" visible="true" version="1" />
+  <node id="19423" lat="42.30181147633425" lon="-83.69765614498093" visible="true" version="1" />
+  <node id="19424" lat="42.30181577307517" lon="-83.69765807056199" visible="true" version="1" />
+  <node id="19425" lat="42.30182005786296" lon="-83.69766004399872" visible="true" version="1" />
+  <node id="19426" lat="42.30182434083171" lon="-83.69766202460124" visible="true" version="1" />
+  <node id="19427" lat="42.30182862380044" lon="-83.69766400520403" visible="true" version="1" />
+  <node id="19428" lat="42.30183290659947" lon="-83.69766598647222" visible="true" version="1" />
+  <node id="19429" lat="42.30183718299204" lon="-83.69766799263446" visible="true" version="1" />
+  <node id="19430" lat="42.30184143023719" lon="-83.69767007275924" visible="true" version="1" />
+  <node id="19431" lat="42.30184565252377" lon="-83.69767227681429" visible="true" version="1" />
+  <node id="19432" lat="42.30184983761578" lon="-83.69767460604686" visible="true" version="1" />
+  <node id="19433" lat="42.301853983468455" lon="-83.69767705931896" visible="true" version="1" />
+  <node id="19434" lat="42.301858088056164" lon="-83.69767963543194" visible="true" version="1" />
+  <node id="19435" lat="42.30186119255817" lon="-83.69768168399459" visible="true" version="1" />
+  <node id="19436" lat="42.30175561262082" lon="-83.69759355752328" visible="true" version="1" />
+  <node id="19437" lat="42.30176110734835" lon="-83.69759437685413" visible="true" version="1" />
+  <node id="19438" lat="42.30176620892035" lon="-83.69759524555003" visible="true" version="1" />
+  <node id="19439" lat="42.30177110315787" lon="-83.69759611526315" visible="true" version="1" />
+  <node id="19440" lat="42.30177596657235" lon="-83.69759701311035" visible="true" version="1" />
+  <node id="19441" lat="42.3017811186411" lon="-83.69759806138082" visible="true" version="1" />
+  <node id="19442" lat="42.30178635047072" lon="-83.69759927632346" visible="true" version="1" />
+  <node id="19443" lat="42.30179155873012" lon="-83.69760064573407" visible="true" version="1" />
+  <node id="19444" lat="42.301796740929625" lon="-83.697602168718" visible="true" version="1" />
+  <node id="19445" lat="42.30180189460018" lon="-83.6976038443091" visible="true" version="1" />
+  <node id="19446" lat="42.30180701729447" lon="-83.69760567147046" visible="true" version="1" />
+  <node id="19447" lat="42.301812096447286" lon="-83.69760764529403" visible="true" version="1" />
+  <node id="19448" lat="42.30181715000891" lon="-83.69760977190779" visible="true" version="1" />
+  <node id="19449" lat="42.30182211678023" lon="-83.69761202336224" visible="true" version="1" />
+  <node id="19450" lat="42.30182679260605" lon="-83.69761426895792" visible="true" version="1" />
+  <node id="19451" lat="42.30183117082312" lon="-83.69761643498619" visible="true" version="1" />
+  <node id="19452" lat="42.301835419969116" lon="-83.69761854831498" visible="true" version="1" />
+  <node id="19453" lat="42.301839669454864" lon="-83.69762066031069" visible="true" version="1" />
+  <node id="19454" lat="42.3018439458093" lon="-83.69762278390732" visible="true" version="1" />
+  <node id="19455" lat="42.30184847060865" lon="-83.69762505077613" visible="true" version="1" />
+  <node id="19456" lat="42.30185326482597" lon="-83.69762754220653" visible="true" version="1" />
+  <node id="19457" lat="42.30185814552188" lon="-83.69763023192645" visible="true" version="1" />
+  <node id="19458" lat="42.30186297942605" lon="-83.69763306348466" visible="true" version="1" />
+  <node id="19459" lat="42.301867764324584" lon="-83.69763603534552" visible="true" version="1" />
+  <node id="19460" lat="42.301872498033404" lon="-83.69763914591356" visible="true" version="1" />
+  <node id="19461" lat="42.30187607603764" lon="-83.69764161294671" visible="true" version="1" />
+  <node id="19567" lat="42.301752608910896" lon="-83.69764186716792" visible="true" version="1" />
+  <node id="19568" lat="42.30175716330009" lon="-83.6976430822574" visible="true" version="1" />
+  <node id="19569" lat="42.301761594917465" lon="-83.69764498752342" visible="true" version="1" />
+  <node id="19570" lat="42.30176582981047" lon="-83.69764755117208" visible="true" version="1" />
+  <node id="19571" lat="42.301769822392096" lon="-83.69765074335658" visible="true" version="1" />
+  <node id="19572" lat="42.301773521464845" lon="-83.69765452314319" visible="true" version="1" />
+  <node id="19573" lat="42.30177687959493" lon="-83.69765884206325" visible="true" version="1" />
+  <node id="19574" lat="42.301779859086004" lon="-83.69766365447285" visible="true" version="1" />
+  <node id="19575" lat="42.301782410217825" lon="-83.69766888006495" visible="true" version="1" />
+  <node id="19576" lat="42.30178453104536" lon="-83.69767444520681" visible="true" version="1" />
+  <node id="19577" lat="42.30178641992517" lon="-83.6976801617141" visible="true" version="1" />
+  <node id="19578" lat="42.30178812354097" lon="-83.69768598290214" visible="true" version="1" />
+  <node id="19579" lat="42.30178964145734" lon="-83.69769190942847" visible="true" version="1" />
+  <node id="19580" lat="42.30179096496363" lon="-83.69769790728341" visible="true" version="1" />
+  <node id="19581" lat="42.30179209470359" lon="-83.69770397662285" visible="true" version="1" />
+  <node id="19582" lat="42.301793028563864" lon="-83.697710106093" visible="true" version="1" />
+  <node id="19583" lat="42.3017937647974" lon="-83.69771628422758" visible="true" version="1" />
+  <node id="19584" lat="42.30179430202706" lon="-83.6977224994693" visible="true" version="1" />
+  <node id="19585" lat="42.301794639706664" lon="-83.69772875230301" visible="true" version="1" />
+  <node id="19586" lat="42.30179478203984" lon="-83.69773500989542" visible="true" version="1" />
+  <node id="19587" lat="42.30179487655005" lon="-83.69774194558107" visible="true" version="1" />
+  <node id="19588" lat="42.30175752375855" lon="-83.6975944985242" visible="true" version="1" />
+  <node id="19589" lat="42.301766001298425" lon="-83.6975968748071" visible="true" version="1" />
+  <node id="19590" lat="42.30177421441921" lon="-83.69760059194965" visible="true" version="1" />
+  <node id="19591" lat="42.30178201414416" lon="-83.69760557032176" visible="true" version="1" />
+  <node id="19592" lat="42.3017893088622" lon="-83.69761173160713" visible="true" version="1" />
+  <node id="19593" lat="42.30179600115775" lon="-83.69761897594256" visible="true" version="1" />
+  <node id="19594" lat="42.30180200520987" lon="-83.69762718995342" visible="true" version="1" />
+  <node id="19595" lat="42.30180725747653" lon="-83.69763626710034" visible="true" version="1" />
+  <node id="19596" lat="42.30181167633884" lon="-83.6976460401728" visible="true" version="1" />
+  <node id="19597" lat="42.301814854052225" lon="-83.69765519418084" visible="true" version="1" />
+  <node id="19598" lat="42.3018170550381" lon="-83.69766285180002" visible="true" version="1" />
+  <node id="19599" lat="42.301819009049936" lon="-83.69767061133592" visible="true" version="1" />
+  <node id="19600" lat="42.30182072308266" lon="-83.69767847127981" visible="true" version="1" />
+  <node id="19601" lat="42.30182219360261" lon="-83.69768638638892" visible="true" version="1" />
+  <node id="19602" lat="42.301823429440454" lon="-83.69769435756623" visible="true" version="1" />
+  <node id="19603" lat="42.30182443585846" lon="-83.69770237223514" visible="true" version="1" />
+  <node id="19604" lat="42.30182521851281" lon="-83.69771041924051" visible="true" version="1" />
+  <node id="19605" lat="42.30182578333839" lon="-83.69771848887264" visible="true" version="1" />
+  <node id="19606" lat="42.30182613702622" lon="-83.69772658854619" visible="true" version="1" />
+  <node id="19607" lat="42.3018262857968" lon="-83.69773423087128" visible="true" version="1" />
+  <node id="19608" lat="42.30182638030705" lon="-83.69774116656039" visible="true" version="1" />
+  <node id="25185" lat="42.302019515420675" lon="-83.69791975528321" visible="true" version="1" />
+  <node id="25186" lat="42.30202400113054" lon="-83.69791883620545" visible="true" version="1" />
+  <node id="25187" lat="42.30202849204578" lon="-83.69791796458108" visible="true" version="1" />
+  <node id="25188" lat="42.302032990014595" lon="-83.69791716179645" visible="true" version="1" />
+  <node id="25189" lat="42.30203748629032" lon="-83.6979164379263" visible="true" version="1" />
+  <node id="25190" lat="42.3020419980278" lon="-83.69791579036266" visible="true" version="1" />
+  <node id="25191" lat="42.30204651555431" lon="-83.69791522072804" visible="true" version="1" />
+  <node id="25192" lat="42.30205103812818" lon="-83.69791472911601" visible="true" version="1" />
+  <node id="25193" lat="42.30205556500683" lon="-83.6979143156073" visible="true" version="1" />
+  <node id="25194" lat="42.302060095447004" lon="-83.69791398026987" visible="true" version="1" />
+  <node id="25195" lat="42.302064628704905" lon="-83.6979137231587" visible="true" version="1" />
+  <node id="25196" lat="42.3020691640362" lon="-83.69791354431607" visible="true" version="1" />
+  <node id="25197" lat="42.30207370069626" lon="-83.6979134437714" visible="true" version="1" />
+  <node id="25198" lat="42.30207822893777" lon="-83.6979134214482" visible="true" version="1" />
+  <node id="25199" lat="42.30208276608017" lon="-83.69791347007076" visible="true" version="1" />
+  <node id="25200" lat="42.30208730278617" lon="-83.69791356875156" visible="true" version="1" />
+  <node id="25201" lat="42.302091839123364" lon="-83.69791369490089" visible="true" version="1" />
+  <node id="25202" lat="42.30209637535661" lon="-83.69791382774565" visible="true" version="1" />
+  <node id="25203" lat="42.30210091158923" lon="-83.69791396062848" visible="true" version="1" />
+  <node id="25204" lat="42.302105447821866" lon="-83.69791409351132" visible="true" version="1" />
+  <node id="25205" lat="42.30210998405446" lon="-83.69791422639416" visible="true" version="1" />
+  <node id="25206" lat="42.302114520287084" lon="-83.69791435927705" visible="true" version="1" />
+  <node id="25207" lat="42.30211904751922" lon="-83.69791449189628" visible="true" version="1" />
+  <node id="25208" lat="42.30212358375182" lon="-83.69791462477922" visible="true" version="1" />
+  <node id="25209" lat="42.30212811998442" lon="-83.69791475766216" visible="true" version="1" />
+  <node id="25210" lat="42.30213265621701" lon="-83.6979148905451" visible="true" version="1" />
+  <node id="25211" lat="42.30213719244961" lon="-83.6979150234281" visible="true" version="1" />
+  <node id="25212" lat="42.302141728702225" lon="-83.6979151550587" visible="true" version="1" />
+  <node id="25213" lat="42.30214626499735" lon="-83.69791528400805" visible="true" version="1" />
+  <node id="25214" lat="42.302150801292555" lon="-83.69791541295386" visible="true" version="1" />
+  <node id="25215" lat="42.30215533758773" lon="-83.69791554189969" visible="true" version="1" />
+  <node id="25216" lat="42.30215986488235" lon="-83.69791567058967" visible="true" version="1" />
+  <node id="25217" lat="42.30216440117752" lon="-83.69791579953554" visible="true" version="1" />
+  <node id="25218" lat="42.302168937472715" lon="-83.69791592848141" visible="true" version="1" />
+  <node id="25219" lat="42.302173473767866" lon="-83.69791605742732" visible="true" version="1" />
+  <node id="25220" lat="42.302178010063045" lon="-83.69791618637323" visible="true" version="1" />
+  <node id="25221" lat="42.30218254635822" lon="-83.69791631531916" visible="true" version="1" />
+  <node id="25222" lat="42.30218708265338" lon="-83.6979164442651" visible="true" version="1" />
+  <node id="25223" lat="42.30219161894855" lon="-83.69791657321109" visible="true" version="1" />
+  <node id="25224" lat="42.302196155243706" lon="-83.69791670215707" visible="true" version="1" />
+  <node id="25225" lat="42.30220068253826" lon="-83.69791683084725" visible="true" version="1" />
+  <node id="25226" lat="42.302205218833414" lon="-83.69791695979326" visible="true" version="1" />
+  <node id="25227" lat="42.30220975512856" lon="-83.69791708873932" visible="true" version="1" />
+  <node id="25228" lat="42.30221429142371" lon="-83.69791721768539" visible="true" version="1" />
+  <node id="25229" lat="42.302218827718846" lon="-83.69791734663146" visible="true" version="1" />
+  <node id="25230" lat="42.30222336401399" lon="-83.69791747557755" visible="true" version="1" />
+  <node id="25231" lat="42.3022279003146" lon="-83.69791760417199" visible="true" version="1" />
+  <node id="25232" lat="42.3022324366999" lon="-83.69791772719242" visible="true" version="1" />
+  <node id="25233" lat="42.30223697328593" lon="-83.6979178358574" visible="true" version="1" />
+  <node id="25234" lat="42.3022415011416" lon="-83.69791792116266" visible="true" version="1" />
+  <node id="25235" lat="42.30224603826575" lon="-83.69791797472712" visible="true" version="1" />
+  <node id="25236" lat="42.30225057554655" lon="-83.69791799155493" visible="true" version="1" />
+  <node id="25237" lat="42.30225511281984" lon="-83.69791797139256" visible="true" version="1" />
+  <node id="25238" lat="42.302259649919456" lon="-83.69791791424076" visible="true" version="1" />
+  <node id="25239" lat="42.30226418667924" lon="-83.6979178201016" visible="true" version="1" />
+  <node id="25240" lat="42.30226872293303" lon="-83.69791768897849" visible="true" version="1" />
+  <node id="25241" lat="42.30227325851468" lon="-83.69791752087629" visible="true" version="1" />
+  <node id="25242" lat="42.30227779325808" lon="-83.69791731580108" visible="true" version="1" />
+  <node id="25243" lat="42.30228231800274" lon="-83.69791707427723" visible="true" version="1" />
+  <node id="25244" lat="42.30228685057391" lon="-83.69791679535325" visible="true" version="1" />
+  <node id="25245" lat="42.302291381809006" lon="-83.69791647948283" visible="true" version="1" />
+  <node id="25246" lat="42.30229591154212" lon="-83.69791612667757" visible="true" version="1" />
+  <node id="25247" lat="42.302300439607315" lon="-83.69791573695032" visible="true" version="1" />
+  <node id="25248" lat="42.30230496590026" lon="-83.6979153114758" visible="true" version="1" />
+  <node id="25249" lat="42.30230949065712" lon="-83.69791485727147" visible="true" version="1" />
+  <node id="25250" lat="42.30231401429169" lon="-83.6979143831836" visible="true" version="1" />
+  <node id="25251" lat="42.30231853728202" lon="-83.69791389805283" visible="true" version="1" />
+  <node id="25252" lat="42.302323051131076" lon="-83.69791341106216" visible="true" version="1" />
+  <node id="25253" lat="42.30201469362562" lon="-83.69787780928844" visible="true" version="1" />
+  <node id="25254" lat="42.30201936625552" lon="-83.69787685198881" visible="true" version="1" />
+  <node id="25255" lat="42.30202415956974" lon="-83.6978759217979" visible="true" version="1" />
+  <node id="25256" lat="42.30202905097243" lon="-83.6978750488364" visible="true" version="1" />
+  <node id="25257" lat="42.30203394734111" lon="-83.69787426055072" visible="true" version="1" />
+  <node id="25258" lat="42.30203886054743" lon="-83.69787355536148" visible="true" version="1" />
+  <node id="25259" lat="42.30204378005793" lon="-83.69787293503566" visible="true" version="1" />
+  <node id="25260" lat="42.302048705064934" lon="-83.69787239967513" visible="true" version="1" />
+  <node id="25261" lat="42.302053634759815" lon="-83.6978719493678" visible="true" version="1" />
+  <node id="25262" lat="42.30205856833318" lon="-83.69787158418762" visible="true" version="1" />
+  <node id="25263" lat="42.30206350497499" lon="-83.69787130419458" visible="true" version="1" />
+  <node id="25264" lat="42.30206844387476" lon="-83.69787110943463" visible="true" version="1" />
+  <node id="25265" lat="42.302073384221586" lon="-83.69787099993982" visible="true" version="1" />
+  <node id="25266" lat="42.30207831173419" lon="-83.69787097561897" visible="true" version="1" />
+  <node id="25267" lat="42.302083165164134" lon="-83.69787102749655" visible="true" version="1" />
+  <node id="25268" lat="42.30208790169494" lon="-83.69787113043778" visible="true" version="1" />
+  <node id="25269" lat="42.30209252141714" lon="-83.69787125886823" visible="true" version="1" />
+  <node id="25270" lat="42.30209706037178" lon="-83.69787139178949" visible="true" version="1" />
+  <node id="25271" lat="42.302101596604444" lon="-83.69787152466927" visible="true" version="1" />
+  <node id="25272" lat="42.30210613283711" lon="-83.69787165754907" visible="true" version="1" />
+  <node id="25273" lat="42.302110669069776" lon="-83.69787179042888" visible="true" version="1" />
+  <node id="25274" lat="42.30211520530242" lon="-83.69787192330872" visible="true" version="1" />
+  <node id="25275" lat="42.302119732534614" lon="-83.69787205592493" visible="true" version="1" />
+  <node id="25276" lat="42.302124268767265" lon="-83.69787218880481" visible="true" version="1" />
+  <node id="25277" lat="42.302128804999924" lon="-83.69787232168467" visible="true" version="1" />
+  <node id="25278" lat="42.30213334123257" lon="-83.69787245456459" visible="true" version="1" />
+  <node id="25279" lat="42.3021378774652" lon="-83.69787258744454" visible="true" version="1" />
+  <node id="25280" lat="42.302142394094275" lon="-83.69787271850548" visible="true" version="1" />
+  <node id="25281" lat="42.30214692971629" lon="-83.69787284743266" visible="true" version="1" />
+  <node id="25282" lat="42.302151466011544" lon="-83.69787297637544" visible="true" version="1" />
+  <node id="25283" lat="42.30215600230679" lon="-83.6978731053182" visible="true" version="1" />
+  <node id="25284" lat="42.302160529601416" lon="-83.69787323400517" visible="true" version="1" />
+  <node id="25285" lat="42.30216506589667" lon="-83.69787336294799" visible="true" version="1" />
+  <node id="25286" lat="42.30216960219188" lon="-83.6978734918908" visible="true" version="1" />
+  <node id="25287" lat="42.3021741384871" lon="-83.69787362083366" visible="true" version="1" />
+  <node id="25288" lat="42.302178674782326" lon="-83.69787374977653" visible="true" version="1" />
+  <node id="25289" lat="42.30218321107754" lon="-83.69787387871943" visible="true" version="1" />
+  <node id="25290" lat="42.302187747372756" lon="-83.69787400766234" visible="true" version="1" />
+  <node id="25291" lat="42.30219228366796" lon="-83.69787413660525" visible="true" version="1" />
+  <node id="25292" lat="42.30219681996317" lon="-83.69787426554821" visible="true" version="1" />
+  <node id="25293" lat="42.30220134725778" lon="-83.69787439423534" visible="true" version="1" />
+  <node id="25294" lat="42.30220588355298" lon="-83.69787452317831" visible="true" version="1" />
+  <node id="25295" lat="42.30221041984818" lon="-83.69787465212131" visible="true" version="1" />
+  <node id="25296" lat="42.30221495614336" lon="-83.69787478106433" visible="true" version="1" />
+  <node id="25297" lat="42.302219492438546" lon="-83.69787491000737" visible="true" version="1" />
+  <node id="25298" lat="42.302224028733725" lon="-83.69787503895043" visible="true" version="1" />
+  <node id="25299" lat="42.30222855625915" lon="-83.69787516729403" visible="true" version="1" />
+  <node id="25300" lat="42.302233041485394" lon="-83.69787528893241" visible="true" version="1" />
+  <node id="25301" lat="42.302237481222726" lon="-83.69787539529035" visible="true" version="1" />
+  <node id="25302" lat="42.302241866861884" lon="-83.69787547793635" visible="true" version="1" />
+  <node id="25303" lat="42.30224622034979" lon="-83.69787552934733" visible="true" version="1" />
+  <node id="25304" lat="42.302250566943734" lon="-83.69787554546501" visible="true" version="1" />
+  <node id="25305" lat="42.30225491353049" lon="-83.6978755261471" visible="true" version="1" />
+  <node id="25306" lat="42.30225925995087" lon="-83.69787547139427" visible="true" version="1" />
+  <node id="25307" lat="42.30226360604568" lon="-83.69787538120855" visible="true" version="1" />
+  <node id="25308" lat="42.30226795165573" lon="-83.6978752555932" visible="true" version="1" />
+  <node id="25309" lat="42.30227229662187" lon="-83.69787509455284" visible="true" version="1" />
+  <node id="25310" lat="42.302276640785" lon="-83.69787489809336" visible="true" version="1" />
+  <node id="25311" lat="42.30228097536958" lon="-83.69787466671706" visible="true" version="1" />
+  <node id="25312" lat="42.302285317451755" lon="-83.69787439951241" visible="true" version="1" />
+  <node id="25313" lat="42.30228965825398" lon="-83.69787409691408" visible="true" version="1" />
+  <node id="25314" lat="42.302293997617326" lon="-83.69787375893313" visible="true" version="1" />
+  <node id="25315" lat="42.302298335382844" lon="-83.69787338558193" visible="true" version="1" />
+  <node id="25316" lat="42.30230269088508" lon="-83.69787297613146" visible="true" version="1" />
+  <node id="25317" lat="42.302307090344094" lon="-83.69787253448133" visible="true" version="1" />
+  <node id="25318" lat="42.302311534269144" lon="-83.6978720687312" visible="true" version="1" />
+  <node id="25319" lat="42.30231602311213" lon="-83.69787158725443" visible="true" version="1" />
+  <node id="25320" lat="42.30232053554156" lon="-83.69787110041386" visible="true" version="1" />
+  <node id="25463" lat="42.30203248892364" lon="-83.6978289361245" visible="true" version="1" />
+  <node id="25464" lat="42.3020363716952" lon="-83.697832098582" visible="true" version="1" />
+  <node id="25465" lat="42.302040246762786" lon="-83.69783525476515" visible="true" version="1" />
+  <node id="25466" lat="42.30204412183024" lon="-83.69783841094872" visible="true" version="1" />
+  <node id="25467" lat="42.30204799689764" lon="-83.69784156713266" visible="true" version="1" />
+  <node id="25468" lat="42.30205188046688" lon="-83.69784472780978" visible="true" version="1" />
+  <node id="25469" lat="42.30205577669541" lon="-83.69784783628175" visible="true" version="1" />
+  <node id="25470" lat="42.302059701246506" lon="-83.69785087941129" visible="true" version="1" />
+  <node id="25471" lat="42.30206366140096" lon="-83.69785386258344" visible="true" version="1" />
+  <node id="25472" lat="42.302067640834714" lon="-83.69785677350137" visible="true" version="1" />
+  <node id="25473" lat="42.30207164676564" lon="-83.69785961770171" visible="true" version="1" />
+  <node id="25474" lat="42.3020756866182" lon="-83.69786240020062" visible="true" version="1" />
+  <node id="25475" lat="42.302079743739924" lon="-83.69786510952851" visible="true" version="1" />
+  <node id="25476" lat="42.30208382549656" lon="-83.69786775085616" visible="true" version="1" />
+  <node id="25477" lat="42.302087931260154" lon="-83.69787032377717" visible="true" version="1" />
+  <node id="25478" lat="42.3020920686308" lon="-83.69787283280525" visible="true" version="1" />
+  <node id="25479" lat="42.302096220554" lon="-83.69787526759802" visible="true" version="1" />
+  <node id="25480" lat="42.30210039457702" lon="-83.69787763282754" visible="true" version="1" />
+  <node id="25481" lat="42.30210459841941" lon="-83.69787993262325" visible="true" version="1" />
+  <node id="25482" lat="42.3021088147527" lon="-83.69788215750523" visible="true" version="1" />
+  <node id="25483" lat="42.302113051248" lon="-83.69788431176386" visible="true" version="1" />
+  <node id="25484" lat="42.30211730725345" lon="-83.69788639506764" visible="true" version="1" />
+  <node id="25485" lat="42.302121590631295" lon="-83.69788841102489" visible="true" version="1" />
+  <node id="25486" lat="42.302125883725154" lon="-83.69789035132567" visible="true" version="1" />
+  <node id="25487" lat="42.30213019435472" lon="-83.69789221974233" visible="true" version="1" />
+  <node id="25488" lat="42.30213453047649" lon="-83.69789401948631" visible="true" version="1" />
+  <node id="25489" lat="42.302138874216716" lon="-83.69789574313897" visible="true" version="1" />
+  <node id="25490" lat="42.302143233493865" lon="-83.69789739407787" visible="true" version="1" />
+  <node id="25491" lat="42.30214760763725" lon="-83.69789897204892" visible="true" version="1" />
+  <node id="25492" lat="42.30215200471186" lon="-83.6979004797278" visible="true" version="1" />
+  <node id="25493" lat="42.30215640659264" lon="-83.69790191089982" visible="true" version="1" />
+  <node id="25494" lat="42.30216082131278" lon="-83.69790326840898" visible="true" version="1" />
+  <node id="25495" lat="42.302165257005626" lon="-83.69790455452467" visible="true" version="1" />
+  <node id="25496" lat="42.30216969538698" lon="-83.69790576394539" visible="true" version="1" />
+  <node id="25497" lat="42.30217414415077" lon="-83.69790690209607" visible="true" version="1" />
+  <node id="25498" lat="42.30217860968438" lon="-83.69790798481802" visible="true" version="1" />
+  <node id="25499" lat="42.30218307363001" lon="-83.6979090094727" visible="true" version="1" />
+  <node id="25500" lat="42.30218754445446" lon="-83.6979099781753" visible="true" version="1" />
+  <node id="25501" lat="42.30219202177128" lon="-83.69791089084202" visible="true" version="1" />
+  <node id="25502" lat="42.30219651411265" lon="-83.69791174904093" visible="true" version="1" />
+  <node id="25503" lat="42.30220100326366" lon="-83.69791254929233" visible="true" version="1" />
+  <node id="25504" lat="42.30220549774364" lon="-83.69791329328557" visible="true" version="1" />
+  <node id="25505" lat="42.302210006113974" lon="-83.69791398226735" visible="true" version="1" />
+  <node id="25506" lat="42.30221451009469" lon="-83.69791461344408" visible="true" version="1" />
+  <node id="25507" lat="42.302219018236876" lon="-83.69791518818421" visible="true" version="1" />
+  <node id="25508" lat="42.30222353015087" lon="-83.69791570643805" visible="true" version="1" />
+  <node id="25509" lat="42.30222805442646" lon="-83.69791616902238" visible="true" version="1" />
+  <node id="25510" lat="42.30223257271926" lon="-83.69791657406158" visible="true" version="1" />
+  <node id="25511" lat="42.302237093612206" lon="-83.69791692249466" visible="true" version="1" />
+  <node id="25512" lat="42.30224162570869" lon="-83.69791721481519" visible="true" version="1" />
+  <node id="25513" lat="42.30224615063259" lon="-83.69791744983783" visible="true" version="1" />
+  <node id="25514" lat="42.30225067698294" lon="-83.69791762817866" visible="true" version="1" />
+  <node id="25515" lat="42.302255213370046" lon="-83.69791775000753" visible="true" version="1" />
+  <node id="25516" lat="42.30225974140037" lon="-83.69791781483049" visible="true" version="1" />
+  <node id="25517" lat="42.30226426968237" lon="-83.69791782294" visible="true" version="1" />
+  <node id="25518" lat="42.30226879782461" lon="-83.69791777433534" visible="true" version="1" />
+  <node id="25519" lat="42.30227333443613" lon="-83.69791766875488" visible="true" version="1" />
+  <node id="25520" lat="42.30227786112247" lon="-83.69791750662665" visible="true" version="1" />
+  <node id="25521" lat="42.30228238649421" lon="-83.69791728781158" visible="true" version="1" />
+  <node id="25522" lat="42.302286919151605" lon="-83.69791701172444" visible="true" version="1" />
+  <node id="25523" lat="42.30229144071622" lon="-83.69791667948466" visible="true" version="1" />
+  <node id="25524" lat="42.30229595979241" lon="-83.69791629062952" visible="true" version="1" />
+  <node id="25525" lat="42.30230047598957" lon="-83.69791584519257" visible="true" version="1" />
+  <node id="25526" lat="42.30230499890328" lon="-83.69791535877482" visible="true" version="1" />
+  <node id="25527" lat="42.30230951275098" lon="-83.69791487176143" visible="true" version="1" />
+  <node id="25528" lat="42.302314026598694" lon="-83.69791438474799" visible="true" version="1" />
+  <node id="25529" lat="42.30231854942025" lon="-83.69791389676627" visible="true" version="1" />
+  <node id="25530" lat="42.30232306326794" lon="-83.69791340975267" visible="true" version="1" />
+  <node id="25531" lat="42.30204667848805" lon="-83.69779732150892" visible="true" version="1" />
+  <node id="25532" lat="42.302050565167576" lon="-83.69780047526011" visible="true" version="1" />
+  <node id="25533" lat="42.30205444665341" lon="-83.69780361714393" visible="true" version="1" />
+  <node id="25534" lat="42.30205833057223" lon="-83.69780675360718" visible="true" version="1" />
+  <node id="25535" lat="42.30206221684682" lon="-83.69780988482192" visible="true" version="1" />
+  <node id="25536" lat="42.30206604535477" lon="-83.69781295980579" visible="true" version="1" />
+  <node id="25537" lat="42.302069663265854" lon="-83.69781579876476" visible="true" version="1" />
+  <node id="25538" lat="42.30207330873932" lon="-83.69781857198966" visible="true" version="1" />
+  <node id="25539" lat="42.30207698829274" lon="-83.6978212845502" visible="true" version="1" />
+  <node id="25540" lat="42.30208068662831" lon="-83.69782392518032" visible="true" version="1" />
+  <node id="25541" lat="42.30208441021621" lon="-83.697826499109" visible="true" version="1" />
+  <node id="25542" lat="42.302088165719056" lon="-83.69782901109042" visible="true" version="1" />
+  <node id="25543" lat="42.30209193755688" lon="-83.69783145065392" visible="true" version="1" />
+  <node id="25544" lat="42.30209573235009" lon="-83.69783382271453" visible="true" version="1" />
+  <node id="25545" lat="42.3020995493376" lon="-83.69783612704134" visible="true" version="1" />
+  <node id="25546" lat="42.30210339536172" lon="-83.69783836795442" visible="true" version="1" />
+  <node id="25547" lat="42.30210725450429" lon="-83.69784053606327" visible="true" version="1" />
+  <node id="25548" lat="42.302111133572396" lon="-83.69784263585022" visible="true" version="1" />
+  <node id="25549" lat="42.302115039532524" lon="-83.69784467130042" visible="true" version="1" />
+  <node id="25550" lat="42.302118956241586" lon="-83.69784663384624" visible="true" version="1" />
+  <node id="25551" lat="42.30212289063595" lon="-83.69784852763576" visible="true" version="1" />
+  <node id="25552" lat="42.30212684197673" lon="-83.6978503525575" visible="true" version="1" />
+  <node id="25553" lat="42.302130817381716" lon="-83.69785211213842" visible="true" version="1" />
+  <node id="25554" lat="42.30213480044604" lon="-83.69785379892213" visible="true" version="1" />
+  <node id="25555" lat="42.3021387982641" lon="-83.69785541659904" visible="true" version="1" />
+  <node id="25556" lat="42.30214281805598" lon="-83.69785696834444" visible="true" version="1" />
+  <node id="25557" lat="42.302146843249275" lon="-83.69785844754416" visible="true" version="1" />
+  <node id="25558" lat="42.30215088104569" lon="-83.69785985753695" visible="true" version="1" />
+  <node id="25559" lat="42.30215493073904" lon="-83.69786119831922" visible="true" version="1" />
+  <node id="25560" lat="42.302158999670795" lon="-83.69786247258781" visible="true" version="1" />
+  <node id="25561" lat="42.30216307108331" lon="-83.69786367486023" visible="true" version="1" />
+  <node id="25562" lat="42.30216715230616" lon="-83.6978648079962" visible="true" version="1" />
+  <node id="25563" lat="42.30217125076045" lon="-83.69786587432718" visible="true" version="1" />
+  <node id="25564" lat="42.30217534957795" lon="-83.69786686922428" visible="true" version="1" />
+  <node id="25565" lat="42.302179506807896" lon="-83.69786781081231" visible="true" version="1" />
+  <node id="25566" lat="42.302183717095964" lon="-83.69786871015077" visible="true" version="1" />
+  <node id="25567" lat="42.30218792422857" lon="-83.69786955486434" visible="true" version="1" />
+  <node id="25568" lat="42.30219213613893" lon="-83.69787034717058" visible="true" version="1" />
+  <node id="25569" lat="42.30219635244919" lon="-83.6978710872225" visible="true" version="1" />
+  <node id="25570" lat="42.30220058115748" lon="-83.69787177672414" visible="true" version="1" />
+  <node id="25571" lat="42.30220480516382" lon="-83.69787241264261" visible="true" version="1" />
+  <node id="25572" lat="42.3022090324676" lon="-83.69787299679734" visible="true" version="1" />
+  <node id="25573" lat="42.302213271107135" lon="-83.69787353059155" visible="true" version="1" />
+  <node id="25574" lat="42.30221750394839" lon="-83.69787401163875" visible="true" version="1" />
+  <node id="25575" lat="42.30222173903335" lon="-83.69787444145678" visible="true" version="1" />
+  <node id="25576" lat="42.30222597602193" lon="-83.6978748202328" visible="true" version="1" />
+  <node id="25577" lat="42.302230222996755" lon="-83.69787514896578" visible="true" version="1" />
+  <node id="25578" lat="42.302234462798694" lon="-83.69787542613035" visible="true" version="1" />
+  <node id="25579" lat="42.30223870351699" lon="-83.69787565283885" visible="true" version="1" />
+  <node id="25580" lat="42.30224295326036" lon="-83.6978758297848" visible="true" version="1" />
+  <node id="25581" lat="42.302247194865885" lon="-83.69787595608776" visible="true" version="1" />
+  <node id="25582" lat="42.30225143645121" lon="-83.69787603255361" visible="true" version="1" />
+  <node id="25583" lat="42.30225568614518" lon="-83.69787605956873" visible="true" version="1" />
+  <node id="25584" lat="42.30225992679369" lon="-83.69787603689619" visible="true" version="1" />
+  <node id="25585" lat="42.30226416653666" lon="-83.69787596503376" visible="true" version="1" />
+  <node id="25586" lat="42.3022684050907" lon="-83.69787584420256" visible="true" version="1" />
+  <node id="25587" lat="42.30227265060231" lon="-83.69787567437739" visible="true" version="1" />
+  <node id="25588" lat="42.302276885948174" lon="-83.69787545617632" visible="true" version="1" />
+  <node id="25589" lat="42.30228111928866" lon="-83.6978751896839" visible="true" version="1" />
+  <node id="25590" lat="42.302285358776544" lon="-83.69787487456473" visible="true" version="1" />
+  <node id="25591" lat="42.30228958732571" lon="-83.69787451207556" visible="true" version="1" />
+  <node id="25592" lat="42.30229381310481" lon="-83.69787410198957" visible="true" version="1" />
+  <node id="25593" lat="42.30229803587063" lon="-83.69787364454129" visible="true" version="1" />
+  <node id="25594" lat="42.30230248820608" lon="-83.69787313041192" visible="true" version="1" />
+  <node id="25595" lat="42.302307000324404" lon="-83.69787261431169" visible="true" version="1" />
+  <node id="25596" lat="42.30231151280628" lon="-83.6978721043255" visible="true" version="1" />
+  <node id="25597" lat="42.3023160346374" lon="-83.69787159968561" visible="true" version="1" />
+  <node id="25598" lat="42.30232054788203" lon="-83.69787110252895" visible="true" version="1" />
+  <node id="25741" lat="42.302032428495124" lon="-83.69782944587966" visible="true" version="1" />
+  <node id="25742" lat="42.302035788070775" lon="-83.69783384628278" visible="true" version="1" />
+  <node id="25743" lat="42.30203861054167" lon="-83.69783886987975" visible="true" version="1" />
+  <node id="25744" lat="42.30204084191187" lon="-83.69784442056545" visible="true" version="1" />
+  <node id="25745" lat="42.30204242496653" lon="-83.69785036175588" visible="true" version="1" />
+  <node id="25746" lat="42.30204332334365" lon="-83.69785655698489" visible="true" version="1" />
+  <node id="25747" lat="42.30204351671844" lon="-83.69786285183083" visible="true" version="1" />
+  <node id="25748" lat="42.302043001391475" lon="-83.69786912586869" visible="true" version="1" />
+  <node id="25749" lat="42.302042118283715" lon="-83.69787533124743" visible="true" version="1" />
+  <node id="25750" lat="42.302041234999905" lon="-83.69788153658088" visible="true" version="1" />
+  <node id="25751" lat="42.30204035340888" lon="-83.69788773000317" visible="true" version="1" />
+  <node id="25752" lat="42.30203911975761" lon="-83.6978938195205" visible="true" version="1" />
+  <node id="25753" lat="42.30203721090677" lon="-83.69789958422248" visible="true" version="1" />
+  <node id="25754" lat="42.3020346715456" lon="-83.69790488914846" visible="true" version="1" />
+  <node id="25755" lat="42.30203156112453" lon="-83.69790961010172" visible="true" version="1" />
+  <node id="25756" lat="42.30202795981485" lon="-83.69791362955733" visible="true" version="1" />
+  <node id="25757" lat="42.30202393810486" lon="-83.69791686884275" visible="true" version="1" />
+  <node id="25758" lat="42.30201959662168" lon="-83.69791924369243" visible="true" version="1" />
+  <node id="25759" lat="42.30205002106072" lon="-83.69780105174458" visible="true" version="1" />
+  <node id="25760" lat="42.30205643401724" lon="-83.69780927623266" visible="true" version="1" />
+  <node id="25761" lat="42.30206189508834" lon="-83.69781866859105" visible="true" version="1" />
+  <node id="25762" lat="42.30206630204791" lon="-83.69782908497183" visible="true" version="1" />
+  <node id="25763" lat="42.302069537689086" lon="-83.69784030201807" visible="true" version="1" />
+  <node id="25764" lat="42.30207151653965" lon="-83.69785209055759" visible="true" version="1" />
+  <node id="25765" lat="42.30207217746201" lon="-83.69786417844753" visible="true" version="1" />
+  <node id="25766" lat="42.3020714868809" lon="-83.69787634864423" visible="true" version="1" />
+  <node id="25767" lat="42.30207089843846" lon="-83.69788276537403" visible="true" version="1" />
+  <node id="25768" lat="42.30207033173321" lon="-83.69788905248498" visible="true" version="1" />
+  <node id="25769" lat="42.30206976102523" lon="-83.69789534210838" visible="true" version="1" />
+  <node id="25770" lat="42.30206761116357" lon="-83.69790752575751" visible="true" version="1" />
+  <node id="25771" lat="42.30206407174369" lon="-83.69791917148338" visible="true" version="1" />
+  <node id="25772" lat="42.302059210878745" lon="-83.69792998336739" visible="true" version="1" />
+  <node id="25773" lat="42.30205313317397" lon="-83.69793967941978" visible="true" version="1" />
+  <node id="25774" lat="42.30204599323425" lon="-83.69794798614492" visible="true" version="1" />
+  <node id="25775" lat="42.30203793517099" lon="-83.69795470681859" visible="true" version="1" />
+  <node id="25776" lat="42.30202917313552" lon="-83.69795963537503" visible="true" version="1" />
+  <node id="25780" lat="42.30201955326297" lon="-83.69791974204692" visible="true" version="1" />
+  <node id="25781" lat="42.302024027688304" lon="-83.6979184850025" visible="true" version="1" />
+  <node id="25782" lat="42.302028358989155" lon="-83.6979165189668" visible="true" version="1" />
+  <node id="25783" lat="42.302032484653985" lon="-83.69791386922387" visible="true" version="1" />
+  <node id="25784" lat="42.30203634545822" lon="-83.69791057381101" visible="true" version="1" />
+  <node id="25785" lat="42.30203988597928" lon="-83.69790668003436" visible="true" version="1" />
+  <node id="25786" lat="42.302043061234535" lon="-83.6979022345627" visible="true" version="1" />
+  <node id="25787" lat="42.302045814851176" lon="-83.69789732017436" visible="true" version="1" />
+  <node id="25788" lat="42.30204824460774" lon="-83.6978921049844" visible="true" version="1" />
+  <node id="25789" lat="42.30205012524885" lon="-83.69788649495575" visible="true" version="1" />
+  <node id="25790" lat="42.302051396594365" lon="-83.69788058246782" visible="true" version="1" />
+  <node id="25791" lat="42.30205203297059" lon="-83.69787448691808" visible="true" version="1" />
+  <node id="25792" lat="42.302052021526436" lon="-83.69786833140097" visible="true" version="1" />
+  <node id="25793" lat="42.30205136249303" lon="-83.69786224022174" visible="true" version="1" />
+  <node id="25794" lat="42.30205008593515" lon="-83.69785632880729" visible="true" version="1" />
+  <node id="25795" lat="42.30204827513256" lon="-83.6978506758108" visible="true" version="1" />
+  <node id="25796" lat="42.302045963169704" lon="-83.69784536479179" visible="true" version="1" />
+  <node id="25797" lat="42.302043184977734" lon="-83.69784047599379" visible="true" version="1" />
+  <node id="25798" lat="42.302039982532044" lon="-83.69783608328098" visible="true" version="1" />
+  <node id="25799" lat="42.30203640421797" lon="-83.69783225302224" visible="true" version="1" />
+  <node id="25800" lat="42.30203252651496" lon="-83.6978289667418" visible="true" version="1" />
+  <node id="25801" lat="42.30201465973183" lon="-83.69787781113048" visible="true" version="1" />
+  <node id="25802" lat="42.3020157732066" lon="-83.69787752146627" visible="true" version="1" />
+  <node id="25803" lat="42.30201652694803" lon="-83.69787717933244" visible="true" version="1" />
+  <node id="25804" lat="42.30201724490425" lon="-83.69787671821858" visible="true" version="1" />
+  <node id="25805" lat="42.30201791676886" lon="-83.69787614474407" visible="true" version="1" />
+  <node id="25806" lat="42.30201853289718" lon="-83.69787546714124" visible="true" version="1" />
+  <node id="25807" lat="42.30201908546118" lon="-83.69787469353147" visible="true" version="1" />
+  <node id="25808" lat="42.30201974652497" lon="-83.69787347746725" visible="true" version="1" />
+  <node id="25809" lat="42.30202052189889" lon="-83.69787193113791" visible="true" version="1" />
+  <node id="25810" lat="42.30202055969577" lon="-83.69787181838831" visible="true" version="1" />
+  <node id="25811" lat="42.30202058524711" lon="-83.69787169955995" visible="true" version="1" />
+  <node id="25812" lat="42.3020205980369" lon="-83.69787157705241" visible="true" version="1" />
+  <node id="25813" lat="42.30202059780689" lon="-83.69787145333969" visible="true" version="1" />
+  <node id="25814" lat="42.302020584561724" lon="-83.69787133092" visible="true" version="1" />
+  <node id="25815" lat="42.30202044287332" lon="-83.69787071886294" visible="true" version="1" />
+  <node id="25816" lat="42.30202016656436" lon="-83.6978698562765" visible="true" version="1" />
+  <node id="25817" lat="42.30201981378373" lon="-83.69786904587207" visible="true" version="1" />
+  <node id="25818" lat="42.30201938986153" lon="-83.69786829989394" visible="true" version="1" />
+  <node id="25819" lat="42.30201890120275" lon="-83.69786762961299" visible="true" version="1" />
+  <node id="25820" lat="42.30201835519049" lon="-83.69786704515639" visible="true" version="1" />
+  <node id="25821" lat="42.30201622373785" lon="-83.69786528959605" visible="true" version="1" />
+  <node id="36508" lat="42.30179630503365" lon="-83.69785504448443" visible="true" version="1" />
+  <node id="36509" lat="42.30179589205087" lon="-83.69786119025306" visible="true" version="1" />
+  <node id="36510" lat="42.301795083639725" lon="-83.69786727660762" visible="true" version="1" />
+  <node id="36511" lat="42.30179388904026" lon="-83.69787323398215" visible="true" version="1" />
+  <node id="36512" lat="42.30179231256906" lon="-83.69787904085004" visible="true" version="1" />
+  <node id="36513" lat="42.30179037224494" lon="-83.69788463083987" visible="true" version="1" />
+  <node id="36514" lat="42.30178807507911" lon="-83.6978899837526" visible="true" version="1" />
+  <node id="36515" lat="42.30178544732776" lon="-83.69789503840542" visible="true" version="1" />
+  <node id="36516" lat="42.30178249848609" lon="-83.69789977653369" visible="true" version="1" />
+  <node id="36517" lat="42.30177925848755" lon="-83.69790413875022" visible="true" version="1" />
+  <node id="36518" lat="42.30177573601777" lon="-83.69790810261316" visible="true" version="1" />
+  <node id="36519" lat="42.30177197283069" lon="-83.69791162113542" visible="true" version="1" />
+  <node id="36520" lat="42.301767984126876" lon="-83.69791468010479" visible="true" version="1" />
+  <node id="36521" lat="42.301763817187364" lon="-83.69791724326113" visible="true" version="1" />
+  <node id="36522" lat="42.30175948884363" lon="-83.69791930025123" visible="true" version="1" />
+  <node id="36523" lat="42.30175505040263" lon="-83.69792082669223" visible="true" version="1" />
+  <node id="36524" lat="42.301750519792485" lon="-83.69792181641844" visible="true" version="1" />
+  <node id="36525" lat="42.30182777940554" lon="-83.69785703575083" visible="true" version="1" />
+  <node id="36526" lat="42.30182712023936" lon="-83.69786684507655" visible="true" version="1" />
+  <node id="36527" lat="42.30182582992589" lon="-83.69787655957067" visible="true" version="1" />
+  <node id="36528" lat="42.30182392321322" lon="-83.69788606819813" visible="true" version="1" />
+  <node id="36529" lat="42.301821406991095" lon="-83.69789533660004" visible="true" version="1" />
+  <node id="36530" lat="42.30181831001958" lon="-83.69790425884014" visible="true" version="1" />
+  <node id="36531" lat="42.30181464348933" lon="-83.6979128026785" visible="true" version="1" />
+  <node id="36532" lat="42.30181044930822" lon="-83.69792087046052" visible="true" version="1" />
+  <node id="36533" lat="42.30180574263167" lon="-83.69792843303388" visible="true" version="1" />
+  <node id="36534" lat="42.301800517984404" lon="-83.6979354672378" visible="true" version="1" />
+  <node id="36535" lat="42.301794837233345" lon="-83.69794185982872" visible="true" version="1" />
+  <node id="36536" lat="42.301788768273326" lon="-83.69794753421003" visible="true" version="1" />
+  <node id="36537" lat="42.30178233561863" lon="-83.69795246746145" visible="true" version="1" />
+  <node id="36538" lat="42.30177561552029" lon="-83.69795660110572" visible="true" version="1" />
+  <node id="36539" lat="42.30176863512268" lon="-83.69795991844616" visible="true" version="1" />
+  <node id="36540" lat="42.30176147716958" lon="-83.69796238016015" visible="true" version="1" />
+  <node id="36541" lat="42.30175417057397" lon="-83.69796397630445" visible="true" version="1" />
+  <node id="36582" lat="42.301796417987994" lon="-83.69785506925209" visible="true" version="1" />
+  <node id="36583" lat="42.30179650257804" lon="-83.6978612774186" visible="true" version="1" />
+  <node id="36584" lat="42.301796630353316" lon="-83.69786749617087" visible="true" version="1" />
+  <node id="36585" lat="42.30179690306892" lon="-83.69787369423244" visible="true" version="1" />
+  <node id="36586" lat="42.301797324966515" lon="-83.69787987710592" visible="true" version="1" />
+  <node id="36587" lat="42.301797895601624" lon="-83.6978860382771" visible="true" version="1" />
+  <node id="36588" lat="42.301798614373055" lon="-83.69789217125475" visible="true" version="1" />
+  <node id="36589" lat="42.30179948235881" lon="-83.69789828144988" visible="true" version="1" />
+  <node id="36590" lat="42.301800495260764" lon="-83.69790433860558" visible="true" version="1" />
+  <node id="36591" lat="42.30180165356006" lon="-83.69791034828678" visible="true" version="1" />
+  <node id="36592" lat="42.301802956036354" lon="-83.69791630416181" visible="true" version="1" />
+  <node id="36593" lat="42.30180440131733" lon="-83.6979221999556" visible="true" version="1" />
+  <node id="36594" lat="42.301805991116225" lon="-83.6979280407733" visible="true" version="1" />
+  <node id="36595" lat="42.30180771756056" lon="-83.6979337976919" visible="true" version="1" />
+  <node id="36596" lat="42.30180944121444" lon="-83.69793955569746" visible="true" version="1" />
+  <node id="36597" lat="42.30181093291236" lon="-83.6979454299532" visible="true" version="1" />
+  <node id="36598" lat="42.30181218526256" lon="-83.69795140479427" visible="true" version="1" />
+  <node id="36599" lat="42.30181319629012" lon="-83.69795747443881" visible="true" version="1" />
+  <node id="36600" lat="42.301813959062144" lon="-83.69796359726591" visible="true" version="1" />
+  <node id="36601" lat="42.30181447353046" lon="-83.69796976691131" visible="true" version="1" />
+  <node id="36602" lat="42.30181473817248" lon="-83.69797596511565" visible="true" version="1" />
+  <node id="36603" lat="42.301814752204976" lon="-83.69798217353501" visible="true" version="1" />
+  <node id="36604" lat="42.30181451487934" lon="-83.69798838588521" visible="true" version="1" />
+  <node id="36605" lat="42.30181402782299" lon="-83.69799455956678" visible="true" version="1" />
+  <node id="36606" lat="42.30181329225942" lon="-83.69800068843219" visible="true" version="1" />
+  <node id="36607" lat="42.3018123175142" lon="-83.6980067566293" visible="true" version="1" />
+  <node id="36608" lat="42.3018112723962" lon="-83.69801280412622" visible="true" version="1" />
+  <node id="36609" lat="42.30182792174576" lon="-83.69785429028778" visible="true" version="1" />
+  <node id="36610" lat="42.301828006335846" lon="-83.69786049845736" visible="true" version="1" />
+  <node id="36611" lat="42.30182811032846" lon="-83.69786567270775" visible="true" version="1" />
+  <node id="36612" lat="42.301828322529154" lon="-83.6978704954354" visible="true" version="1" />
+  <node id="36613" lat="42.30182865080876" lon="-83.69787530634513" visible="true" version="1" />
+  <node id="36614" lat="42.301829094821414" lon="-83.69788010036825" visible="true" version="1" />
+  <node id="36615" lat="42.30182965409929" lon="-83.69788487245386" visible="true" version="1" />
+  <node id="36616" lat="42.301830329481234" lon="-83.69788962681231" visible="true" version="1" />
+  <node id="36617" lat="42.301831117622854" lon="-83.69789433990056" visible="true" version="1" />
+  <node id="36618" lat="42.301832018898494" lon="-83.69789901604877" visible="true" version="1" />
+  <node id="36619" lat="42.30183303235863" lon="-83.69790365033015" visible="true" version="1" />
+  <node id="36620" lat="42.301834156935435" lon="-83.69790823786212" visible="true" version="1" />
+  <node id="36621" lat="42.30183539396202" lon="-83.697912782617" visible="true" version="1" />
+  <node id="36622" lat="42.301836737312726" lon="-83.6979172620897" visible="true" version="1" />
+  <node id="36623" lat="42.301838965752786" lon="-83.69792473010175" visible="true" version="1" />
+  <node id="36624" lat="42.3018410122618" lon="-83.69793278918436" visible="true" version="1" />
+  <node id="36625" lat="42.3018427304019" lon="-83.69794098626348" visible="true" version="1" />
+  <node id="36626" lat="42.301844117463595" lon="-83.69794931340674" visible="true" version="1" />
+  <node id="36627" lat="42.30184516393544" lon="-83.69795771351302" visible="true" version="1" />
+  <node id="36628" lat="42.30184586975133" lon="-83.69796617785092" visible="true" version="1" />
+  <node id="36629" lat="42.30184623282234" lon="-83.69797468136983" visible="true" version="1" />
+  <node id="36630" lat="42.30184625207398" lon="-83.6979831989031" visible="true" version="1" />
+  <node id="36631" lat="42.30184592647921" lon="-83.6979917218292" visible="true" version="1" />
+  <node id="36632" lat="42.30184525827068" lon="-83.69800019170445" visible="true" version="1" />
+  <node id="36633" lat="42.30184424912702" lon="-83.69800860009492" visible="true" version="1" />
+  <node id="36634" lat="42.30184300593576" lon="-83.69801638078734" visible="true" version="1" />
+  <node id="36635" lat="42.30184196081725" lon="-83.69802242828702" visible="true" version="1" />
+  <node id="36743" lat="42.30179641848364" lon="-83.69785510562807" visible="true" version="1" />
+  <node id="36744" lat="42.30179661168313" lon="-83.6978613326663" visible="true" version="1" />
+  <node id="36745" lat="42.30179710603301" lon="-83.69786754151814" visible="true" version="1" />
+  <node id="36746" lat="42.3017979012" lon="-83.69787368111797" visible="true" version="1" />
+  <node id="36747" lat="42.3017989968201" lon="-83.69787974865564" visible="true" version="1" />
+  <node id="36748" lat="42.30180038687621" lon="-83.69788570574438" visible="true" version="1" />
+  <node id="36749" lat="42.30180206179122" lon="-83.69789151533276" visible="true" version="1" />
+  <node id="36750" lat="42.30180402079849" lon="-83.69789717476169" visible="true" version="1" />
+  <node id="36751" lat="42.30180624780953" lon="-83.69790263755262" visible="true" version="1" />
+  <node id="36752" lat="42.30180874180502" lon="-83.6979079012052" visible="true" version="1" />
+  <node id="36753" lat="42.30181148787167" lon="-83.69791293201983" visible="true" version="1" />
+  <node id="36754" lat="42.301814468048505" lon="-83.69791769911225" visible="true" version="1" />
+  <node id="36755" lat="42.301817707748675" lon="-83.69792216359578" visible="true" version="1" />
+  <node id="36756" lat="42.301821272294234" lon="-83.69792613354466" visible="true" version="1" />
+  <node id="36757" lat="42.30182514396782" lon="-83.69792956385851" visible="true" version="1" />
+  <node id="36758" lat="42.3018292700514" lon="-83.69793240546386" visible="true" version="1" />
+  <node id="36759" lat="42.30183359283604" lon="-83.69793462083608" visible="true" version="1" />
+  <node id="36760" lat="42.301838077650395" lon="-83.69793619220637" visible="true" version="1" />
+  <node id="36761" lat="42.30184265389767" lon="-83.69793709483922" visible="true" version="1" />
+  <node id="36762" lat="42.30184728487354" lon="-83.69793732149478" visible="true" version="1" />
+  <node id="36763" lat="42.30185190661014" lon="-83.69793686706487" visible="true" version="1" />
+  <node id="36764" lat="42.30185645532077" lon="-83.69793573980235" visible="true" version="1" />
+  <node id="36765" lat="42.30186089655829" lon="-83.69793395664871" visible="true" version="1" />
+  <node id="36766" lat="42.30186527646548" lon="-83.69793194562953" visible="true" version="1" />
+  <node id="36767" lat="42.30186586683867" lon="-83.69793167851724" visible="true" version="1" />
+  <node id="36768" lat="42.30182792224139" lon="-83.69785432666377" visible="true" version="1" />
+  <node id="36769" lat="42.30182803480701" lon="-83.69785819985519" visible="true" version="1" />
+  <node id="36770" lat="42.301828307599415" lon="-83.69786162602675" visible="true" version="1" />
+  <node id="36771" lat="42.301828746388836" lon="-83.69786501398359" visible="true" version="1" />
+  <node id="36772" lat="42.30182935097443" lon="-83.69786836217502" visible="true" version="1" />
+  <node id="36773" lat="42.30183011803584" lon="-83.69787164941835" visible="true" version="1" />
+  <node id="36774" lat="42.3018310422882" lon="-83.69787485526786" visible="true" version="1" />
+  <node id="36775" lat="42.30183212330848" lon="-83.69787797825619" visible="true" version="1" />
+  <node id="36776" lat="42.3018333522187" lon="-83.69788099273552" visible="true" version="1" />
+  <node id="36777" lat="42.30183472845637" lon="-83.6978838973261" visible="true" version="1" />
+  <node id="36778" lat="42.30183624379205" lon="-83.6978866734318" visible="true" version="1" />
+  <node id="36779" lat="42.301837888314445" lon="-83.69788930400998" visible="true" version="1" />
+  <node id="36780" lat="42.30183907767171" lon="-83.6978909717232" visible="true" version="1" />
+  <node id="36781" lat="42.301839997395916" lon="-83.69789199604911" visible="true" version="1" />
+  <node id="36782" lat="42.301840996365314" lon="-83.69789288113829" visible="true" version="1" />
+  <node id="36783" lat="42.30184206097749" lon="-83.69789361432873" visible="true" version="1" />
+  <node id="36784" lat="42.301843176342445" lon="-83.69789418593841" visible="true" version="1" />
+  <node id="36785" lat="42.301844333514246" lon="-83.6978945913826" visible="true" version="1" />
+  <node id="36786" lat="42.30184551427751" lon="-83.69789482427915" visible="true" version="1" />
+  <node id="36787" lat="42.301846709161765" lon="-83.69789488276" visible="true" version="1" />
+  <node id="36788" lat="42.30184790166204" lon="-83.69789476550723" visible="true" version="1" />
+  <node id="36789" lat="42.30184907532012" lon="-83.69789447465023" visible="true" version="1" />
+  <node id="36790" lat="42.30185073121897" lon="-83.69789378040856" visible="true" version="1" />
+  <node id="36791" lat="42.30185511112546" lon="-83.69789176938696" visible="true" version="1" />
+  <node id="36792" lat="42.30185597103558" lon="-83.69789138034292" visible="true" version="1" />
+  <node id="37129" lat="42.30178229728061" lon="-83.69819435379574" visible="true" version="1" />
+  <node id="37130" lat="42.301781807888155" lon="-83.69819718871666" visible="true" version="1" />
+  <node id="37131" lat="42.30178038058273" lon="-83.69820302763125" visible="true" version="1" />
+  <node id="37132" lat="42.30177803712731" lon="-83.69820828900643" visible="true" version="1" />
+  <node id="37133" lat="42.30177487936447" lon="-83.69821272758202" visible="true" version="1" />
+  <node id="37134" lat="42.30177107675739" lon="-83.69821610515935" visible="true" version="1" />
+  <node id="37135" lat="42.30176680427279" lon="-83.69821826632858" visible="true" version="1" />
+  <node id="37136" lat="42.301762291195935" lon="-83.69821909510955" visible="true" version="1" />
+  <node id="37137" lat="42.301757745183835" lon="-83.69821855336849" visible="true" version="1" />
+  <node id="37138" lat="42.30175334685298" lon="-83.69821691815838" visible="true" version="1" />
+  <node id="37139" lat="42.30174893702878" lon="-83.69821533296883" visible="true" version="1" />
+  <node id="37140" lat="42.301744483985836" lon="-83.69821393047633" visible="true" version="1" />
+  <node id="37141" lat="42.30174000955125" lon="-83.69821271755539" visible="true" version="1" />
+  <node id="37142" lat="42.301735500410516" lon="-83.69821169059662" visible="true" version="1" />
+  <node id="37143" lat="42.301730978665724" lon="-83.69821085463381" visible="true" version="1" />
+  <node id="37144" lat="42.30172643086154" lon="-83.69821020717932" visible="true" version="1" />
+  <node id="37145" lat="42.30172187928966" lon="-83.69820975140668" visible="true" version="1" />
+  <node id="37146" lat="42.30171731040593" lon="-83.69820948595962" visible="true" version="1" />
+  <node id="37147" lat="42.30181299601619" lon="-83.69820391807251" visible="true" version="1" />
+  <node id="37148" lat="42.301812489388006" lon="-83.69820685283545" visible="true" version="1" />
+  <node id="37149" lat="42.301809127017954" lon="-83.69822072530101" visible="true" version="1" />
+  <node id="37150" lat="42.3018033757852" lon="-83.69823435490143" visible="true" version="1" />
+  <node id="37151" lat="42.30179556374569" lon="-83.69824616821957" visible="true" version="1" />
+  <node id="37152" lat="42.3017859993005" lon="-83.6982555636271" visible="true" version="1" />
+  <node id="37153" lat="42.30177501287994" lon="-83.69826207666091" visible="true" version="1" />
+  <node id="37154" lat="42.301763105146726" lon="-83.69826527896264" visible="true" version="1" />
+  <node id="37155" lat="42.30175076389847" lon="-83.6982648984002" visible="true" version="1" />
+  <node id="37156" lat="42.30174353921019" lon="-83.69826351164205" visible="true" version="1" />
+  <node id="37157" lat="42.30173999991528" lon="-83.69826343656968" visible="true" version="1" />
+  <node id="37158" lat="42.301736482559875" lon="-83.6982635002209" visible="true" version="1" />
+  <node id="37159" lat="42.30173300725045" lon="-83.6982636726443" visible="true" version="1" />
+  <node id="37160" lat="42.3017295649233" lon="-83.6982639154792" visible="true" version="1" />
+  <node id="37161" lat="42.3017261696007" lon="-83.69826419646344" visible="true" version="1" />
+  <node id="37162" lat="42.30172280614785" lon="-83.69826447783464" visible="true" version="1" />
+  <node id="37163" lat="42.301719482399704" lon="-83.69826472630115" visible="true" version="1" />
+  <node id="37164" lat="42.30171617713163" lon="-83.69826490593574" visible="true" version="1" />
+  <node id="37168" lat="42.301781730079796" lon="-83.69819763660011" visible="true" version="1" />
+  <node id="37169" lat="42.30178065476223" lon="-83.6982037492755" visible="true" version="1" />
+  <node id="37170" lat="42.301779553663074" lon="-83.6982098660957" visible="true" version="1" />
+  <node id="37171" lat="42.30177843106122" lon="-83.69821596332497" visible="true" version="1" />
+  <node id="37172" lat="42.30177728568705" lon="-83.69822206537742" visible="true" version="1" />
+  <node id="37173" lat="42.301776132913" lon="-83.69822815238868" visible="true" version="1" />
+  <node id="37174" lat="42.301774972916206" lon="-83.69823424942457" visible="true" version="1" />
+  <node id="37175" lat="42.30177374841385" lon="-83.69824031077054" visible="true" version="1" />
+  <node id="37176" lat="42.30177236281816" lon="-83.69824632129551" visible="true" version="1" />
+  <node id="37177" lat="42.30177080175257" lon="-83.69825224038813" visible="true" version="1" />
+  <node id="37178" lat="42.30176906172077" lon="-83.69825808128269" visible="true" version="1" />
+  <node id="37179" lat="42.30176715224258" lon="-83.69826381202331" visible="true" version="1" />
+  <node id="37180" lat="42.301765069047995" lon="-83.69826944542525" visible="true" version="1" />
+  <node id="37181" lat="42.301762836280346" lon="-83.69827496027713" visible="true" version="1" />
+  <node id="37182" lat="42.301760524917675" lon="-83.69828043027199" visible="true" version="1" />
+  <node id="37183" lat="42.30175818934555" lon="-83.69828586753272" visible="true" version="1" />
+  <node id="37184" lat="42.301755766819404" lon="-83.69829124931795" visible="true" version="1" />
+  <node id="37185" lat="42.301753238255884" lon="-83.6982965274074" visible="true" version="1" />
+  <node id="37186" lat="42.30175059503893" lon="-83.69830171727149" visible="true" version="1" />
+  <node id="37187" lat="42.301747849454955" lon="-83.69830679478633" visible="true" version="1" />
+  <node id="37188" lat="42.30174699096376" lon="-83.69830832255558" visible="true" version="1" />
+  <node id="37189" lat="42.30181240883934" lon="-83.69820731649273" visible="true" version="1" />
+  <node id="37190" lat="42.30181129565053" lon="-83.6982136444482" visible="true" version="1" />
+  <node id="37191" lat="42.30181015577213" lon="-83.69821997669443" visible="true" version="1" />
+  <node id="37192" lat="42.30180899384289" lon="-83.6982262875352" visible="true" version="1" />
+  <node id="37193" lat="42.30180782161976" lon="-83.69823253276334" visible="true" version="1" />
+  <node id="37194" lat="42.30180666240054" lon="-83.69823865383518" visible="true" version="1" />
+  <node id="37195" lat="42.301805467736195" lon="-83.69824493209396" visible="true" version="1" />
+  <node id="37196" lat="42.30180402162803" lon="-83.69825208178531" visible="true" version="1" />
+  <node id="37197" lat="42.30180225989422" lon="-83.69825972379702" visible="true" version="1" />
+  <node id="37198" lat="42.301800274522925" lon="-83.69826725172918" visible="true" version="1" />
+  <node id="37199" lat="42.3017980615415" lon="-83.69827468020848" visible="true" version="1" />
+  <node id="37200" lat="42.301795633057324" lon="-83.6982819685933" visible="true" version="1" />
+  <node id="37201" lat="42.30179298363974" lon="-83.69828913318206" visible="true" version="1" />
+  <node id="37202" lat="42.30179029954047" lon="-83.6982957680453" visible="true" version="1" />
+  <node id="37203" lat="42.30178787439468" lon="-83.69830150824293" visible="true" version="1" />
+  <node id="37204" lat="42.30178533920229" lon="-83.69830740872442" visible="true" version="1" />
+  <node id="37205" lat="42.3017824797247" lon="-83.6983137600247" visible="true" version="1" />
+  <node id="37206" lat="42.30177946943307" lon="-83.69832004366586" visible="true" version="1" />
+  <node id="37207" lat="42.30177632264488" lon="-83.69832622227332" visible="true" version="1" />
+  <node id="37208" lat="42.301773053987304" lon="-83.69833226712718" visible="true" version="1" />
+  <node id="37209" lat="42.30177203194104" lon="-83.69833408595825" visible="true" version="1" />
+  <way id="2223" visible="true" version="1">
+    <nd ref="631" />
+    <nd ref="2109" />
+    <nd ref="2110" />
+    <nd ref="2111" />
+    <nd ref="2112" />
+    <nd ref="2113" />
+    <nd ref="2114" />
+    <nd ref="2115" />
+    <nd ref="2116" />
+    <nd ref="2117" />
+    <nd ref="2118" />
+    <nd ref="2119" />
+    <nd ref="2120" />
+    <nd ref="2121" />
+    <nd ref="2122" />
+    <nd ref="2123" />
+    <nd ref="2124" />
+    <nd ref="2125" />
+    <nd ref="2126" />
+    <nd ref="2127" />
+    <nd ref="2128" />
+    <nd ref="2129" />
+    <nd ref="2130" />
+    <nd ref="2131" />
+    <nd ref="2132" />
+    <nd ref="2133" />
+    <nd ref="2134" />
+    <nd ref="2135" />
+    <nd ref="2136" />
+    <nd ref="2137" />
+    <nd ref="2138" />
+    <nd ref="2139" />
+    <nd ref="2140" />
+    <nd ref="2141" />
+    <nd ref="2142" />
+    <nd ref="2143" />
+    <nd ref="2144" />
+    <nd ref="2145" />
+    <nd ref="2146" />
+    <nd ref="2147" />
+    <nd ref="2148" />
+    <nd ref="2149" />
+    <nd ref="2150" />
+    <nd ref="2151" />
+    <nd ref="2152" />
+    <nd ref="2153" />
+    <nd ref="2154" />
+    <nd ref="2155" />
+    <nd ref="2156" />
+    <nd ref="2157" />
+    <nd ref="2158" />
+    <nd ref="2159" />
+    <nd ref="2160" />
+    <nd ref="2161" />
+    <nd ref="2162" />
+    <nd ref="2163" />
+    <nd ref="2164" />
+    <nd ref="2165" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid_solid_solid" />
+  </way>
+  <way id="2224" visible="true" version="1">
+    <nd ref="657" />
+    <nd ref="2166" />
+    <nd ref="2167" />
+    <nd ref="2168" />
+    <nd ref="2169" />
+    <nd ref="2170" />
+    <nd ref="2171" />
+    <nd ref="2172" />
+    <nd ref="2173" />
+    <nd ref="2174" />
+    <nd ref="2175" />
+    <nd ref="2176" />
+    <nd ref="2177" />
+    <nd ref="2178" />
+    <nd ref="2179" />
+    <nd ref="2180" />
+    <nd ref="2181" />
+    <nd ref="2182" />
+    <nd ref="2183" />
+    <nd ref="2184" />
+    <nd ref="2185" />
+    <nd ref="2186" />
+    <nd ref="2187" />
+    <nd ref="2188" />
+    <nd ref="2189" />
+    <nd ref="2190" />
+    <nd ref="2191" />
+    <nd ref="2192" />
+    <nd ref="2193" />
+    <nd ref="2194" />
+    <nd ref="2195" />
+    <nd ref="2196" />
+    <nd ref="2197" />
+    <nd ref="2198" />
+    <nd ref="2199" />
+    <nd ref="2200" />
+    <nd ref="2201" />
+    <nd ref="2202" />
+    <nd ref="2203" />
+    <nd ref="2204" />
+    <nd ref="2205" />
+    <nd ref="2206" />
+    <nd ref="2207" />
+    <nd ref="2208" />
+    <nd ref="2209" />
+    <nd ref="2210" />
+    <nd ref="2211" />
+    <nd ref="2212" />
+    <nd ref="2213" />
+    <nd ref="2214" />
+    <nd ref="2215" />
+    <nd ref="2216" />
+    <nd ref="2217" />
+    <nd ref="2218" />
+    <nd ref="2219" />
+    <nd ref="2220" />
+    <nd ref="2221" />
+    <nd ref="2222" />
+  </way>
+  <way id="2373" visible="true" version="1">
+    <nd ref="2285" />
+    <nd ref="2286" />
+    <nd ref="2287" />
+    <nd ref="2288" />
+    <nd ref="2289" />
+    <nd ref="2290" />
+    <nd ref="2291" />
+    <nd ref="2292" />
+    <nd ref="2293" />
+    <nd ref="2294" />
+    <nd ref="2295" />
+    <nd ref="2296" />
+    <nd ref="2297" />
+    <nd ref="2298" />
+    <nd ref="2299" />
+    <nd ref="2300" />
+    <nd ref="2301" />
+    <nd ref="2302" />
+    <nd ref="2303" />
+    <nd ref="2304" />
+    <nd ref="2305" />
+    <nd ref="2306" />
+    <nd ref="2307" />
+    <nd ref="2308" />
+    <nd ref="2309" />
+    <nd ref="2310" />
+    <nd ref="2311" />
+    <nd ref="2312" />
+    <nd ref="2313" />
+    <nd ref="2314" />
+    <nd ref="2315" />
+    <nd ref="2316" />
+    <nd ref="2317" />
+    <nd ref="2318" />
+    <nd ref="2319" />
+    <nd ref="2320" />
+    <nd ref="2321" />
+    <nd ref="2322" />
+    <nd ref="2323" />
+    <nd ref="2324" />
+    <nd ref="2325" />
+    <nd ref="2326" />
+    <nd ref="2327" />
+    <nd ref="2328" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid_solid_solid" />
+  </way>
+  <way id="2374" visible="true" version="1">
+    <nd ref="2329" />
+    <nd ref="2330" />
+    <nd ref="2331" />
+    <nd ref="2332" />
+    <nd ref="2333" />
+    <nd ref="2334" />
+    <nd ref="2335" />
+    <nd ref="2336" />
+    <nd ref="2337" />
+    <nd ref="2338" />
+    <nd ref="2339" />
+    <nd ref="2340" />
+    <nd ref="2341" />
+    <nd ref="2342" />
+    <nd ref="2343" />
+    <nd ref="2344" />
+    <nd ref="2345" />
+    <nd ref="2346" />
+    <nd ref="2347" />
+    <nd ref="2348" />
+    <nd ref="2349" />
+    <nd ref="2350" />
+    <nd ref="2351" />
+    <nd ref="2352" />
+    <nd ref="2353" />
+    <nd ref="2354" />
+    <nd ref="2355" />
+    <nd ref="2356" />
+    <nd ref="2357" />
+    <nd ref="2358" />
+    <nd ref="2359" />
+    <nd ref="2360" />
+    <nd ref="2361" />
+    <nd ref="2362" />
+    <nd ref="2363" />
+    <nd ref="2364" />
+    <nd ref="2365" />
+    <nd ref="2366" />
+    <nd ref="2367" />
+    <nd ref="2368" />
+    <nd ref="2369" />
+    <nd ref="2370" />
+    <nd ref="2371" />
+    <nd ref="2372" />
+  </way>
+  <way id="5326" visible="true" version="1">
+    <nd ref="5190" />
+    <nd ref="5191" />
+    <nd ref="5192" />
+    <nd ref="5193" />
+    <nd ref="5194" />
+    <nd ref="5195" />
+    <nd ref="5196" />
+    <nd ref="5197" />
+    <nd ref="5198" />
+    <nd ref="5199" />
+    <nd ref="5200" />
+    <nd ref="5201" />
+    <nd ref="5202" />
+    <nd ref="5203" />
+    <nd ref="5204" />
+    <nd ref="5205" />
+    <nd ref="5206" />
+    <nd ref="5207" />
+    <nd ref="5208" />
+    <nd ref="5209" />
+    <nd ref="5210" />
+    <nd ref="5211" />
+    <nd ref="5212" />
+    <nd ref="5213" />
+    <nd ref="5214" />
+    <nd ref="5215" />
+    <nd ref="5216" />
+    <nd ref="5217" />
+    <nd ref="5218" />
+    <nd ref="5219" />
+    <nd ref="5220" />
+    <nd ref="5221" />
+    <nd ref="5222" />
+    <nd ref="5223" />
+    <nd ref="5224" />
+    <nd ref="5225" />
+    <nd ref="5226" />
+    <nd ref="5227" />
+    <nd ref="5228" />
+    <nd ref="5229" />
+    <nd ref="5230" />
+    <nd ref="5231" />
+    <nd ref="5232" />
+    <nd ref="5233" />
+    <nd ref="5234" />
+    <nd ref="5235" />
+    <nd ref="5236" />
+    <nd ref="5237" />
+    <nd ref="5238" />
+    <nd ref="5239" />
+    <nd ref="5240" />
+    <nd ref="5241" />
+    <nd ref="5242" />
+    <nd ref="5243" />
+    <nd ref="5244" />
+    <nd ref="5245" />
+    <nd ref="5246" />
+    <nd ref="5247" />
+    <nd ref="5248" />
+    <nd ref="5249" />
+    <nd ref="5250" />
+    <nd ref="5251" />
+    <nd ref="5252" />
+    <nd ref="5253" />
+    <nd ref="5254" />
+    <nd ref="5255" />
+    <nd ref="5256" />
+    <nd ref="5257" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid" />
+  </way>
+  <way id="5327" visible="true" version="1">
+    <nd ref="5258" />
+    <nd ref="5259" />
+    <nd ref="5260" />
+    <nd ref="5261" />
+    <nd ref="5262" />
+    <nd ref="5263" />
+    <nd ref="5264" />
+    <nd ref="5265" />
+    <nd ref="5266" />
+    <nd ref="5267" />
+    <nd ref="5268" />
+    <nd ref="5269" />
+    <nd ref="5270" />
+    <nd ref="5271" />
+    <nd ref="5272" />
+    <nd ref="5273" />
+    <nd ref="5274" />
+    <nd ref="5275" />
+    <nd ref="5276" />
+    <nd ref="5277" />
+    <nd ref="5278" />
+    <nd ref="5279" />
+    <nd ref="5280" />
+    <nd ref="5281" />
+    <nd ref="5282" />
+    <nd ref="5283" />
+    <nd ref="5284" />
+    <nd ref="5285" />
+    <nd ref="5286" />
+    <nd ref="5287" />
+    <nd ref="5288" />
+    <nd ref="5289" />
+    <nd ref="5290" />
+    <nd ref="5291" />
+    <nd ref="5292" />
+    <nd ref="5293" />
+    <nd ref="5294" />
+    <nd ref="5295" />
+    <nd ref="5296" />
+    <nd ref="5297" />
+    <nd ref="5298" />
+    <nd ref="5299" />
+    <nd ref="5300" />
+    <nd ref="5301" />
+    <nd ref="5302" />
+    <nd ref="5303" />
+    <nd ref="5304" />
+    <nd ref="5305" />
+    <nd ref="5306" />
+    <nd ref="5307" />
+    <nd ref="5308" />
+    <nd ref="5309" />
+    <nd ref="5310" />
+    <nd ref="5311" />
+    <nd ref="5312" />
+    <nd ref="5313" />
+    <nd ref="5314" />
+    <nd ref="5315" />
+    <nd ref="5316" />
+    <nd ref="5317" />
+    <nd ref="5318" />
+    <nd ref="5319" />
+    <nd ref="5320" />
+    <nd ref="5321" />
+    <nd ref="5322" />
+    <nd ref="5323" />
+    <nd ref="5324" />
+    <nd ref="5325" />
+  </way>
+  <way id="8443" visible="true" version="1">
+    <nd ref="8409" />
+    <nd ref="8410" />
+    <nd ref="8411" />
+    <nd ref="8412" />
+    <nd ref="8413" />
+    <nd ref="8414" />
+    <nd ref="8415" />
+    <nd ref="8416" />
+    <nd ref="8417" />
+    <nd ref="8418" />
+    <nd ref="8419" />
+    <nd ref="8420" />
+    <nd ref="8421" />
+    <nd ref="8422" />
+    <nd ref="8423" />
+    <nd ref="8424" />
+    <nd ref="8425" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid_solid_solid" />
+  </way>
+  <way id="8444" visible="true" version="1">
+    <nd ref="8426" />
+    <nd ref="8427" />
+    <nd ref="8428" />
+    <nd ref="8429" />
+    <nd ref="8430" />
+    <nd ref="8431" />
+    <nd ref="8432" />
+    <nd ref="8433" />
+    <nd ref="8434" />
+    <nd ref="8435" />
+    <nd ref="8436" />
+    <nd ref="8437" />
+    <nd ref="8438" />
+    <nd ref="8439" />
+    <nd ref="8440" />
+    <nd ref="8441" />
+    <nd ref="8442" />
+  </way>
+  <way id="10975" visible="true" version="1">
+    <nd ref="10915" />
+    <nd ref="10916" />
+    <nd ref="10917" />
+    <nd ref="10918" />
+    <nd ref="10919" />
+    <nd ref="10920" />
+    <nd ref="10921" />
+    <nd ref="10922" />
+    <nd ref="10923" />
+    <nd ref="10924" />
+    <nd ref="10925" />
+    <nd ref="10926" />
+    <nd ref="10927" />
+    <nd ref="10928" />
+    <nd ref="10929" />
+    <nd ref="10930" />
+    <nd ref="10931" />
+    <nd ref="10932" />
+    <nd ref="10933" />
+    <nd ref="10934" />
+    <nd ref="10935" />
+    <nd ref="10936" />
+    <nd ref="10937" />
+    <nd ref="10938" />
+    <nd ref="10939" />
+    <nd ref="10940" />
+    <nd ref="10941" />
+    <nd ref="10942" />
+    <nd ref="10943" />
+    <nd ref="10944" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid_solid_solid" />
+  </way>
+  <way id="10976" visible="true" version="1">
+    <nd ref="10945" />
+    <nd ref="10946" />
+    <nd ref="10947" />
+    <nd ref="10948" />
+    <nd ref="10949" />
+    <nd ref="10950" />
+    <nd ref="10951" />
+    <nd ref="10952" />
+    <nd ref="10953" />
+    <nd ref="10954" />
+    <nd ref="10955" />
+    <nd ref="10956" />
+    <nd ref="10957" />
+    <nd ref="10958" />
+    <nd ref="10959" />
+    <nd ref="10960" />
+    <nd ref="10961" />
+    <nd ref="10962" />
+    <nd ref="10963" />
+    <nd ref="10964" />
+    <nd ref="10965" />
+    <nd ref="10966" />
+    <nd ref="10967" />
+    <nd ref="10968" />
+    <nd ref="10969" />
+    <nd ref="10970" />
+    <nd ref="10971" />
+    <nd ref="10972" />
+    <nd ref="10973" />
+    <nd ref="10974" />
+  </way>
+  <way id="11046" visible="true" version="1">
+    <nd ref="10978" />
+    <nd ref="10979" />
+    <nd ref="10980" />
+    <nd ref="10981" />
+    <nd ref="10982" />
+    <nd ref="10983" />
+    <nd ref="10984" />
+    <nd ref="10985" />
+    <nd ref="10986" />
+    <nd ref="10987" />
+    <nd ref="10988" />
+    <nd ref="10989" />
+    <nd ref="10990" />
+    <nd ref="10991" />
+    <nd ref="10992" />
+    <nd ref="10993" />
+    <nd ref="10994" />
+    <nd ref="10995" />
+    <nd ref="10996" />
+    <nd ref="10997" />
+    <nd ref="10998" />
+    <nd ref="10999" />
+    <nd ref="11000" />
+    <nd ref="11001" />
+    <nd ref="11002" />
+    <nd ref="11003" />
+    <nd ref="11004" />
+    <nd ref="11005" />
+    <nd ref="11006" />
+    <nd ref="11007" />
+    <nd ref="11008" />
+    <nd ref="11009" />
+    <nd ref="11010" />
+    <nd ref="11011" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid_solid_solid" />
+  </way>
+  <way id="11047" visible="true" version="1">
+    <nd ref="11012" />
+    <nd ref="11013" />
+    <nd ref="11014" />
+    <nd ref="11015" />
+    <nd ref="11016" />
+    <nd ref="11017" />
+    <nd ref="11018" />
+    <nd ref="11019" />
+    <nd ref="11020" />
+    <nd ref="11021" />
+    <nd ref="11022" />
+    <nd ref="11023" />
+    <nd ref="11024" />
+    <nd ref="11025" />
+    <nd ref="11026" />
+    <nd ref="11027" />
+    <nd ref="11028" />
+    <nd ref="11029" />
+    <nd ref="11030" />
+    <nd ref="11031" />
+    <nd ref="11032" />
+    <nd ref="11033" />
+    <nd ref="11034" />
+    <nd ref="11035" />
+    <nd ref="11036" />
+    <nd ref="11037" />
+    <nd ref="11038" />
+    <nd ref="11039" />
+    <nd ref="11040" />
+    <nd ref="11041" />
+    <nd ref="11042" />
+    <nd ref="11043" />
+    <nd ref="11044" />
+    <nd ref="11045" />
+  </way>
+  <way id="19462" visible="true" version="1">
+    <nd ref="2165" />
+    <nd ref="19410" />
+    <nd ref="19411" />
+    <nd ref="19412" />
+    <nd ref="19413" />
+    <nd ref="19414" />
+    <nd ref="19415" />
+    <nd ref="19416" />
+    <nd ref="19417" />
+    <nd ref="19418" />
+    <nd ref="19419" />
+    <nd ref="19420" />
+    <nd ref="19421" />
+    <nd ref="19422" />
+    <nd ref="19423" />
+    <nd ref="19424" />
+    <nd ref="19425" />
+    <nd ref="19426" />
+    <nd ref="19427" />
+    <nd ref="19428" />
+    <nd ref="19429" />
+    <nd ref="19430" />
+    <nd ref="19431" />
+    <nd ref="19432" />
+    <nd ref="19433" />
+    <nd ref="19434" />
+    <nd ref="19435" />
+    <nd ref="2285" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid" />
+  </way>
+  <way id="19463" visible="true" version="1">
+    <nd ref="2222" />
+    <nd ref="19436" />
+    <nd ref="19437" />
+    <nd ref="19438" />
+    <nd ref="19439" />
+    <nd ref="19440" />
+    <nd ref="19441" />
+    <nd ref="19442" />
+    <nd ref="19443" />
+    <nd ref="19444" />
+    <nd ref="19445" />
+    <nd ref="19446" />
+    <nd ref="19447" />
+    <nd ref="19448" />
+    <nd ref="19449" />
+    <nd ref="19450" />
+    <nd ref="19451" />
+    <nd ref="19452" />
+    <nd ref="19453" />
+    <nd ref="19454" />
+    <nd ref="19455" />
+    <nd ref="19456" />
+    <nd ref="19457" />
+    <nd ref="19458" />
+    <nd ref="19459" />
+    <nd ref="19460" />
+    <nd ref="19461" />
+    <nd ref="2329" />
+  </way>
+  <way id="19609" visible="true" version="1">
+    <nd ref="2165" />
+    <nd ref="19567" />
+    <nd ref="19568" />
+    <nd ref="19569" />
+    <nd ref="19570" />
+    <nd ref="19571" />
+    <nd ref="19572" />
+    <nd ref="19573" />
+    <nd ref="19574" />
+    <nd ref="19575" />
+    <nd ref="19576" />
+    <nd ref="19577" />
+    <nd ref="19578" />
+    <nd ref="19579" />
+    <nd ref="19580" />
+    <nd ref="19581" />
+    <nd ref="19582" />
+    <nd ref="19583" />
+    <nd ref="19584" />
+    <nd ref="19585" />
+    <nd ref="19586" />
+    <nd ref="19587" />
+    <nd ref="8409" />
+  </way>
+  <way id="19610" visible="true" version="1">
+    <nd ref="2222" />
+    <nd ref="19588" />
+    <nd ref="19589" />
+    <nd ref="19590" />
+    <nd ref="19591" />
+    <nd ref="19592" />
+    <nd ref="19593" />
+    <nd ref="19594" />
+    <nd ref="19595" />
+    <nd ref="19596" />
+    <nd ref="19597" />
+    <nd ref="19598" />
+    <nd ref="19599" />
+    <nd ref="19600" />
+    <nd ref="19601" />
+    <nd ref="19602" />
+    <nd ref="19603" />
+    <nd ref="19604" />
+    <nd ref="19605" />
+    <nd ref="19606" />
+    <nd ref="19607" />
+    <nd ref="19608" />
+    <nd ref="8426" />
+  </way>
+  <way id="25321" visible="true" version="1">
+    <nd ref="11011" />
+    <nd ref="25185" />
+    <nd ref="25186" />
+    <nd ref="25187" />
+    <nd ref="25188" />
+    <nd ref="25189" />
+    <nd ref="25190" />
+    <nd ref="25191" />
+    <nd ref="25192" />
+    <nd ref="25193" />
+    <nd ref="25194" />
+    <nd ref="25195" />
+    <nd ref="25196" />
+    <nd ref="25197" />
+    <nd ref="25198" />
+    <nd ref="25199" />
+    <nd ref="25200" />
+    <nd ref="25201" />
+    <nd ref="25202" />
+    <nd ref="25203" />
+    <nd ref="25204" />
+    <nd ref="25205" />
+    <nd ref="25206" />
+    <nd ref="25207" />
+    <nd ref="25208" />
+    <nd ref="25209" />
+    <nd ref="25210" />
+    <nd ref="25211" />
+    <nd ref="25212" />
+    <nd ref="25213" />
+    <nd ref="25214" />
+    <nd ref="25215" />
+    <nd ref="25216" />
+    <nd ref="25217" />
+    <nd ref="25218" />
+    <nd ref="25219" />
+    <nd ref="25220" />
+    <nd ref="25221" />
+    <nd ref="25222" />
+    <nd ref="25223" />
+    <nd ref="25224" />
+    <nd ref="25225" />
+    <nd ref="25226" />
+    <nd ref="25227" />
+    <nd ref="25228" />
+    <nd ref="25229" />
+    <nd ref="25230" />
+    <nd ref="25231" />
+    <nd ref="25232" />
+    <nd ref="25233" />
+    <nd ref="25234" />
+    <nd ref="25235" />
+    <nd ref="25236" />
+    <nd ref="25237" />
+    <nd ref="25238" />
+    <nd ref="25239" />
+    <nd ref="25240" />
+    <nd ref="25241" />
+    <nd ref="25242" />
+    <nd ref="25243" />
+    <nd ref="25244" />
+    <nd ref="25245" />
+    <nd ref="25246" />
+    <nd ref="25247" />
+    <nd ref="25248" />
+    <nd ref="25249" />
+    <nd ref="25250" />
+    <nd ref="25251" />
+    <nd ref="25252" />
+    <nd ref="11085" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid" />
+  </way>
+  <way id="25322" visible="true" version="1">
+    <nd ref="11045" />
+    <nd ref="25253" />
+    <nd ref="25254" />
+    <nd ref="25255" />
+    <nd ref="25256" />
+    <nd ref="25257" />
+    <nd ref="25258" />
+    <nd ref="25259" />
+    <nd ref="25260" />
+    <nd ref="25261" />
+    <nd ref="25262" />
+    <nd ref="25263" />
+    <nd ref="25264" />
+    <nd ref="25265" />
+    <nd ref="25266" />
+    <nd ref="25267" />
+    <nd ref="25268" />
+    <nd ref="25269" />
+    <nd ref="25270" />
+    <nd ref="25271" />
+    <nd ref="25272" />
+    <nd ref="25273" />
+    <nd ref="25274" />
+    <nd ref="25275" />
+    <nd ref="25276" />
+    <nd ref="25277" />
+    <nd ref="25278" />
+    <nd ref="25279" />
+    <nd ref="25280" />
+    <nd ref="25281" />
+    <nd ref="25282" />
+    <nd ref="25283" />
+    <nd ref="25284" />
+    <nd ref="25285" />
+    <nd ref="25286" />
+    <nd ref="25287" />
+    <nd ref="25288" />
+    <nd ref="25289" />
+    <nd ref="25290" />
+    <nd ref="25291" />
+    <nd ref="25292" />
+    <nd ref="25293" />
+    <nd ref="25294" />
+    <nd ref="25295" />
+    <nd ref="25296" />
+    <nd ref="25297" />
+    <nd ref="25298" />
+    <nd ref="25299" />
+    <nd ref="25300" />
+    <nd ref="25301" />
+    <nd ref="25302" />
+    <nd ref="25303" />
+    <nd ref="25304" />
+    <nd ref="25305" />
+    <nd ref="25306" />
+    <nd ref="25307" />
+    <nd ref="25308" />
+    <nd ref="25309" />
+    <nd ref="25310" />
+    <nd ref="25311" />
+    <nd ref="25312" />
+    <nd ref="25313" />
+    <nd ref="25314" />
+    <nd ref="25315" />
+    <nd ref="25316" />
+    <nd ref="25317" />
+    <nd ref="25318" />
+    <nd ref="25319" />
+    <nd ref="25320" />
+    <nd ref="11216" />
+  </way>
+  <way id="25599" visible="true" version="1">
+    <nd ref="2328" />
+    <nd ref="25463" />
+    <nd ref="25464" />
+    <nd ref="25465" />
+    <nd ref="25466" />
+    <nd ref="25467" />
+    <nd ref="25468" />
+    <nd ref="25469" />
+    <nd ref="25470" />
+    <nd ref="25471" />
+    <nd ref="25472" />
+    <nd ref="25473" />
+    <nd ref="25474" />
+    <nd ref="25475" />
+    <nd ref="25476" />
+    <nd ref="25477" />
+    <nd ref="25478" />
+    <nd ref="25479" />
+    <nd ref="25480" />
+    <nd ref="25481" />
+    <nd ref="25482" />
+    <nd ref="25483" />
+    <nd ref="25484" />
+    <nd ref="25485" />
+    <nd ref="25486" />
+    <nd ref="25487" />
+    <nd ref="25488" />
+    <nd ref="25489" />
+    <nd ref="25490" />
+    <nd ref="25491" />
+    <nd ref="25492" />
+    <nd ref="25493" />
+    <nd ref="25494" />
+    <nd ref="25495" />
+    <nd ref="25496" />
+    <nd ref="25497" />
+    <nd ref="25498" />
+    <nd ref="25499" />
+    <nd ref="25500" />
+    <nd ref="25501" />
+    <nd ref="25502" />
+    <nd ref="25503" />
+    <nd ref="25504" />
+    <nd ref="25505" />
+    <nd ref="25506" />
+    <nd ref="25507" />
+    <nd ref="25508" />
+    <nd ref="25509" />
+    <nd ref="25510" />
+    <nd ref="25511" />
+    <nd ref="25512" />
+    <nd ref="25513" />
+    <nd ref="25514" />
+    <nd ref="25515" />
+    <nd ref="25516" />
+    <nd ref="25517" />
+    <nd ref="25518" />
+    <nd ref="25519" />
+    <nd ref="25520" />
+    <nd ref="25521" />
+    <nd ref="25522" />
+    <nd ref="25523" />
+    <nd ref="25524" />
+    <nd ref="25525" />
+    <nd ref="25526" />
+    <nd ref="25527" />
+    <nd ref="25528" />
+    <nd ref="25529" />
+    <nd ref="25530" />
+    <nd ref="11085" />
+  </way>
+  <way id="25600" visible="true" version="1">
+    <nd ref="2372" />
+    <nd ref="25531" />
+    <nd ref="25532" />
+    <nd ref="25533" />
+    <nd ref="25534" />
+    <nd ref="25535" />
+    <nd ref="25536" />
+    <nd ref="25537" />
+    <nd ref="25538" />
+    <nd ref="25539" />
+    <nd ref="25540" />
+    <nd ref="25541" />
+    <nd ref="25542" />
+    <nd ref="25543" />
+    <nd ref="25544" />
+    <nd ref="25545" />
+    <nd ref="25546" />
+    <nd ref="25547" />
+    <nd ref="25548" />
+    <nd ref="25549" />
+    <nd ref="25550" />
+    <nd ref="25551" />
+    <nd ref="25552" />
+    <nd ref="25553" />
+    <nd ref="25554" />
+    <nd ref="25555" />
+    <nd ref="25556" />
+    <nd ref="25557" />
+    <nd ref="25558" />
+    <nd ref="25559" />
+    <nd ref="25560" />
+    <nd ref="25561" />
+    <nd ref="25562" />
+    <nd ref="25563" />
+    <nd ref="25564" />
+    <nd ref="25565" />
+    <nd ref="25566" />
+    <nd ref="25567" />
+    <nd ref="25568" />
+    <nd ref="25569" />
+    <nd ref="25570" />
+    <nd ref="25571" />
+    <nd ref="25572" />
+    <nd ref="25573" />
+    <nd ref="25574" />
+    <nd ref="25575" />
+    <nd ref="25576" />
+    <nd ref="25577" />
+    <nd ref="25578" />
+    <nd ref="25579" />
+    <nd ref="25580" />
+    <nd ref="25581" />
+    <nd ref="25582" />
+    <nd ref="25583" />
+    <nd ref="25584" />
+    <nd ref="25585" />
+    <nd ref="25586" />
+    <nd ref="25587" />
+    <nd ref="25588" />
+    <nd ref="25589" />
+    <nd ref="25590" />
+    <nd ref="25591" />
+    <nd ref="25592" />
+    <nd ref="25593" />
+    <nd ref="25594" />
+    <nd ref="25595" />
+    <nd ref="25596" />
+    <nd ref="25597" />
+    <nd ref="25598" />
+    <nd ref="11216" />
+  </way>
+  <way id="25777" visible="true" version="1">
+    <nd ref="2328" />
+    <nd ref="25741" />
+    <nd ref="25742" />
+    <nd ref="25743" />
+    <nd ref="25744" />
+    <nd ref="25745" />
+    <nd ref="25746" />
+    <nd ref="25747" />
+    <nd ref="25748" />
+    <nd ref="25749" />
+    <nd ref="25750" />
+    <nd ref="25751" />
+    <nd ref="25752" />
+    <nd ref="25753" />
+    <nd ref="25754" />
+    <nd ref="25755" />
+    <nd ref="25756" />
+    <nd ref="25757" />
+    <nd ref="25758" />
+    <nd ref="11011" />
+  </way>
+  <way id="25778" visible="true" version="1">
+    <nd ref="2372" />
+    <nd ref="25759" />
+    <nd ref="25760" />
+    <nd ref="25761" />
+    <nd ref="25762" />
+    <nd ref="25763" />
+    <nd ref="25764" />
+    <nd ref="25765" />
+    <nd ref="25766" />
+    <nd ref="25767" />
+    <nd ref="25768" />
+    <nd ref="25769" />
+    <nd ref="25770" />
+    <nd ref="25771" />
+    <nd ref="25772" />
+    <nd ref="25773" />
+    <nd ref="25774" />
+    <nd ref="25775" />
+    <nd ref="25776" />
+    <nd ref="11049" />
+  </way>
+  <way id="25822" visible="true" version="1">
+    <nd ref="11011" />
+    <nd ref="25780" />
+    <nd ref="25781" />
+    <nd ref="25782" />
+    <nd ref="25783" />
+    <nd ref="25784" />
+    <nd ref="25785" />
+    <nd ref="25786" />
+    <nd ref="25787" />
+    <nd ref="25788" />
+    <nd ref="25789" />
+    <nd ref="25790" />
+    <nd ref="25791" />
+    <nd ref="25792" />
+    <nd ref="25793" />
+    <nd ref="25794" />
+    <nd ref="25795" />
+    <nd ref="25796" />
+    <nd ref="25797" />
+    <nd ref="25798" />
+    <nd ref="25799" />
+    <nd ref="25800" />
+    <nd ref="2328" />
+  </way>
+  <way id="25823" visible="true" version="1">
+    <nd ref="11045" />
+    <nd ref="25801" />
+    <nd ref="25802" />
+    <nd ref="25803" />
+    <nd ref="25804" />
+    <nd ref="25805" />
+    <nd ref="25806" />
+    <nd ref="25807" />
+    <nd ref="25808" />
+    <nd ref="25809" />
+    <nd ref="25810" />
+    <nd ref="25811" />
+    <nd ref="25812" />
+    <nd ref="25813" />
+    <nd ref="25814" />
+    <nd ref="25815" />
+    <nd ref="25816" />
+    <nd ref="25817" />
+    <nd ref="25818" />
+    <nd ref="25819" />
+    <nd ref="25820" />
+    <nd ref="25821" />
+    <nd ref="7574" />
+  </way>
+  <way id="36542" visible="true" version="1">
+    <nd ref="8425" />
+    <nd ref="36508" />
+    <nd ref="36509" />
+    <nd ref="36510" />
+    <nd ref="36511" />
+    <nd ref="36512" />
+    <nd ref="36513" />
+    <nd ref="36514" />
+    <nd ref="36515" />
+    <nd ref="36516" />
+    <nd ref="36517" />
+    <nd ref="36518" />
+    <nd ref="36519" />
+    <nd ref="36520" />
+    <nd ref="36521" />
+    <nd ref="36522" />
+    <nd ref="36523" />
+    <nd ref="36524" />
+    <nd ref="8488" />
+  </way>
+  <way id="36543" visible="true" version="1">
+    <nd ref="8442" />
+    <nd ref="36525" />
+    <nd ref="36526" />
+    <nd ref="36527" />
+    <nd ref="36528" />
+    <nd ref="36529" />
+    <nd ref="36530" />
+    <nd ref="36531" />
+    <nd ref="36532" />
+    <nd ref="36533" />
+    <nd ref="36534" />
+    <nd ref="36535" />
+    <nd ref="36536" />
+    <nd ref="36537" />
+    <nd ref="36538" />
+    <nd ref="36539" />
+    <nd ref="36540" />
+    <nd ref="36541" />
+    <nd ref="8497" />
+  </way>
+  <way id="36636" visible="true" version="1">
+    <nd ref="8425" />
+    <nd ref="36582" />
+    <nd ref="36583" />
+    <nd ref="36584" />
+    <nd ref="36585" />
+    <nd ref="36586" />
+    <nd ref="36587" />
+    <nd ref="36588" />
+    <nd ref="36589" />
+    <nd ref="36590" />
+    <nd ref="36591" />
+    <nd ref="36592" />
+    <nd ref="36593" />
+    <nd ref="36594" />
+    <nd ref="36595" />
+    <nd ref="36596" />
+    <nd ref="36597" />
+    <nd ref="36598" />
+    <nd ref="36599" />
+    <nd ref="36600" />
+    <nd ref="36601" />
+    <nd ref="36602" />
+    <nd ref="36603" />
+    <nd ref="36604" />
+    <nd ref="36605" />
+    <nd ref="36606" />
+    <nd ref="36607" />
+    <nd ref="36608" />
+    <nd ref="10915" />
+  </way>
+  <way id="36637" visible="true" version="1">
+    <nd ref="8442" />
+    <nd ref="36609" />
+    <nd ref="36610" />
+    <nd ref="36611" />
+    <nd ref="36612" />
+    <nd ref="36613" />
+    <nd ref="36614" />
+    <nd ref="36615" />
+    <nd ref="36616" />
+    <nd ref="36617" />
+    <nd ref="36618" />
+    <nd ref="36619" />
+    <nd ref="36620" />
+    <nd ref="36621" />
+    <nd ref="36622" />
+    <nd ref="36623" />
+    <nd ref="36624" />
+    <nd ref="36625" />
+    <nd ref="36626" />
+    <nd ref="36627" />
+    <nd ref="36628" />
+    <nd ref="36629" />
+    <nd ref="36630" />
+    <nd ref="36631" />
+    <nd ref="36632" />
+    <nd ref="36633" />
+    <nd ref="36634" />
+    <nd ref="36635" />
+    <nd ref="10945" />
+  </way>
+  <way id="36793" visible="true" version="1">
+    <nd ref="8425" />
+    <nd ref="36743" />
+    <nd ref="36744" />
+    <nd ref="36745" />
+    <nd ref="36746" />
+    <nd ref="36747" />
+    <nd ref="36748" />
+    <nd ref="36749" />
+    <nd ref="36750" />
+    <nd ref="36751" />
+    <nd ref="36752" />
+    <nd ref="36753" />
+    <nd ref="36754" />
+    <nd ref="36755" />
+    <nd ref="36756" />
+    <nd ref="36757" />
+    <nd ref="36758" />
+    <nd ref="36759" />
+    <nd ref="36760" />
+    <nd ref="36761" />
+    <nd ref="36762" />
+    <nd ref="36763" />
+    <nd ref="36764" />
+    <nd ref="36765" />
+    <nd ref="36766" />
+    <nd ref="36767" />
+    <nd ref="10978" />
+  </way>
+  <way id="36794" visible="true" version="1">
+    <nd ref="8442" />
+    <nd ref="36768" />
+    <nd ref="36769" />
+    <nd ref="36770" />
+    <nd ref="36771" />
+    <nd ref="36772" />
+    <nd ref="36773" />
+    <nd ref="36774" />
+    <nd ref="36775" />
+    <nd ref="36776" />
+    <nd ref="36777" />
+    <nd ref="36778" />
+    <nd ref="36779" />
+    <nd ref="36780" />
+    <nd ref="36781" />
+    <nd ref="36782" />
+    <nd ref="36783" />
+    <nd ref="36784" />
+    <nd ref="36785" />
+    <nd ref="36786" />
+    <nd ref="36787" />
+    <nd ref="36788" />
+    <nd ref="36789" />
+    <nd ref="36790" />
+    <nd ref="36791" />
+    <nd ref="36792" />
+    <nd ref="11012" />
+  </way>
+  <way id="37165" visible="true" version="1">
+    <nd ref="10944" />
+    <nd ref="37129" />
+    <nd ref="37130" />
+    <nd ref="37131" />
+    <nd ref="37132" />
+    <nd ref="37133" />
+    <nd ref="37134" />
+    <nd ref="37135" />
+    <nd ref="37136" />
+    <nd ref="37137" />
+    <nd ref="37138" />
+    <nd ref="37139" />
+    <nd ref="37140" />
+    <nd ref="37141" />
+    <nd ref="37142" />
+    <nd ref="37143" />
+    <nd ref="37144" />
+    <nd ref="37145" />
+    <nd ref="37146" />
+    <nd ref="5190" />
+  </way>
+  <way id="37166" visible="true" version="1">
+    <nd ref="10974" />
+    <nd ref="37147" />
+    <nd ref="37148" />
+    <nd ref="37149" />
+    <nd ref="37150" />
+    <nd ref="37151" />
+    <nd ref="37152" />
+    <nd ref="37153" />
+    <nd ref="37154" />
+    <nd ref="37155" />
+    <nd ref="37156" />
+    <nd ref="37157" />
+    <nd ref="37158" />
+    <nd ref="37159" />
+    <nd ref="37160" />
+    <nd ref="37161" />
+    <nd ref="37162" />
+    <nd ref="37163" />
+    <nd ref="37164" />
+    <nd ref="5258" />
+  </way>
+  <way id="37210" visible="true" version="1">
+    <nd ref="10944" />
+    <nd ref="37168" />
+    <nd ref="37169" />
+    <nd ref="37170" />
+    <nd ref="37171" />
+    <nd ref="37172" />
+    <nd ref="37173" />
+    <nd ref="37174" />
+    <nd ref="37175" />
+    <nd ref="37176" />
+    <nd ref="37177" />
+    <nd ref="37178" />
+    <nd ref="37179" />
+    <nd ref="37180" />
+    <nd ref="37181" />
+    <nd ref="37182" />
+    <nd ref="37183" />
+    <nd ref="37184" />
+    <nd ref="37185" />
+    <nd ref="37186" />
+    <nd ref="37187" />
+    <nd ref="37188" />
+    <nd ref="11792" />
+    <tag k="type" v="line_thick" />
+    <tag k="subtype" v="solid_solid" />
+  </way>
+  <way id="37211" visible="true" version="1">
+    <nd ref="10974" />
+    <nd ref="37189" />
+    <nd ref="37190" />
+    <nd ref="37191" />
+    <nd ref="37192" />
+    <nd ref="37193" />
+    <nd ref="37194" />
+    <nd ref="37195" />
+    <nd ref="37196" />
+    <nd ref="37197" />
+    <nd ref="37198" />
+    <nd ref="37199" />
+    <nd ref="37200" />
+    <nd ref="37201" />
+    <nd ref="37202" />
+    <nd ref="37203" />
+    <nd ref="37204" />
+    <nd ref="37205" />
+    <nd ref="37206" />
+    <nd ref="37207" />
+    <nd ref="37208" />
+    <nd ref="37209" />
+    <nd ref="11821" />
+  </way>
+  <relation id="2225" visible="true" version="1">
+    <member type="way" ref="2224" role="right" />
+    <member type="way" ref="2223" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="2375" visible="true" version="1">
+    <member type="way" ref="2374" role="right" />
+    <member type="way" ref="2373" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="5328" visible="true" version="1">
+    <member type="way" ref="5327" role="right" />
+    <member type="way" ref="5326" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+    <tag k="one_way:bicycle" v="no" />
+    <tag k="one_way:pedestrian" v="no" />
+    <tag k="one_way:vehicle" v="no" />
+  </relation>
+  <relation id="8445" visible="true" version="1">
+    <member type="way" ref="8444" role="right" />
+    <member type="way" ref="8443" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="10977" visible="true" version="1">
+    <member type="way" ref="10976" role="right" />
+    <member type="way" ref="10975" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="11048" visible="true" version="1">
+    <member type="way" ref="11047" role="right" />
+    <member type="way" ref="11046" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="19464" visible="true" version="1">
+    <member type="way" ref="19463" role="right" />
+    <member type="way" ref="19462" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="intersection" />
+    <tag k="location" v="urban" />
+    <tag k="turn_direction" v="straight" />
+  </relation>
+  <relation id="19611" visible="true" version="1">
+    <member type="way" ref="19610" role="right" />
+    <member type="way" ref="19609" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="intersection" />
+    <tag k="location" v="urban" />
+    <tag k="turn_direction" v="left" />
+  </relation>
+  <relation id="25323" visible="true" version="1">
+    <member type="way" ref="25322" role="right" />
+    <member type="way" ref="25321" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="25601" visible="true" version="1">
+    <member type="way" ref="25600" role="right" />
+    <member type="way" ref="25599" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="25779" visible="true" version="1">
+    <member type="way" ref="25778" role="right" />
+    <member type="way" ref="25777" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="25824" visible="true" version="1">
+    <member type="way" ref="25823" role="right" />
+    <member type="way" ref="25822" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="36544" visible="true" version="1">
+    <member type="way" ref="36543" role="right" />
+    <member type="way" ref="36542" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="36638" visible="true" version="1">
+    <member type="way" ref="36637" role="right" />
+    <member type="way" ref="36636" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="36795" visible="true" version="1">
+    <member type="way" ref="36794" role="right" />
+    <member type="way" ref="36793" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="37167" visible="true" version="1">
+    <member type="way" ref="37166" role="right" />
+    <member type="way" ref="37165" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+  <relation id="37212" visible="true" version="1">
+    <member type="way" ref="37211" role="right" />
+    <member type="way" ref="37210" role="left" />
+    <tag k="type" v="lanelet" />
+    <tag k="subtype" v="road" />
+    <tag k="location" v="urban" />
+  </relation>
+</osm>

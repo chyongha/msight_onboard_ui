@@ -1,0 +1,14 @@
+{
+    "id": "MCITY_108_089",
+    "name": "Mcity (108 m E, 89 m N)",
+    "type": "intersection",
+    "origin": {
+        "lat": 42.30139761,
+        "lon": -83.69797205,
+        "rotation": 0,
+        "x_offset": 0,
+        "y_offset": 0
+    },
+    "source": "mcity/mcity-digital-twin McityMap_Main.xodr (MIT), made by scripts/make_mcity_maps.py",
+    "corner_coords": {}
+}
