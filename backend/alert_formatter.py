@@ -535,12 +535,65 @@ def _sdsm_objects(sdsm: dict, ref_lat: float | None, ref_lon: float | None) -> l
     return objects
 
 
+def _format_vehicle_conflict(conflict: dict, frame: dict) -> dict:
+    """A turning vehicle and another vehicle predicted to cross or merge (turn_conflict.py step 12)."""
+    ttc = conflict['time_to_conflict']
+    involves_you = conflict['involves_you']
+    vehicle, other = conflict['vehicle'], conflict['other']
+    turn, crossing = conflict['turn'], conflict['conflict'] == 'crossing'
+    if involves_you:
+        headline = f'Possible collision in {ttc:.1f} s'
+        text = f'{headline}: vehicle #{other["id"]}'
+        events = [f'Crossing your {turn} turn' if crossing else 'Heading for the lane you are turning into',
+                  f'Predicted {conflict["gap_s"]:.1f} s apart' if conflict['gap_s'] > 0 else 'Predicted to be there at the same time']
+        key = f'vehicle-{other["id"]}'
+    else:
+        headline = f'Vehicle #{vehicle["id"]} turning {turn} may hit vehicle #{other["id"]}'
+        text = f'Nearby collision in {ttc:.1f} s: vehicle #{vehicle["id"]} and vehicle #{other["id"]}'
+        events = ['Paths cross' if crossing else 'Merging into the same lane']
+        key = f'vehicle-{vehicle["id"]}-vehicle-{other["id"]}'
+    return {
+        'type': 'CONFLICT' if involves_you else 'NEARBY',
+        'warning': True,
+        'severity': ('critical' if ttc <= 2.0 else 'caution') if involves_you else 'info',
+        'category': 'vehicle',
+        'text': text,
+        'headline': headline,
+        'events': events,
+        'involves_you': involves_you,
+        'vehicle_id': vehicle['id'],                        # the turning SDSM vehicle (None = this car)
+        'other_vehicle_id': other['id'],                    # the vehicle it may hit, to highlight on the map
+        'vru_id': None,
+        'lat': other['lat'],
+        'lon': other['lon'],
+        'time_to_conflict': round(ttc, 2),
+        'conflict_point': conflict.get('conflict_point'),
+        'warning_circle': conflict.get('warning_circle'),
+        'timestamp': time.time(),
+        'occurred_at': frame.get('occurred_at'),
+        'subject': {
+            'kind': 'vehicle',
+            'source_id': key,  # one card per other vehicle (yours) or per pair (nearby), see useSocket.js
+            'speed_mps': other.get('speed'),
+            'heading_deg': other.get('heading_deg'),
+            'flags': [],
+        },
+        'extent': None,
+        'extent_m': None,
+        'direction_slices': None,
+        'trajectory': None,
+    }
+
+
 def format_conflict(conflict: dict, frame: dict) -> dict:
     """
     A predicted collision, in the ICA/RSA alert shape.
-      type CONFLICT - this car may hit a pedestrian or cyclist (both modes)
+      type CONFLICT - this car may hit a pedestrian or cyclist (both modes), or
+                      another vehicle while turning (right_turn mode, COLLISION_V2V=1)
       type NEARBY   - another SDSM vehicle may (right_turn mode, COLLISION_SCOPE=all)
     """
+    if conflict.get('kind') == 'vehicle':
+        return _format_vehicle_conflict(conflict, frame)
     vru = conflict['vru']
     ttc = conflict['time_to_conflict']
     involves_you = conflict.get('involves_you', True)  # simple mode only predicts this car's conflicts

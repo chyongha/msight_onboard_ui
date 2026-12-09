@@ -45,7 +45,11 @@ COLLISION_MODE=right_turn       # right_turn = lab's map-based algorithm, simple
 COLLISION_SOURCE=ouster         # which sensor's SDSM to use: ouster, derq or msight
 COLLISION_SCOPE=ego             # ego = only warn when this car is at risk
                                 # all = also show other SDSM vehicles turning into a pedestrian (orange NEARBY card, no beep)
-COLLISION_LEFT_TURN=0           # 1 = also warn for cars turning left from a dedicated left-turn lane
+COLLISION_TURN=1                # 1 = warn for right and left turns, 0 = right turns only
+                                # (left = from a dedicated left-turn lane; the old name COLLISION_LEFT_TURN still works)
+COLLISION_V2V=1                 # 1 = also warn when another vehicle will cross or merge with a turn
+V2V_CROSS_GAP_S=1.5             # crossing: warn when the two pass the crossing point less than this apart
+V2V_MERGE_HEADWAY_S=2.5         # merging: warn when the two reach the merge point less than this apart
 ```
 
 To change settings on this computer only, put just those lines in a new file

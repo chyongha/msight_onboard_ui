@@ -122,6 +122,17 @@ def polyline_length(points):
     return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
 
 
+def mid_line(left, right):
+    """Centre line of a lane from its two edges (lists of (x, y), same direction)."""
+    k = max(len(left), len(right))
+    def at(pts, i):
+        f = i * (len(pts) - 1) / (k - 1) if k > 1 else 0
+        j = min(int(f), len(pts) - 2)
+        t = f - j
+        return (pts[j][0] + t * (pts[j + 1][0] - pts[j][0]), pts[j][1] + t * (pts[j + 1][1] - pts[j][1]))
+    return [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in ((at(left, i), at(right, i)) for i in range(k))]
+
+
 
 # --------------------------------------------------------------------------- #
 # 2. Where the OpenDRIVE map is on Earth
@@ -222,14 +233,7 @@ class Osm:
         return self.local.to_xy(float(n.get('lat')), float(n.get('lon')))
 
     def _centreline(self, lid):
-        left, right = [self.xy(n) for n in self.left[lid]], [self.xy(n) for n in self.right[lid]]
-        k = max(len(left), len(right))
-        def at(pts, i):
-            f = i * (len(pts) - 1) / (k - 1) if k > 1 else 0
-            j = min(int(f), len(pts) - 2)
-            t = f - j
-            return (pts[j][0] + t * (pts[j + 1][0] - pts[j][0]), pts[j][1] + t * (pts[j + 1][1] - pts[j][1]))
-        return [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in ((at(left, i), at(right, i)) for i in range(k))]
+        return mid_line([self.xy(n) for n in self.left[lid]], [self.xy(n) for n in self.right[lid]])
 
     def middle(self, lid):
         c = self.centre[lid]
@@ -371,6 +375,9 @@ class _Editor:
             ET.SubElement(el, 'tag', {'k': k, 'v': v})
         self.lanelets[lid] = el
         return lid
+
+    def centre(self, lid):
+        return mid_line(*([self.xy(n) for n in self.way_nodes(w)] for w in self.bounds(lid)))
 
     def heading(self, lid, at_end):
         """Driving direction (rad) of lanelet `lid` at its end or its start."""
@@ -580,10 +587,12 @@ def build(xodr, full_osm, picture=True):
                        'origin': {'lat': round(lat, 8), 'lon': round(lon, 8), 'rotation': 0, 'x_offset': 0, 'y_offset': 0},
                        'source': 'mcity/mcity-digital-twin McityMap_Main.xodr (MIT), made by scripts/make_mcity_maps.py'},
                       f, indent=4)
-        made.append((name, centre, core, turns, len(keep), metres))
+        # centre lines of the lanes as written (patched ones included), for the picture
+        lines = {lid: source.centre(lid) if source is not osm else osm.centre[lid] for lid in keep}
+        made.append((name, centre, core, turns, len(keep), metres, lines))
 
     print(f'{len(made)} Mcity intersections written to {MAP_DIR}/mcity_*:')
-    for name, centre, core, turns, n, metres in made:
+    for name, centre, core, turns, n, metres, _ in made:
         lat, lon = local.to_latlon(*centre)
         counts = {k: sum(v == k for v in turns.values()) for k in ('right', 'left', 'straight')}
         print(f'  {name:<16} {lat:.6f}, {lon:.6f}  {counts["right"]:2d} right, {counts["left"]:2d} left, '
@@ -601,16 +610,21 @@ def draw(osm, made, out_png):
     import matplotlib.pyplot as plt
     colours = {'right': '#cc0000', 'left': '#3388ff', 'straight': '#999999'}
     fig, ax = plt.subplots(figsize=(11, 18))
+    # lanes inside a cut-out are drawn as written to its map file (Main & State is
+    # patched); the rest of the facility as converted
+    in_crops = {lid for *_, lines in made for lid in lines}
     for lid in osm.lanelets:
-        xs, ys = zip(*osm.centre[lid])
-        ax.plot(xs, ys, color='#dddddd', lw=1, zorder=1)
-    for name, centre, core, turns, *_ in made:
-        for lid, kind in turns.items():
-            if lid not in osm.centre:     # added by patch_main_state; drawn over by the lane it copies
-                continue
+        if lid not in in_crops:
             xs, ys = zip(*osm.centre[lid])
+            ax.plot(xs, ys, color='#dddddd', lw=1, zorder=1)
+    for name, centre, core, turns, *_, lines in made:
+        for line in lines.values():
+            xs, ys = zip(*line)
+            ax.plot(xs, ys, color='#dddddd', lw=1, zorder=1)
+        for lid, kind in turns.items():
+            xs, ys = zip(*lines[lid])
             ax.plot(xs, ys, color=colours[kind], lw=2, zorder=2 + (kind != 'straight'))
-            ax.annotate('', xy=osm.centre[lid][-1], xytext=osm.centre[lid][-3],
+            ax.annotate('', xy=lines[lid][-1], xytext=lines[lid][-3],
                         arrowprops={'arrowstyle': '-|>', 'color': colours[kind], 'lw': 1.5}, zorder=4)
         ax.text(centre[0], centre[1], name.replace('mcity_', ''), fontsize=8, ha='center', va='center', zorder=5,
                 bbox={'facecolor': 'white', 'alpha': 0.85, 'lw': 0.5, 'edgecolor': '#333'})

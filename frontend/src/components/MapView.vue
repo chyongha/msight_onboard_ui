@@ -17,7 +17,7 @@ const props = defineProps({
   settings: { type: Object, required: true }, // { followEgo, showGpsBox, showSdsmBox, showLegend, showWarningRange } - see App.vue
   goToTarget: { type: Object, default: null }, // { lat, lon, requestedAt } - jump the map here (the 'go to intersection' menu)
   sdsmFrame: { type: Object, default: null }, // latest SDSM sensor frame - { source_id, equipment_type, lat, lon, objects[] } or null - shown whenever present, no separate toggle (App.vue's view mode controls whether the map itself renders at all)
-  conflicts: { type: Array, default: () => [] }, // active collision predictions, most urgent first - [{ key, vruId, vehicleId, involvesYou, point: {lat, lon}, warningCircle, ttc }] (see useSocket.js)
+  conflicts: { type: Array, default: () => [] }, // active collision predictions, most urgent first - [{ key, vruId, otherVehicleId, vehicleId, involvesYou, point: {lat, lon}, warningCircle, ttc }] (see useSocket.js)
 })
 const emit = defineEmits(['stop-following'])
 
@@ -230,23 +230,26 @@ function buildVehicleIcon(color, lengthM, widthM, lat) {
 }
 
 // while a collision is predicted:
-//   your own (CONFLICT): the at-risk VRU turns red and your car gets a red outline
-//   nearby (NEARBY, two other road users): that VRU turns orange and the other
-//   SDSM vehicle gets an orange outline
+//   your own (CONFLICT): the at-risk VRU turns red, or (vehicle-to-vehicle) the
+//   other vehicle gets a red outline, and your car gets a red outline
+//   nearby (NEARBY, two other road users): that VRU turns orange and the SDSM
+//   vehicles involved get an orange outline
 function applyConflictStyling() {
   if (!map) return
   const mine = props.conflicts.filter((c) => c.involvesYou)
   const nearby = props.conflicts.filter((c) => !c.involvesYou)
-  const vruMine = new Set(mine.map((c) => c.vruId))
-  const vruNearby = new Set(nearby.map((c) => c.vruId))
-  const vehNearby = new Set(nearby.map((c) => c.vehicleId))
+  const vruMine = new Set(mine.map((c) => c.vruId).filter((id) => id !== null))
+  const vehMine = new Set(mine.map((c) => c.otherVehicleId).filter((id) => id !== null && id !== undefined))
+  const vruNearby = new Set(nearby.map((c) => c.vruId).filter((id) => id !== null))
+  const vehNearby = new Set(nearby.flatMap((c) => [c.vehicleId, c.otherVehicleId]).filter((id) => id !== null && id !== undefined))
   Object.entries(sdsmObjectMarkers).forEach(([id, marker]) => {
     const n = Number(id)
     const el = marker.getElement()
     el?.classList.toggle('conflict-vru', vruMine.has(n))
     el?.classList.toggle('conflict-vru-nearby', !vruMine.has(n) && vruNearby.has(n))
-    el?.classList.toggle('conflict-veh-nearby', vehNearby.has(n))
-    marker.setZIndexOffset(vruMine.has(n) || vruNearby.has(n) || vehNearby.has(n) ? 500 : 0)
+    el?.classList.toggle('conflict-veh', vehMine.has(n))
+    el?.classList.toggle('conflict-veh-nearby', !vehMine.has(n) && vehNearby.has(n))
+    marker.setZIndexOffset(vruMine.has(n) || vehMine.has(n) || vruNearby.has(n) || vehNearby.has(n) ? 500 : 0)
   })
   egoMarker?.getElement()?.classList.toggle('conflict-ego', mine.length > 0)
 }
@@ -574,7 +577,8 @@ watch(() => props.settings.showWarningRange, updateWarningRanges)
 :global(.conflict-vru .marker-body) {
   stroke: #cc0000;
 }
-:global(.conflict-ego .marker-body) {
+:global(.conflict-ego .marker-body),
+:global(.conflict-veh .marker-body) {
   stroke: #cc0000;
   stroke-width: 3.5;
 }

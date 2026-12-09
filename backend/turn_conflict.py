@@ -1,14 +1,18 @@
 """
 Map-based collision prediction: turning vehicles vs pedestrians and cyclists (VRUs),
-using the lab's algorithm in collision_engine/ (COLLISION_MODE=right_turn).
+using the lab's algorithm in collision_engine/ (COLLISION_MODE=right_turn), and
+vs other vehicles (vehicle_conflict.py, COLLISION_V2V=1).
 
     SDSM hex -> parse -> merge -> insert ego -> StreamPreprocessor
              -> WarningEngine -> keep conflicts -> WarningSignalController
+             -> vehicle_conflict -> keep conflicts -> VehicleConflictTracker
 
-  - right turns always; left turns too with COLLISION_LEFT_TURN=1 (vehicles on a
+  - right turns always; left turns too with COLLISION_TURN=1 (vehicles on a
     left-turn lanelet or in a dedicated left-turn lane)
   - this car's conflicts always ("CONFLICT"); other SDSM vehicles' too with
     COLLISION_SCOPE=all ("NEARBY")
+  - vehicle-to-vehicle only while the vehicle is turning (this car, or with
+    COLLISION_SCOPE=all another one): another vehicle crossing or merging with its turn
 
 Differences from the lab's onboard_realtime_warning.py:
   - the intersection is picked automatically from the ego GPS (nearest mapped
@@ -31,6 +35,7 @@ import time
 from collections import deque
 
 import config
+from decoder import CODEC_LOCK
 from geometry import distance_m
 
 if config.COLLISION_ENGINE_DIR not in sys.path:
@@ -45,6 +50,8 @@ from warning.defaults import EGO_TRAJ_ID
 from warning.map.map import load_map
 from warning.preprocessing import SdsmMerger, StreamPreprocessor, parse_sdsm_hex
 from warning.utils import setup_configs
+
+from vehicle_conflict import VehicleConflictTracker, find_vehicle_conflicts
 
 _EGO_HISTORY_S = 3.0
 _EGO_LENGTH_M, _EGO_WIDTH_M = 5.0, 2.0  # same as parse_bsm_hex
@@ -159,7 +166,7 @@ class _Site:
             prediction_dt=float(w.get('dt', 0.1)),
             kf_warmup_frames=warmup,
             build_pred_trajectory=False,
-            predict_left_turns=config.COLLISION_LEFT_TURN,
+            predict_left_turns=config.COLLISION_TURN,
             **sizes,
         )
         # the algorithm, part 2: compare predicted paths and find conflicts
@@ -175,6 +182,9 @@ class _Site:
         self.merger = SdsmMerger(slot_tol=float(w.get('sdsm_merge_slot_tolerance_ms', 50.0)) / 1000.0)
         # remembers which car/VRU pairs are already warning
         self.state = WarningSignalController(message_style='onboard')
+        # vehicle-to-vehicle: the same for car/car pairs
+        self.v2v = VehicleConflictTracker(confirm_frames=2, hold_s=0.5)
+        self.vehicle_size = (sizes['vehicle_length'], sizes['vehicle_width'])
         self.last_sdsm_ts = None
         self.pending_frame = None
 
@@ -195,7 +205,7 @@ class TurnConflictDetector:
             raise FileNotFoundError(f'no lanelet2 map for {self.fixed_location!r}')
 
         self._ego_lock = threading.Lock()   # GPS arrives on a different thread
-        self._parse_lock = threading.Lock()  # the SDSM decoder object is shared
+        self._parse_lock = CODEC_LOCK       # the SDSM decoder object is shared with the UDP listeners (decoder.py)
         self._site_lock = threading.RLock()  # the site can change from two threads
         self._fixes = deque()               # (received_at, lat, lon)
         self._queue = queue.Queue(maxsize=_QUEUE_SIZE)
@@ -374,7 +384,12 @@ class TurnConflictDetector:
 
     @staticmethod
     def _substitute_ego(objects, ego):
-        """Replace ego's own SDSM detection (the nearest vehicle) with the GPS position."""
+        """Replace ego's own SDSM detection (the nearest vehicle) with the GPS position.
+        Known limit: in a frame where the sensor misses this car, a car within
+        COLLISION_EGO_MATCH_M (e.g. a van stopped beside it) is dropped instead for
+        that frame; the tracker carries it over. Stricter rules (a side limit,
+        remembering other cars' IDs) were tried and broke recorded drives, where
+        the car's detection is often metres from its GPS."""
         result = list(objects)
         # vehicles only, so a pedestrian close to the car is never removed by mistake
         vehicles = [o for o in result if o.category != RoadUserCategory.PEDESTRIAN]
@@ -467,6 +482,7 @@ class TurnConflictDetector:
                                   _predicted_path(ru, 'constant_velocity')) or (c.vru_x, c.vru_y)
             meet_lat, meet_lon = site.to_latlon(*meet)
             conflicts.append({
+                'kind': 'vru',
                 'involves_you': c.vehicle_id == EGO_TRAJ_ID,
                 'turn': 'left' if c.route_type == 'left_turn' else 'right',
                 'vehicle': {
@@ -490,4 +506,56 @@ class TurnConflictDetector:
                 'conflict_point': {'lat': meet_lat, 'lon': meet_lon},
                 'warning_circle': self._warning_circle(site, c),
             })
+        # 12. vehicle-to-vehicle: turning vehicles vs other vehicles
+        if config.COLLISION_V2V:
+            conflicts += self._vehicle_conflicts(site, tracked, by_id, ego, keep_others, merged.timestamp)
         return conflicts, previous_frame or frame
+
+    def _vehicle_conflicts(self, site, tracked, by_id, ego, keep_others, timestamp):
+        """Turning vehicles vs other moving vehicles (vehicle_conflict.py), for the
+        UI in the same shape as the VRU conflicts, with 'kind': 'vehicle'."""
+        # with COLLISION_SCOPE=ego only this car's turn is checked (much less work)
+        found = find_vehicle_conflicts(tracked, site.ttc_threshold, config.V2V_CROSS_GAP_S,
+                                       config.V2V_MERGE_HEADWAY_S, site.vehicle_size,
+                                       turning_ids=None if keep_others else {EGO_TRAJ_ID})
+        # this car only as the turning vehicle, and only with its GPS; with
+        # COLLISION_SCOPE=all also pairs of other vehicles
+        found = [c for c in found
+                 if (c.vehicle_id == EGO_TRAJ_ID and ego is not None)
+                 or (keep_others and EGO_TRAJ_ID not in (c.vehicle_id, c.other_id))]
+        active, new_keys = site.v2v.update(found, timestamp)
+
+        def sensor_id(traj_id):
+            # undo step 4, so the UI gets the ID the sensor sent; this car is None
+            return None if traj_id == EGO_TRAJ_ID else (0 if traj_id == _SDSM_ID_ZERO_ALIAS else traj_id)
+
+        out = []
+        for c in active:
+            other = by_id.get(c.other_id)
+            (vx, vy), (ox, oy) = c.vehicle_xy, c.other_xy
+            vehicle_lat, vehicle_lon = site.to_latlon(vx, vy)
+            other_lat, other_lon = site.to_latlon(ox, oy)
+            point_lat, point_lon = site.to_latlon(*c.point)
+            circle_lat, circle_lon = site.to_latlon((vx + ox) / 2, (vy + oy) / 2)
+            out.append({
+                'kind': 'vehicle',
+                'involves_you': c.vehicle_id == EGO_TRAJ_ID,
+                'turn': 'left' if c.route_type == 'left_turn' else 'right',
+                'conflict': c.kind,              # 'crossing' or 'merge'
+                'vehicle': {'id': sensor_id(c.vehicle_id), 'lat': vehicle_lat, 'lon': vehicle_lon},
+                'other': {
+                    'id': sensor_id(c.other_id),
+                    'lat': other_lat,
+                    'lon': other_lon,
+                    'speed': round(other.speed, 2) if other is not None else 0.0,
+                    'heading_deg': round((90.0 - math.degrees(other.heading)) % 360, 1) if other is not None else 0.0,
+                },
+                'time_to_conflict': c.time_to_conflict,
+                'gap_s': c.gap_s,
+                'is_new': c.key in new_keys,
+                'intersection': site.name,
+                'conflict_point': {'lat': point_lat, 'lon': point_lon},
+                'warning_circle': {'lat': circle_lat, 'lon': circle_lon,
+                                   'radius_m': round(math.hypot(vx - ox, vy - oy), 2)},
+            })
+        return out

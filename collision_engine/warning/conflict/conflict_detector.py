@@ -164,6 +164,15 @@ def _blocked_by_vehicle(
     set (same lanelet or a successor of the turning vehicle) are considered.
     Vehicles on adjacent/parallel lanelets are ignored.
     """
+    # msight_onboard_ui: a vehicle blocks only when it is ON the path ahead: its
+    # centre within half the two vehicles' widths (+ BLOCK_MARGIN_M) of the path's
+    # centre line. The lab used the two half-diagonals (about 5 m) as a radius,
+    # so a van stopped in the next lane, 3.5 m to the side, "blocked" and the
+    # pedestrian it hides from the driver got no warning (12/14 field-test case 2).
+    # The lane filter below doesn't prevent that: the lane matcher often puts a
+    # stopped vehicle in a neighbouring or turning lane.
+    veh_w = vehicle_sizes[veh_id][1] if veh_id in vehicle_sizes else 2.0 * veh_r
+    path = [(vx, vy) for t_v, vx, vy in veh_pts if t_v < t_conflict]
     for other_id, (ox, oy) in vehicle_positions.items():
         if other_id == veh_id:
             continue
@@ -171,14 +180,29 @@ def _blocked_by_vehicle(
             other_lane = vehicle_lane_ids.get(other_id)
             if other_lane is not None and other_lane not in blocking_lane_ids:
                 continue
-        other_r = _half_diag(*vehicle_sizes[other_id]) if other_id in vehicle_sizes else 0.0
-        blocking_thr = veh_r + other_r
-        for t_v, vx, vy in veh_pts:
-            if t_v >= t_conflict:
-                break
-            if math.sqrt((vx - ox) ** 2 + (vy - oy) ** 2) <= blocking_thr:
-                return other_id
+        other_w = vehicle_sizes[other_id][1] if other_id in vehicle_sizes else 0.0
+        blocking_thr = veh_w / 2 + other_w / 2 + BLOCK_MARGIN_M
+        if _distance_to_polyline(ox, oy, path) <= blocking_thr:
+            return other_id
     return None
+
+
+BLOCK_MARGIN_M = 0.5   # msight_onboard_ui, see _blocked_by_vehicle
+
+
+def _distance_to_polyline(x, y, points):
+    """msight_onboard_ui: shortest distance from (x, y) to the polyline (inf if empty)."""
+    if not points:
+        return math.inf
+    if len(points) == 1:
+        return math.hypot(x - points[0][0], y - points[0][1])
+    best = math.inf
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        seg = dx * dx + dy * dy
+        f = 0.0 if seg == 0 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / seg))
+        best = min(best, math.hypot(x0 + f * dx - x, y0 + f * dy - y))
+    return best
 
 
 def detect_rt_conflicts(

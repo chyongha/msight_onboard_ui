@@ -82,9 +82,16 @@ COLLISION_EGO_MATCH_M = _float('COLLISION_EGO_MATCH_M', 5.0)   # SDSM vehicle wi
 # all  = also warn ("NEARBY") when any other SDSM vehicle is; still needs this car's
 #        GPS (or COLLISION_LOCATION) to know which intersection it is
 COLLISION_SCOPE = _str('COLLISION_SCOPE', 'ego')
-# 1 = also predict left turns (vehicles on a left-turn lanelet or in a dedicated
-# left-turn lane) and warn about pedestrians in their path, like right turns
-COLLISION_LEFT_TURN = _bool('COLLISION_LEFT_TURN', False)
+# which turns to predict and warn about (pedestrians and, with COLLISION_V2V, vehicles):
+# 1 = right and left turns (left = on a left-turn lanelet or in a dedicated left-turn lane)
+# 0 = right turns only
+# (COLLISION_LEFT_TURN is this setting's old name and still works)
+COLLISION_TURN = _bool('COLLISION_TURN', _bool('COLLISION_LEFT_TURN', True))
+# vehicle-to-vehicle: warn when another vehicle's predicted path crosses or
+# merges with a turning vehicle's (vehicle_conflict.py)
+COLLISION_V2V = _bool('COLLISION_V2V', True)
+V2V_CROSS_GAP_S = _float('V2V_CROSS_GAP_S', 1.5)          # crossing: warn when one clears the crossing point less than this before the other gets there
+V2V_MERGE_HEADWAY_S = _float('V2V_MERGE_HEADWAY_S', 2.5)  # merging: warn when they reach the merge point less than this apart
 # simple mode only
 COLLISION_HORIZON_S = _float('COLLISION_HORIZON_S', 5.0)       # how far ahead to predict
 COLLISION_DT_S = _float('COLLISION_DT_S', 0.1)                 # prediction time step

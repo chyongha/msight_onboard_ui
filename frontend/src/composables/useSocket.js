@@ -72,7 +72,8 @@ export function useMsightSocket() {
   let sdsmStaleTimer = null // same idea, one timer for the one latest SDSM frame
   const sdsmObjects = new Map() // object id -> { obj, seenAt } across recent messages, see SDSM_OBJECT_LINGER_MS
   // active collision predictions for the map, most urgent first:
-  // [{ key, vruId, vehicleId (null = this car), involvesYou, point: {lat, lon}, warningCircle, ttc, severity }]
+  // [{ key, vruId, otherVehicleId (vehicle-to-vehicle; then vruId is null), vehicleId (null = this car),
+  //    involvesYou, point: {lat, lon}, warningCircle, ttc, severity }]
   const conflicts = ref([])
   const intersections = ref([]) // [{ id, name, lat, lon }] sent by the backend on connect
   const conflictEntries = new Map() // vehicle + vru pair key -> entry + seenAt
@@ -89,12 +90,16 @@ export function useMsightSocket() {
   }
 
   function noteConflict(data) {
-    if (data.vru_id === undefined || data.vru_id === null) return
+    // the road user at risk: a pedestrian / cyclist, or (vehicle-to-vehicle) another vehicle
+    const vruId = data.vru_id ?? null
+    const otherVehicleId = data.other_vehicle_id ?? null
+    if (vruId === null && otherVehicleId === null) return
     const vehicleId = data.vehicle_id ?? null // null = this car
-    const key = `${vehicleId ?? 'you'}-${data.vru_id}`
+    const key = `${vehicleId ?? 'you'}-${vruId !== null ? `vru${vruId}` : `veh${otherVehicleId}`}`
     conflictEntries.set(key, {
       key,
-      vruId: data.vru_id,
+      vruId,
+      otherVehicleId,
       vehicleId,
       involvesYou: data.involves_you ?? true,
       point: data.conflict_point ?? null,

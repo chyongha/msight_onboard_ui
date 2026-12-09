@@ -2,7 +2,8 @@
 Turns raw bytes into dictionary {type, warning, text, lat, lon}  that gets socketio.emit() to the frontend
 RSU sends out hex strings
 """
-from binascii import unhexlify  # turns hex string into bytes 
+import threading
+from binascii import unhexlify  # turns hex string into bytes
 
 from codec.utils import load_v2xlib
 from codec.ICADecoder import ica_decoder
@@ -10,7 +11,13 @@ from codec.RSADecoder import rsa_decoder
 from codec.SDSMDecoder import sdsm_decoder
 from alert_formatter import format_ica, format_rsa, format_sdsm
 
-v2xlib = load_v2xlib()  # the pycrate-generated ASN.1 codec 
+v2xlib = load_v2xlib()  # the pycrate-generated ASN.1 codec
+
+# The codec's decoder objects are shared and not thread-safe: two threads in one
+# at once get errors like "'NoneType' object has no attribute '_typeref'" (or a
+# wrong result). The UDP listeners and the collision worker (turn_conflict.py)
+# decode on different threads, so every decode holds this.
+CODEC_LOCK = threading.Lock()
 
 # J2735 standards 
 _MSG_ID_ICA = 23  # 0x17
@@ -118,5 +125,6 @@ def decode_message(raw_bytes: bytes) -> tuple[str, dict]:
         raise ValueError(f'Unrecognized message id: {msg_id} (0x{msg_id:04x}), starts with hex {hex_str[:24]}')  # caught by udp_listener.py, which logs it and moves on rather than crashing the listener thread
 
     decode_fn, format_fn, event = _DISPATCH[msg_id] 
-    decoded = decode_fn(hex_str)  
+    with CODEC_LOCK:
+        decoded = decode_fn(hex_str)
     return event, format_fn(decoded)  # format_fn flattens that nested structure into the simple {type, lat, lon, ...} shape the frontend expects
