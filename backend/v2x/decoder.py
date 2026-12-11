@@ -9,7 +9,7 @@ from codec.utils import load_v2xlib
 from codec.ICADecoder import ica_decoder
 from codec.RSADecoder import rsa_decoder
 from codec.SDSMDecoder import sdsm_decoder
-from alert_formatter import format_ica, format_rsa, format_sdsm
+from v2x.alert_formatter import format_ica, format_rsa, format_sdsm
 
 v2xlib = load_v2xlib()  # the pycrate-generated ASN.1 codec
 

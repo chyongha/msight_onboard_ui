@@ -7,7 +7,7 @@ collision mode and without lanelet2.
 import json
 import os
 
-import config
+from core import config
 
 
 def list_intersections() -> list:

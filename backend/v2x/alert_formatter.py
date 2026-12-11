@@ -6,7 +6,7 @@ import time
 from datetime import datetime
 
 from codec.itis_codes import ITIS
-from geometry import offset_latlon
+from core.geometry import offset_latlon
 
 # ITIS code of the event : name of the event
 _ITIS_NAME_BY_CODE = {code: name for name, code in ITIS.items()}

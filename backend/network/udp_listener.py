@@ -10,11 +10,11 @@ import socket
 import threading
 import time
 
-import config
-import relevance
-from alert_formatter import format_conflict
-from conflict import ConflictDetector
-from decoder import decode_message, message_hex
+from core import config
+from v2x import relevance
+from v2x.alert_formatter import format_conflict
+from collision.conflict import ConflictDetector
+from v2x.decoder import decode_message, message_hex
 
 
 
@@ -27,7 +27,7 @@ def _create_conflict_detector():
     try:
         if config.COLLISION_MODE != 'right_turn':
             raise ValueError(f'unknown COLLISION_MODE {config.COLLISION_MODE!r}')
-        from turn_conflict import TurnConflictDetector
+        from collision.turn_conflict import TurnConflictDetector
         return TurnConflictDetector()
     except Exception as e:
         print(f'[collision] PREDICTION DISABLED: {e!r}')

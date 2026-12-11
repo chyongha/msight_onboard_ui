@@ -1,5 +1,5 @@
 # Lets `pip install .` install the backend's dependencies. Nothing else is
-# packaged: the app runs from this folder (./run_all.sh). The dependency list
+# packaged: the app runs from this folder (./scripts/run_all.sh). The dependency list
 # lives in backend/requirements.txt so there is one place to change it.
 
 [build-system]

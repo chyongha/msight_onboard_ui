@@ -68,11 +68,11 @@ if [ "$(uname -s)" = "Linux" ]; then
   say "Checking the backend loads, including collision prediction"
   (cd backend && ../.venv/bin/python - <<'PY'
 import contextlib, io
-import config
+from core import config
 config.COLLISION_LOCATION = 'auto'
 import app  # noqa: F401  (Flask, Socket.IO, codec)
 with contextlib.redirect_stdout(io.StringIO()):
-    from turn_conflict import TurnConflictDetector, load_site, mapped_intersections
+    from collision.turn_conflict import TurnConflictDetector, load_site, mapped_intersections
     TurnConflictDetector()
     load_site('huronPkwy_plymouth', 'ouster')
 print(f'OK: backend loads, lanelet2 works, {len(mapped_intersections())} intersection maps found')
@@ -98,4 +98,4 @@ else
   fail "no Node.js 18+ and no built UI in frontend/dist. Pull again (dist is in git) or install Node.js."
 fi
 
-say "Done. Start everything with:  ./run_all.sh"
+say "Done. Start everything with:  ./scripts/run_all.sh"

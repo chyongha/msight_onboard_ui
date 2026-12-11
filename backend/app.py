@@ -10,9 +10,9 @@ import os
 from flask import Flask, send_from_directory
 from flask_socketio import SocketIO, emit
 
-import config
-from intersections import list_intersections
-from udp_listener import start_ica_listener, start_rsa_listener, start_sdsm_listener, start_ego_listener
+from core import config
+from collision.intersections import list_intersections
+from network.udp_listener import start_ica_listener, start_rsa_listener, start_sdsm_listener, start_ego_listener
 
 _FRONTEND_DIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend', 'dist')
 

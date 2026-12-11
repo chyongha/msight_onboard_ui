@@ -34,9 +34,9 @@ import threading
 import time
 from collections import deque
 
-import config
-from decoder import CODEC_LOCK
-from geometry import distance_m
+from core import config
+from v2x.decoder import CODEC_LOCK
+from core.geometry import distance_m
 
 if config.COLLISION_ENGINE_DIR not in sys.path:
     sys.path.insert(0, config.COLLISION_ENGINE_DIR)  # the bundled copy wins over any installed one
@@ -51,7 +51,7 @@ from warning.map.map import load_map
 from warning.preprocessing import SdsmMerger, StreamPreprocessor, parse_sdsm_hex
 from warning.utils import setup_configs
 
-from vehicle_conflict import VehicleConflictTracker, find_vehicle_conflicts
+from collision.vehicle_conflict import VehicleConflictTracker, find_vehicle_conflicts
 
 _EGO_HISTORY_S = 3.0
 _EGO_LENGTH_M, _EGO_WIDTH_M = 5.0, 2.0  # same as parse_bsm_hex

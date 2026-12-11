@@ -8,8 +8,8 @@ If not sure, just show it
 """
 import time
 
-import config
-from geometry import distance_m
+from core import config
+from core.geometry import distance_m
 
 _ego = None  # (lat, lon, received_at) 
 

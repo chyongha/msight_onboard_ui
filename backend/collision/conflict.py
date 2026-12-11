@@ -19,8 +19,8 @@ import threading
 import time
 from collections import deque
 
-import config
-from geometry import meters_per_deg_lat, meters_per_deg_lon
+from core import config
+from core.geometry import meters_per_deg_lat, meters_per_deg_lon
 
 _EGO_HISTORY_S = 2.0      # how much GPS history to keep
 _EGO_BASELINE_S = 0.4     # minimum time between the two fixes used for velocity

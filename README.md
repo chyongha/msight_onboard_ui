@@ -18,7 +18,7 @@ The short version, no sudo needed:
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # once, only if `python3 -m venv` doesn't work
 ./scripts/setup.sh                                 # once, and again when requirements change
-./run_all.sh                                       # UI at http://localhost:5000
+./scripts/run_all.sh                                       # UI at http://localhost:5000
 ```
 
 ## Setup on macOS (development)
@@ -30,7 +30,7 @@ conda env create -f environment.yml   # once
 conda activate msight_onboard
 ./scripts/fix_lanelet2_macos.sh       # once; without it Python crashes on import lanelet2.core
 ./scripts/setup.sh                    # installs the frontend
-./run_all.sh                          # dev server at http://localhost:3000, live reload
+./scripts/run_all.sh                          # dev server at http://localhost:3000, live reload
 ```
 
 After changing the UI, run `npm run build` in `frontend/` and commit
@@ -57,7 +57,7 @@ to the vehicle computer separately if you want to run the tests there.
 
 ## Running the real GPS bridge
 
-`gps_bridge.py` (project root) is what feeds the map's live ego marker from
+`backend/network/gps_bridge.py` is what feeds the map's live ego marker from
 a *real* vehicle, instead of the test scripts' simulated path - it
 subscribes to the real ROS2 topic a vehicle's GPS/INS driver publishes on
 (`/ins/nav_sat_fix`, the same mechanism proven in `veh_coord_node/
@@ -71,7 +71,7 @@ can actually reach the vehicle's ROS2 network - almost certainly the
 vehicle's own onboard computer, not necessarily the same machine the
 backend runs on:
 ```bash
-GPS_TARGET_HOST=192.168.1.50 EGO_UDP_PORT=4003 python3 backend/gps_bridge.py
+GPS_TARGET_HOST=192.168.1.50 EGO_UDP_PORT=4003 python3 backend/network/gps_bridge.py
 ```
 (`GPS_TARGET_HOST` defaults to `127.0.0.1`, `EGO_UDP_PORT` to `4003` - only
 override what's actually different from the backend's own `config.py` values.)
@@ -81,6 +81,25 @@ Because `test_cases/gps/test_gps.py` sends the exact same
 mocks (no ROS2, no vehicle) already exercises the identical backend/
 frontend code path `gps_bridge.py` feeds for real - not an approximation of
 the real integration, the same one.
+
+## Backend layout
+
+```
+backend/
+  app.py              Flask + Socket.IO: starts the listeners, serves the built UI
+  requirements.txt
+  core/               config.py (settings from deploy.env), geometry.py (lat/lon maths)
+  codec/              J2735 encoders/decoders (ICA, RSA, SDSM)
+  v2x/                decoder.py (bytes -> message), alert_formatter.py (message -> UI alert),
+                      relevance.py (RSA distance filter)
+  network/            udp_listener.py (RSU and GPS input), gps_bridge.py (ROS2 GPS -> UDP,
+                      run separately under ROS's Python)
+  collision/          turn_conflict.py (map-based, the lab's algorithm), vehicle_conflict.py
+                      (vehicle-to-vehicle), conflict.py (straight-line), intersections.py
+```
+
+Run the backend from `backend/` (`python app.py`, as `scripts/run_all.sh` does);
+modules import each other from there, e.g. `from core import config`.
 
 ## How it works
 
@@ -153,7 +172,7 @@ sending when there's nothing to report, so the frontend clears the banner
 + map pin after ~3s of silence (`useSocket.js`) rather than waiting for an
 explicit `warning: false`.
 
-## Collision prediction (`backend/conflict.py`)
+## Collision prediction (`backend/collision/conflict.py`)
 
 SDSM only reports what the sensor currently sees, so the backend predicts
 conflicts itself. Each SDSM frame, it projects this vehicle and every detected
@@ -164,10 +183,10 @@ This is a **straight-line baseline**, not the map-based right-turn algorithm in
 `msight_warning_app`: it can't anticipate a turn before the heading changes. It
 makes no prediction without a fresh GPS fix or while the vehicle is stopped.
 Set `COLLISION_PREDICTION=0` to turn it off; thresholds are the `COLLISION_*`
-values in `backend/config.py`. Test with the `straight-*` scenarios in
+values in `backend/core/config.py`. Test with the `straight-*` scenarios in
 `test_cases/collision/test_collision.py` (`--check` runs them without the UI).
 
-### Map-based right-turn mode (`backend/turn_conflict.py`)
+### Map-based right-turn mode (`backend/collision/turn_conflict.py`)
 
 Set `COLLISION_MODE=right_turn` to run the lab's algorithm (Kalman
 tracking, lane maps, right-turn path prediction). It lives in

@@ -10,7 +10,7 @@ Where a value comes from, first match wins:
 """
 import os
 
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # msight_onboard_ui/
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # msight_onboard_ui/
 
 
 def _load_env_file(name):

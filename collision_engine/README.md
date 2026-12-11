@@ -1,7 +1,7 @@
 # collision_engine
 
 The lab's right-turn collision-warning algorithm, copied from
-`msight_warning_app` so this UI runs on its own. `backend/turn_conflict.py`
+`msight_warning_app` so this UI runs on its own. `backend/collision/turn_conflict.py`
 is the only thing that uses it.
 
 | Folder | What it is | Copied from |
@@ -28,5 +28,5 @@ copy the updated files over and rerun
 The lab's own scripts remove "the car's own detection" by deleting the
 object nearest the car's GPS, whatever its type, so a pedestrian within
 5 m can be deleted at the most dangerous moment. The UI does this step
-itself (`_substitute_ego` in `backend/turn_conflict.py`) and only
+itself (`_substitute_ego` in `backend/collision/turn_conflict.py`) and only
 removes vehicles.

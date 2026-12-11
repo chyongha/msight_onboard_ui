@@ -22,7 +22,7 @@ export function bearingBetween(lat1, lon1, lat2, lon2) {
 }
 
 // flat-earth approximation, meters - fine at intersection/local scale (same
-// reasoning backend/geometry.py already uses server-side). Only used here
+// reasoning backend/core/geometry.py already uses server-side). Only used here
 // as a movement-detection threshold, not for precision distance.
 export function roughMetersBetween(lat1, lon1, lat2, lon2) {
   const METERS_PER_DEG_LAT = 111320

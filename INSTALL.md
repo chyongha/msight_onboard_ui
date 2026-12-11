@@ -6,7 +6,7 @@ Four programs make up the system. Most of the time two terminals are enough
 | Program | Command | What it does |
 |---|---|---|
 | GPS/INS driver | `ros2 launch oxts run.py` | Publishes the car's GPS on the ROS2 topic `/ins/nav_sat_fix` |
-| GPS bridge | `python3 backend/gps_bridge.py` | Forwards that GPS to the backend (UDP port 4003) |
+| GPS bridge | `python3 backend/network/gps_bridge.py` | Forwards that GPS to the backend (UDP port 4003) |
 | Backend | `python3 backend/app.py` | Receives ICA / RSA / SDSM from the RSU, predicts collisions, and serves the UI at **http://localhost:5000** |
 | Frontend dev server (optional) | `npm run dev` | Live-reloading UI at http://localhost:3000, only needed when editing the UI |
 
@@ -57,7 +57,7 @@ To change settings on this computer only, put just those lines in a new file
 git, so `git pull` never overwrites it. Restart the programs after any change.
 
 The rest of the settings (thresholds, logging, frontend dev server) are explained
-in the comments inside `deploy.env` and `backend/config.py`.
+in the comments inside `deploy.env` and `backend/core/config.py`.
 
 ---
 
@@ -118,7 +118,7 @@ ros2 launch oxts run.py
 
 # Terminal 2 - backend + UI + GPS bridge
 cd msight_onboard_ui
-./run_all.sh
+./scripts/run_all.sh
 ```
 
 Open **http://localhost:5000**. `Ctrl+C` in terminal 2 stops all of its programs.
@@ -135,13 +135,13 @@ ros2 launch oxts run.py
 
 # Terminal 2 - backend + UI
 cd msight_onboard_ui
-./run_all.sh
+./scripts/run_all.sh
 
 # Terminal 3 - GPS bridge
 cd ~/ros_ws
 . install/setup.sh
 cd ~/msight_onboard_ui
-python3 backend/gps_bridge.py
+python3 backend/network/gps_bridge.py
 ```
 
 ### Option 3: every program separately (if run_all.sh doesn't work)
@@ -160,7 +160,7 @@ cd msight_onboard_ui
 cd ~/ros_ws
 . install/setup.sh
 cd ~/msight_onboard_ui
-python3 backend/gps_bridge.py
+python3 backend/network/gps_bridge.py
 
 # Terminal 4 - frontend dev server (optional, only when editing the UI)
 cd msight_onboard_ui/frontend
@@ -199,7 +199,7 @@ If you use the dev server instead, also set `FRONTEND_HOST=0.0.0.0` and
 | Problem | Fix |
 |---|---|
 | `Address already in use` | Another copy is still running. `ss -ltnup \| grep -E '5000\|343[456]\|4003'` shows which program has the port; stop it, or change the port in `deploy.local.env`. |
-| `[collision] PREDICTION DISABLED ... lanelet2` | The backend was started with the wrong Python. Use `./run_all.sh` or `.venv/bin/python backend/app.py`; run `./scripts/setup.sh` if `.venv` is missing. |
+| `[collision] PREDICTION DISABLED ... lanelet2` | The backend was started with the wrong Python. Use `./scripts/run_all.sh` or `.venv/bin/python backend/app.py`; run `./scripts/setup.sh` if `.venv` is missing. |
 | `ModuleNotFoundError: rclpy` from the GPS bridge | The ROS workspace isn't sourced in that terminal (`. install/setup.sh`), or `.venv` is activated there. |
 | GPS box says "No GPS signal yet" | Check `ros2 topic echo /ins/nav_sat_fix` shows data, the bridge is running, and `EGO_UDP_PORT` / `GPS_TARGET_HOST` match the backend. |
 | No ICA / RSA / SDSM arriving | The RSU must send to this computer's IP on ports 3436 / 3434 / 3435. With `DEBUG_HEX=1` the backend prints every packet it receives. A firewall can block them (`sudo ufw allow 3434:3436/udp`). |
@@ -226,8 +226,8 @@ python3 veh_ros2_test.py
 docker exec -it ros2dev bash
 source /opt/ros/humble/setup.bash
 cd /workspace/msight_onboard_ui
-GPS_TARGET_HOST=host.docker.internal python3 backend/gps_bridge.py
+GPS_TARGET_HOST=host.docker.internal python3 backend/network/gps_bridge.py
 ```
 
-Run the backend on the laptop itself (`./run_all.sh`). For tests without any ROS2
+Run the backend on the laptop itself (`./scripts/run_all.sh`). For tests without any ROS2
 (fake ICA / RSA / SDSM / GPS), see `test_cases/README.md`.
