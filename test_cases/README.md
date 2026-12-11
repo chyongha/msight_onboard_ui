@@ -1,0 +1,274 @@
+# Test cases
+
+Each script sends real, encoded messages over UDP to the running backend, the
+same way the roadside unit (RSU) and the GPS bridge do. You then watch the UI.
+They read the ports from `deploy.env`, so nothing needs configuring.
+
+**Before running any of them:** start the UI (`./scripts/run_all.sh`), and run the
+scripts from the `msight_onboard_ui/` folder in the same conda env as the backend.
+
+| Folder | Script | What it tests |
+|---|---|---|
+| `j2735/` | `test_ica.py` | ICA messages: vehicle cards |
+| | `test_rsa.py` | RSA messages: road hazard cards, and the distance filter |
+| | `test_sdsm.py` | SDSM messages: detected objects on the map |
+| | `test_all.py` | ICA, RSA, SDSM and GPS together, as on the road |
+| `gps/` | `test_gps.py` | This car's GPS position |
+| `collision/` | `test_collision.py` | Collision warnings for one car and one pedestrian, with PASS/FAIL |
+| | `replay_intersection.py` | A real recorded drive at a real intersection, replayed onto the map |
+| | `check_against_lab.py` | Accuracy: every recorded drive vs the lab's results (no UI needed) |
+| | `measure_false_warnings.py` | False warnings: every warning judged against the car's and pedestrian's RTK (no UI needed) |
+| | `check_left_turns.py` | Left-turn path prediction vs real left turns (no UI needed) |
+| | `check_mcity.py` | The Mcity maps: a made-up right / left turn into a pedestrian at every Mcity intersection (no UI needed) |
+
+`common.py` and `collision/recorded_data.py` are shared helpers, not tests.
+
+## Watching the cases in the UI: `watch_in_ui.sh`
+
+The easiest way to check the collision warnings with your own eyes. With the UI
+running (`./scripts/run_all.sh`, open in the browser), in a second terminal:
+
+```bash
+./test_cases/watch_in_ui.sh                          # the 10 field-test cases (12/14 at Main & State)
+./test_cases/watch_in_ui.sh all                      # plus the basic pedestrian turns
+./test_cases/watch_in_ui.sh van-vru-right v2v-merge  # just these
+```
+
+For each case it prints what happens and what the UI should show, waits for
+Enter, plays it (about 15 s), prints the automatic PASS/FAIL (from the warning the
+backend actually sent the UI), and asks what you saw. The summary at the end lists
+both; if they disagree, look at that case again. `s` skips a case, `q` stops.
+
+To run them all in a row with no input, just watching the browser:
+
+```bash
+./test_cases/play_all_in_ui.sh                       # the 10 field-test cases, about 4 min
+./test_cases/play_all_in_ui.sh all                   # plus the basic pedestrian turns
+```
+
+Same cases and descriptions (both scripts read them from `ui_cases.sh`), the
+automatic PASS/FAIL after each, and a summary at the end; exit code 0 only if all passed.
+
+---
+
+## j2735/
+
+### test_ica.py
+Each ICA shows as a blue vehicle card and a red pin on the map, then clears after about 5 s.
+
+```bash
+python test_cases/j2735/test_ica.py                  # all 7 scenarios, 4 s apart
+python test_cases/j2735/test_ica.py hard-braking     # just one
+python test_cases/j2735/test_ica.py --list           # names: stop-line, hard-braking, hazard-stop-braking,
+                                                     #   hazard-lights, loss-of-control, disabled, crash
+```
+
+### test_rsa.py
+Each RSA shows as a card and a red pin on the map, then clears after about 5 s.
+
+```bash
+python test_cases/j2735/test_rsa.py                  # all 6 scenarios, 4 s apart
+python test_cases/j2735/test_rsa.py black-ice        # just one
+python test_cases/j2735/test_rsa.py --list           # names: pedestrian-accident, runaway-vehicle,
+                                                     #   wet-pavement, debris, black-ice, vehicle-fire
+python test_cases/j2735/test_rsa.py out-of-range     # distance filter (needs RELEVANCE_FILTER=1)
+```
+
+`out-of-range` sends a 100 m RSA with the car 400 m away (the backend prints
+"hidden" and no card appears), then 20 m away (card appears). With
+`RELEVANCE_FILTER=0` in `deploy.env`, both are shown.
+
+### test_sdsm.py
+Objects appear on the map and in the SDSM box (no cards). One message per second.
+
+```bash
+python test_cases/j2735/test_sdsm.py                 # moving: 2 vehicles + 1 pedestrian, until Ctrl+C
+python test_cases/j2735/test_sdsm.py still           # the same 3 standing still, 30 s
+python test_cases/j2735/test_sdsm.py vehicle         # one vehicle with every optional field, 20 s
+python test_cases/j2735/test_sdsm.py obstacle        # one obstacle (grey), 20 s
+python test_cases/j2735/test_sdsm.py signal-loss     # 10 s, then stops: markers clear within ~5 s
+python test_cases/j2735/test_sdsm.py still --seconds 60
+```
+
+### test_all.py
+SDSM and GPS every 0.5 s in the background, plus ICA/RSA.
+
+```bash
+python test_cases/j2735/test_all.py                  # realistic: an ICA or RSA every 4-15 s, until Ctrl+C
+python test_cases/j2735/test_all.py burst            # 6 alerts in 3 s: cards stack, then clear
+python test_cases/j2735/test_all.py stack            # alerts a few seconds apart, overlapping
+python test_cases/j2735/test_all.py quiet            # 15 s of SDSM + GPS only, then one RSA
+```
+
+All four j2735 scripts take `--binary` to send raw bytes like a real RSU
+(default is hex text; the backend accepts both).
+
+---
+
+## gps/
+
+### test_gps.py
+This car shows as the cyan box on the map and in the GPS box. One fix every 0.5 s.
+
+```bash
+python test_cases/gps/test_gps.py                    # moving back and forth, until Ctrl+C
+python test_cases/gps/test_gps.py still              # parked in one spot, 15 s
+python test_cases/gps/test_gps.py signal-loss        # 10 s, then stops: car and GPS box clear within ~5 s
+```
+
+---
+
+## collision/
+
+These need the conda env with lanelet2 (`environment.yml`) and the backend in
+`COLLISION_MODE=right_turn` (the default in `deploy.env`). The old setting name
+`COLLISION_LEFT_TURN` is now `COLLISION_TURN` (1 = right and left turns, 0 = right only).
+
+### test_collision.py
+One car and one pedestrian (or, for `v2v-*`, Avalon and other vehicles), encoded as real SDSM plus this car's GPS, 10 messages
+a second. Prints a table each second and the warning the UI raised, then PASS or FAIL.
+
+| Scenario | What happens | Expect | Backend mode |
+|---|---|---|---|
+| `collision` (default) | car turns right at Plymouth & Huron Pkwy as a pedestrian crosses there | warning | right_turn |
+| `no-collision` | same, but the pedestrian arrives 12 s after the car | no warning | right_turn |
+| `no-gps` | same collision, but no GPS for this car | no warning | right_turn |
+| `collision-scope-all` | the same collision with `COLLISION_SCOPE=all`: still this car's own (red) | warning | right_turn |
+| `nearby` | you wait 35 m back; another car turns right into the pedestrian, `COLLISION_SCOPE=all` | NEARBY warning | right_turn |
+| `nearby-scope-ego` | the same with the default `COLLISION_SCOPE=ego` | no warning | right_turn |
+| `left-turn` | car in the dedicated left-turn lane turns left as a pedestrian crosses, `COLLISION_TURN=1` | warning | right_turn |
+| `left-turn-miss` | left turn, but the pedestrian arrives 12 s after the car | no warning | right_turn |
+| `left-turn-off` | the left-turn collision with `COLLISION_TURN=0` (right turns only) | no warning | right_turn |
+| `mcity-collision` | at Mcity (intersection `mcity_052_039`), car drives north and turns right as a pedestrian crosses there | warning | right_turn |
+| `mcity-no-collision` | same, but the pedestrian crosses 12 s after the car | no warning | right_turn |
+| `mcity-left-turn` | at Mcity, car drives east and turns left as a pedestrian crosses there, `COLLISION_TURN=1` | warning | right_turn |
+| `v2v-merge` | field-test case 1 at Mcity: Avalon waits at the red beside the van (in the left-turn pocket), then turns right; a through car on green heads for the same lane | vehicle warning (merge) | right_turn |
+| `v2v-merge-late` | same, but the through car gets there 6 s after Avalon | no warning | right_turn |
+| `v2v-van-only` | Avalon turns right on red beside the stopped van, no other car | no warning | right_turn |
+| `v2v-left-cross` | field-test case 3: Avalon waits, then turns left past the van waiting opposite; an oncoming through car (middle lane) crosses its turn, `COLLISION_TURN=1` | vehicle warning (crossing) | right_turn |
+| `v2v-left-cross-late` | same, but the oncoming car gets there 6 s after Avalon | no warning | right_turn |
+| `v2v-straight` | Avalon drives straight west as an oncoming car drives straight east | no warning | right_turn |
+| `van-vru-right` | field-test case 2: Avalon waits at the red beside the van, then turns right as a pedestrian crosses east in front (must warn within 1.5 s of pulling away) | warning | right_turn |
+| `van-vru-right-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | right_turn |
+| `van-vru-right-offlane` | case 2 with the van 3.5 m to Avalon's right where the map has no lane (the lab's original blocking rule fails this one) | warning | right_turn |
+| `van-vru-left` | field-test case 4: Avalon turns left past the van waiting opposite as a pedestrian crosses east where it turns in, `COLLISION_TURN=1` | warning | right_turn |
+| `van-vru-left-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | right_turn |
+| `queued-car-blocks` | a car waits on Avalon's turn, between Avalon and a pedestrian: it is in the way, so no warning (the lab's blocking rule, kept) | no warning | right_turn |
+| `queued-car-control` | same without the waiting car | warning | right_turn |
+| `straight-crossing` | car drives straight, pedestrian crosses in front | warning | simple |
+| `straight-miss` | pedestrian walks 15 m to the side | no warning | simple |
+| `straight-passed` | car has just passed a standing pedestrian | no warning | simple |
+| `straight-stopped` | car stopped while a pedestrian crosses | no warning | simple |
+
+```bash
+python test_cases/collision/test_collision.py                 # collision, sent to the running UI
+python test_cases/collision/test_collision.py no-collision
+python test_cases/collision/test_collision.py --check         # no UI: all 29 through the backend code, PASS/FAIL
+COLLISION_SCOPE=all ./scripts/run_all.sh                              # then, in another terminal:
+python test_cases/collision/test_collision.py nearby          # orange NEARBY card in the UI
+python test_cases/collision/test_collision.py v2v-merge       # red vehicle card: case 1 at Mcity
+```
+
+Vehicle-to-vehicle warnings (`COLLISION_V2V=1`, `backend/collision/vehicle_conflict.py`) compare a turning
+vehicle's predicted path with every other moving vehicle's: a **crossing** (paths cross and go
+separate ways) warns when the two pass the point less than `V2V_CROSS_GAP_S` (1.5 s) apart, a
+**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (2.5 s)
+apart, either way only within 5 s. Only while the vehicle is turning; stopped vehicles and cars
+already in the same lane are not checked.
+
+A vehicle only suppresses a pedestrian warning when it is on the turning vehicle's path,
+between it and the pedestrian (within half the two vehicles' widths + 0.5 m of the path).
+The lab's rule used a ~5 m radius, so a van stopped in the next lane suppressed the warning
+for a pedestrian it hides (field-test case 2); see `_blocked_by_vehicle` in
+`collision_engine/warning/conflict/conflict_detector.py`.
+
+### measure_false_warnings.py
+No UI needed. Runs every recorded pedestrian drive through the backend's collision code and
+judges each warning frame with the RTK GPS of both the test car and the pedestrian (same
+method as the lab's `analysis/07_warning_analysis.py`):
+
+| Bucket | Meaning |
+|---|---|
+| valid | the pedestrian had started crossing, real paths cross with PET <= 5 s, neither had passed yet |
+| before crossing | the pedestrian hadn't started crossing yet |
+| after passing | both had already passed the conflict point |
+| not a conflict | the real paths never crossed, or PET > 5 s |
+| other pedestrian | more than 10 m from the RTK pedestrian: no ground truth, not judged |
+
+Per run: hit / MISS / FALSE ALARM / quiet, the PET, and the real time-to-collision when the
+first valid warning appeared (lead). Takes about 10 minutes for all 90 runs.
+
+```bash
+python test_cases/collision/measure_false_warnings.py
+python test_cases/collision/measure_false_warnings.py --intersection huron_plymouth --sensor ouster
+python test_cases/collision/measure_false_warnings.py --csv results.csv    # one row per run
+python test_cases/collision/measure_false_warnings.py --scope all          # also count NEARBY warnings
+```
+
+### check_left_turns.py
+No UI needed (prints a table in the terminal; to see left turns on the map, use
+`replay_intersection.py` or `test_collision.py left-turn` with `COLLISION_LEFT_TURN=1`). Runs the lab's 37 staged left-turn drives (Ouster, mapped intersections) with
+`COLLISION_LEFT_TURN=1`. For frames where the car really turns within 3 s it reports how many
+had a left-turn path, and how far the predicted position 1 / 2 / 3 s ahead was from the RTK.
+
+```bash
+python test_cases/collision/check_left_turns.py
+```
+
+### check_mcity.py
+No UI needed. Checks the 15 Mcity intersection maps (`collision_engine/map_files/mcity_*`,
+made from Mcity's open-source map by `scripts/make_mcity_maps.py`). At every tagged turn
+it drives this car 35 m up the approach and through the turn while a pedestrian waits at
+the kerb and crosses the road the car turns into. Each turn runs twice: the pedestrian
+meets the car (expect a warning) and arrives 12 s late (expect none). The map is picked
+from GPS as in the car. Right now 88 of 88 pass.
+
+```bash
+python test_cases/collision/check_mcity.py
+python test_cases/collision/check_mcity.py --right-only
+python test_cases/collision/check_mcity.py --map mcity_052_039
+```
+
+### replay_intersection.py
+Replays a real recorded drive (the sensor's SDSM and the test car's GPS) in real
+time, so you can watch it on the map at that intersection.
+
+```bash
+python test_cases/collision/replay_intersection.py --list     # all 82 drives (45 pedestrian, 37 left-turn) and their sensors
+python test_cases/collision/replay_intersection.py huron_plymouth/clear_day_2026-04-02/vru_1
+python test_cases/collision/replay_intersection.py huron_plymouth/clear_day_2026-04-02/vru_1 --sensor derq --speed 2
+```
+
+Left-turn drives (`left_turn_N`, Ouster only) need the backend started with
+`COLLISION_LEFT_TURN=1` to show left-turn warnings:
+
+```bash
+COLLISION_LEFT_TURN=1 ./scripts/run_all.sh                            # terminal 1
+python test_cases/collision/replay_intersection.py glen_huron/clear_day_2026-04-12/left_turn_1 --ego bsm
+```
+
+`--sensor` ouster (default) / derq / msight; it must match `COLLISION_SOURCE`
+for collision prediction to use it. `--ego rtk` (default, the car's RTK GPS) or
+`bsm` (what the car broadcast).
+
+### check_against_lab.py
+No UI needed. Runs every recorded drive through the backend's collision code and
+compares with the lab's own results (msight_warning_app). One line per drive and a
+total (90 of 90 agreed on warn / no warn when last run). Takes about 10 minutes.
+
+```bash
+python test_cases/collision/check_against_lab.py
+python test_cases/collision/check_against_lab.py --intersection huron_plymouth
+python test_cases/collision/check_against_lab.py --ego rtk    # real RTK GPS instead of BSM
+```
+
+---
+
+## Notes
+
+- **Backend on another computer:** `MOCK_TARGET_HOST=<its IP> python test_cases/...`
+- **Different ports:** set them in `deploy.env`; the scripts and backend both read it.
+- **Recorded data** (`collision/data/`, ~125 MB): `scenarios/` raw recordings
+  (with `rtk_vru.csv`, the pedestrian's RTK), `lab_results/` the lab's results,
+  `regenerated_msight/` msight SDSM with pedestrians relabelled, `left_turn/` the
+  lab's staged left-turn drives (Ouster, RTK, BSM).

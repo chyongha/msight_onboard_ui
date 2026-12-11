@@ -6,7 +6,6 @@ __pycache__/
 deploy.local.env
 
 # not shared
-test_cases/
 error_texts/
 
 # pip install . build output
