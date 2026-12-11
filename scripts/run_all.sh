@@ -5,12 +5,12 @@
 #
 # Settings come from deploy.env, overridden by deploy.local.env (this computer
 # only, not in git), overridden by anything set on the command line, e.g.
-#   COLLISION_MODE=simple ./run_all.sh
+#   COLLISION_MODE=simple ./scripts/run_all.sh
 set -u
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"   # the project folder (this script is in scripts/)
 
 # KEY=value lines, '#' comments; a key that is already set is left alone
-# (same rule as backend/config.py, so the command line always wins)
+# (same rule as backend/core/config.py, so the command line always wins)
 load_env() {
   [ -f "$1" ] || return 0
   local line key value
@@ -33,6 +33,28 @@ else
   PY="$(command -v python3)"
 fi
 [ -n "$PY" ] || { echo "No Python found - run ./scripts/setup.sh first (see INSTALL.md)"; exit 1; }
+
+# A backend left running (e.g. from a closed terminal) keeps the UDP ports; a
+# second one would start without them and silently receive nothing. Stop here.
+BUSY="$("$PY" - <<PYEOF
+import socket
+busy = []
+for port in (${UDP_ICA_PORT:-3436}, ${UDP_RSA_PORT:-3434}, ${UDP_SDSM_PORT:-3435}, ${EGO_UDP_PORT:-4003}):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.bind(('0.0.0.0', port))
+    except OSError:
+        busy.append(str(port))
+    finally:
+        s.close()
+print(' '.join(busy))
+PYEOF
+)"
+if [ -n "$BUSY" ]; then
+  echo "UDP port(s) $BUSY already in use: is the backend already running somewhere?"
+  echo "Stop it first (find it with: lsof -nP -iUDP:${BUSY%% *})"
+  exit 1
+fi
 
 # Frontend: built (served by the backend, no Node.js) or dev (Vite dev server)
 MODE="${FRONTEND_MODE:-auto}"
@@ -69,7 +91,7 @@ if [ "${RUN_GPS_BRIDGE:-0}" = "1" ]; then
   # ROS's own Python (it has rclpy), not the app's .venv; sourced in a subshell
   # so ROS's environment never leaks into the backend
   ( [ -n "${ROS_SETUP:-}" ] && . "$ROS_SETUP"
-    cd "$ROOT/backend" && exec "${GPS_BRIDGE_PYTHON:-/usr/bin/python3}" -u gps_bridge.py ) & PIDS+=($!)
+    cd "$ROOT/backend" && exec "${GPS_BRIDGE_PYTHON:-/usr/bin/python3}" -u network/gps_bridge.py ) & PIDS+=($!)
 fi
 
 wait
