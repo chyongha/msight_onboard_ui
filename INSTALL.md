@@ -182,7 +182,7 @@ Two things to keep apart:
 | Any terminal, after `. install/setup.sh` | `ros2 topic echo /ins/nav_sat_fix` prints the car's latitude and longitude |
 | Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] right-turn mode: auto, 30 mapped intersections, sensor ouster` |
 | GPS bridge | `Forwarding GPS fixes to 127.0.0.1:4003` |
-| Backend, with `DEBUG_HEX=1` | one line for every packet that arrives from the RSU or the bridge |
+| Backend, with `DEBUG_HEX=1` | one line for every packet that arrives from the RSU, labelled with what it really is (SDSM, RSA, ICA); the GPS bridge as a summary every 10 s |
 | UI | the GPS box shows coordinates and the cyan car moves on the map; the SDSM box lists objects when the RSU sends SDSM; warnings appear as cards on the right |
 
 ## Opening the UI from another device

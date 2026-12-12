@@ -5,12 +5,14 @@ It also serves the built frontend (frontend/dist, made by `npm run build`) at
 http://<host>:BACKEND_PORT/, so a computer without Node.js can run the whole UI.
 During frontend development, the Vite dev server (npm run dev, port 3000) is used instead.
 """
+import logging
 import os
 
 from flask import Flask, send_from_directory
 from flask_socketio import SocketIO, emit
 
 from core import config
+from core.log import log
 from collision.intersections import list_intersections
 from network.udp_listener import start_ica_listener, start_rsa_listener, start_sdsm_listener, start_ego_listener
 
@@ -46,5 +48,9 @@ if __name__ == '__main__':
     start_sdsm_listener(socketio, port=config.UDP_SDSM_PORT) # background thread 3 - sdsm
     start_ego_listener(socketio, port=config.EGO_UDP_PORT) # background thread 4 - vehicle gps location 
 
-    print(f'Backend running at http://{config.HOST}:{config.PORT}  (UI: http://localhost:{config.PORT})')
-    socketio.run(app, host=config.HOST, port=config.PORT, allow_unsafe_werkzeug=True) # main thread running forever
+    log(f'Backend running at http://{config.HOST}:{config.PORT}  (UI: http://localhost:{config.PORT})')
+    # The web server (Werkzeug) logs a line per HTTP request ("127.0.0.1 - - [...] GET /socket.io/...");
+    # a Socket.IO client that polls makes several a second. Off unless DEBUG_HTTP=1; its errors still show
+    if not config.DEBUG_HTTP:
+        logging.getLogger('werkzeug').setLevel(logging.ERROR)
+    socketio.run(app, host=config.HOST, port=config.PORT, allow_unsafe_werkzeug=True)  # main thread running forever

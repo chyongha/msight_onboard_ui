@@ -3,7 +3,10 @@ Receive raw bytes, hand them to a decode function, emit the result on a named so
 
 The RSU sends ICA, RSA and SDSM on separate UDP ports, one listener each.
 decode_message() peeks the ASN.1 tag, so each listener would decode any of
-the three - the port split only matters for where packets arrive.
+the three - the port split only matters for where packets arrive. Log lines
+are labelled with the type the message really is, and a type arriving on
+another type's port is reported once (a sign that UDP_*_PORT in deploy.env
+doesn't match the RSU).
 """
 import json
 import socket
@@ -11,6 +14,7 @@ import threading
 import time
 
 from core import config
+from core.log import log
 from v2x import relevance
 from v2x.alert_formatter import format_conflict
 from collision.conflict import ConflictDetector
@@ -30,9 +34,9 @@ def _create_conflict_detector():
         from collision.turn_conflict import TurnConflictDetector
         return TurnConflictDetector()
     except Exception as e:
-        print(f'[collision] PREDICTION DISABLED: {e!r}')
+        log(f'[collision] PREDICTION DISABLED: {e!r}')
         if isinstance(e, ImportError) and 'lanelet2' in str(e):
-            print('[collision] right_turn mode needs lanelet2: on Linux run ./scripts/setup.sh '
+            log('[collision] right_turn mode needs lanelet2: on Linux run ./scripts/setup.sh '
                   '(or pip install -r backend/requirements.txt); on macOS use environment.yml. '
                   'Or set COLLISION_MODE=simple.')
         return None
@@ -51,8 +55,9 @@ def _now_str() -> str:
 
 
 def _log(name: str, text: str):
-    """One consistent line shape for every [udp] log line: timestamp first, then a fixed-width name so lines line up in a column, then the message."""
-    print(f'[udp {_now_str()}] {name:<7} {text}')
+    """One consistent line shape for every [udp] log line: timestamp first, then a fixed-width name so lines line up in a column, then the message.
+    Written in one piece (core.log), so lines from different threads don't get glued together."""
+    log(f'[udp {_now_str()}] {name:<7} {text}')
 
 
 def _send_conflicts(socketio, conflicts, frame, name):
@@ -81,15 +86,35 @@ def _listen_loop(socketio, host, port, decode_fn, name):
     _log(name, f'listening on {host}:{port}')
 
     last_periodic_log = 0.0  # shared throttle for whichever of SDSM/ego this listener is (each listener only ever handles one or the other)
+    wrong_port_warned = set()      # message types already reported as arriving on this (another type's) port
+    failures = {'count': 0, 'last_log': 0.0}  # undecodable packets since the last report on this port
     while True:
         raw_bytes, addr = sock.recvfrom(4096)  # raw_bytes - actual bytes that were sent / addr - (sender_ip, sender_port)
-        if config.DEBUG_HEX:
-            _log(name, f'{len(raw_bytes)} bytes from {addr[0]}: {raw_bytes[:24].hex()}...')
         try:
             event, message = decode_fn(raw_bytes)
         except Exception as e:
-            _log(name, f'failed to decode packet from {addr} on port {port}: {e!r}')
+            # e.g. a message type this UI doesn't use (an RSU may also send SPaT/MAP):
+            # the first one in full, then a count every _PERIODIC_LOG_EVERY_S instead of every packet
+            failures['count'] += 1
+            if failures['last_log'] == 0.0 or time.time() - failures['last_log'] > _PERIODIC_LOG_EVERY_S:
+                first = failures['last_log'] == 0.0
+                _log(name, (f'failed to decode packet ({len(raw_bytes)} bytes, starts {raw_bytes[:12].hex()}) '
+                            f'from {addr} on port {port}: {e!r}' if first else
+                            f'{failures["count"]} packet(s) on port {port} could not be decoded in the last '
+                            f'{_PERIODIC_LOG_EVERY_S}s (latest: {e!r})'))
+                failures['count'], failures['last_log'] = 0, time.time()
             continue
+
+        # label log lines with what the message really is: the decoder reads the
+        # type from the message itself, whichever port it came in on
+        kind = name if event == 'ego' else message.get('type', name)
+        if kind != name and kind not in wrong_port_warned:
+            wrong_port_warned.add(kind)
+            _log(kind, f'arriving on port {port}, which deploy.env assigns to {name}. It is still handled '
+                       f'as {kind} (the type is read from the message). To match the sender, set '
+                       f'UDP_{kind}_PORT={port} in deploy.env and UDP_{name}_PORT to the port it really sends {name} on')
+        if config.DEBUG_HEX and event != 'ego': 
+            _log(kind, f'{len(raw_bytes)} bytes from {addr[0]} on port {port}: {raw_bytes[:24].hex()}...')
 
         if event == 'ego':
             relevance.update_ego(message)
@@ -101,28 +126,28 @@ def _listen_loop(socketio, host, port, decode_fn, name):
                 # 6 decimal places ~= 11cm of precision - plenty for a log line, and far more readable than Python's raw float repr (e.g. 42.2974101688825)
                 lat_str = f'{lat:.6f}' if isinstance(lat, (int, float)) else lat
                 lon_str = f'{lon:.6f}' if isinstance(lon, (int, float)) else lon
-                _log(name, f'from {addr[0]}: lat {lat_str}, lon {lon_str} (summarized every {_PERIODIC_LOG_EVERY_S}s)')
+                _log(kind, f'from {addr[0]}: lat {lat_str}, lon {lon_str} (summarized every {_PERIODIC_LOG_EVERY_S}s)')
         elif event == 'warning':
             show, reason = relevance.is_relevant(message)
             if not show:
-                _log(name, f'hidden: {reason}')
+                _log(kind, f'hidden: {reason}')
                 continue
-            _log(name, f'from {addr[0]}: {message.get("text")}')  # ICA/RSA are rare - log every one
+            _log(kind, f'from {addr[0]}: {message.get("text")}')  # ICA/RSA are rare - log every one
         elif event == 'sdsm' and time.time() - last_periodic_log > _PERIODIC_LOG_EVERY_S:
             last_periodic_log = time.time()
-            _log(name, f'from {addr[0]}: {len(message.get("objects", []))} object(s) (summarized every {_PERIODIC_LOG_EVERY_S}s)')
+            _log(kind, f'from {addr[0]}: {len(message.get("objects", []))} object(s) (summarized every {_PERIODIC_LOG_EVERY_S}s)')
 
         if event == 'sdsm' and _conflict_detector is not None and config.COLLISION_MODE == 'right_turn':
             try:
                 _conflict_detector.fill_missing_positions(message_hex(raw_bytes), message)
                 _conflict_detector.smooth_headings(message)
             except Exception as e:
-                _log(name, f'could not place SDSM objects: {e!r}')
+                _log(kind, f'could not place SDSM objects: {e!r}')
 
         socketio.emit(event, message)
 
         if event == 'sdsm' and _conflict_detector is not None:
-            _run_conflict_prediction(socketio, raw_bytes, message, name)
+            _run_conflict_prediction(socketio, raw_bytes, message, kind)
 
 
 def _start(socketio, host, port, decode_fn, name):

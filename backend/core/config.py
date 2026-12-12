@@ -59,7 +59,9 @@ EGO_UDP_PORT = _int('EGO_UDP_PORT', 4003)      # this car's GPS, from gps_bridge
 GPS_TARGET_HOST = _str('GPS_TARGET_HOST', '127.0.0.1')  # gps_bridge.py sends fixes here (the backend's IP)
 
 # --- Logging ----------------------------------------------------------------
-DEBUG_HEX = _bool('DEBUG_HEX', True)           # print the first bytes of every packet received
+DEBUG_HEX = _bool('DEBUG_HEX', True)           # print the first bytes of every RSU packet received (not the GPS bridge's)
+DEBUG_SDSM_OBJECTS = _bool('DEBUG_SDSM_OBJECTS', False)  # print every SDSM's sensor position and objects (very frequent)
+DEBUG_HTTP = _bool('DEBUG_HTTP', False)        # print the web server's line for every HTTP request (Socket.IO polling: several a second)
 
 # --- RSA distance filter ------------------------------------------------------
 # An RSA is hidden when this car's GPS is farther from the hazard than the RSA's

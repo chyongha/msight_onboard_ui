@@ -6,6 +6,8 @@ import time
 from datetime import datetime
 
 from codec.itis_codes import ITIS
+from core import config
+from core.log import log
 from core.geometry import offset_latlon
 
 # ITIS code of the event : name of the event
@@ -654,9 +656,13 @@ def format_sdsm(sdsm: dict) -> dict:
 
     objects = _sdsm_objects(sdsm, lat, lon)
 
-    print(f"current vehicle location: lat {lat} long {lon}")
-    for obj in objects:
-        print(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}") 
+    # every SDSM (several a second), so only with DEBUG_SDSM_OBJECTS=1; the listener
+    # logs a summary every few seconds anyway. refPos is the SENSOR's reference
+    # point, not this car (this car's position comes from the GPS bridge)
+    if config.DEBUG_SDSM_OBJECTS:
+        log(f"SDSM sensor position: lat {lat} lon {lon}")
+        for obj in objects:
+            log(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}")
 
     return {
         'type': 'SDSM',

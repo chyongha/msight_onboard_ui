@@ -35,6 +35,7 @@ import time
 from collections import deque
 
 from core import config
+from core.log import log
 from v2x.decoder import CODEC_LOCK
 from core.geometry import distance_m
 
@@ -213,11 +214,12 @@ class TurnConflictDetector:
         self._site = None                   # active _Site, or None away from mapped intersections
         self.last_frame_time = None         # time of the frame the latest result belongs to
         self._display_headings = {}         # object id -> tracked compass heading, see smooth_headings()
+        self._sources_seen = set()          # SDSM source IDs already reported, see _note_source()
         if self.fixed_location:
             self._switch_to(self.fixed_location)
 
         where = self.fixed_location or f'auto, {len(self.intersections)} mapped intersections'
-        print(f'[collision] right-turn mode: {where}, sensor {self.source}')
+        log(f'[collision] right-turn mode: {where}, sensor {self.source}')
 
     # ------------------------------------------------------------------ #
     # Inputs
@@ -260,7 +262,7 @@ class TurnConflictDetector:
                 if conflicts:
                     self._on_conflicts(conflicts, conflict_frame)
             except Exception as e:
-                print(f'[collision] prediction failed: {e!r}')
+                log(f'[collision] prediction failed: {e!r}')
 
     # ------------------------------------------------------------------ #
     # Which intersection
@@ -287,13 +289,13 @@ class TurnConflictDetector:
             # not near any mapped intersection: prediction pauses
             if name is None:
                 if self._site is not None:
-                    print(f'[collision] left {self._site.name}')
+                    log(f'[collision] left {self._site.name}')
                 self._site = None
                 return None
             # new intersection: load its map and start tracking from zero
             site = _Site(name, self.source)
             if not restart:
-                print(f'[collision] at {name} ({site.map.name}), {len(site.map.right_turn_routes)} right-turn routes')
+                log(f'[collision] at {name} ({site.map.name}), {len(site.map.right_turn_routes)} right-turn routes')
             self._site = site
             return site
 
@@ -402,6 +404,20 @@ class TurnConflictDetector:
         result.append(ego)
         return result
 
+    def _note_source(self, source_id, used):
+        """Say once per SDSM source ID whether collision prediction uses it, so
+        SDSM that shows on the map but is never used for warnings is not silent."""
+        if source_id in self._sources_seen:
+            return
+        self._sources_seen.add(source_id)
+        if used:
+            log(f'[collision] using SDSM from source {source_id!r} ({self.source})')
+        else:
+            system = source_of(source_id)
+            log(f'[collision] SDSM from source {source_id!r} ({system or "unknown sensor system"}) is shown '
+                  f'on the map but NOT used for collision warnings: COLLISION_SOURCE={self.source}. '
+                  f'Only source IDs starting with O (ouster), M (msight) or D (derq) can be used.')
+
     def _from_other_intersection(self, site, frame):
         """Ignore SDSM whose sensor position is clearly at a different intersection."""
         lat, lon = frame.get('lat'), frame.get('lon')
@@ -414,7 +430,9 @@ class TurnConflictDetector:
         received_at = time.time() if received_at is None else received_at
         # 1. ignore other sensors and other intersections
         if source_of(frame.get('source_id')) != self.source:
+            self._note_source(frame.get('source_id'), used=False)
             return [], frame
+        self._note_source(frame.get('source_id'), used=True)
         site = self._current_site()
         if site is None or self._from_other_intersection(site, frame):
             return [], frame
