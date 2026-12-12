@@ -1,7 +1,29 @@
 """
-Map-based collision prediction: turning vehicles vs pedestrians and cyclists (VRUs),
-using the lab's algorithm in collision_engine/ (COLLISION_MODE=right_turn), and
-vs other vehicles (vehicle_conflict.py, COLLISION_V2V=1).
+Map-based collision prediction (COLLISION_MODE=right_turn): the part of the
+backend that turns roadside sensor data into collision warnings.
+
+What it does, in plain words
+----------------------------
+The roadside sensor sends SDSM messages about 10 times a second, each listing
+the road users it sees (cars, pedestrians, cyclists) and where they are. For
+every SDSM, process() below:
+
+  1-5  keeps only SDSM from the configured sensor, at the mapped intersection
+       this car is at, and puts the objects into map metres
+  6    swaps this car's own detection for its GPS position (ID 0)
+  7    hands everything to the lab's code (collision_engine/), which tracks each
+       object over time (speed, heading), finds the lane it is in, decides if a
+       vehicle is turning, and predicts where everyone will be for the next 5 s
+  8    the lab's pedestrian check: a TURNING vehicle whose predicted path comes
+       within 5 m of a MOVING pedestrian's, with the pedestrian walking toward
+       it, crossing at an angle, and no other vehicle in between
+  9-11 keeps the ones that would happen within 5 s and involve this car, and
+       works out what the UI draws (the X where they meet, the warning circle)
+  12   our vehicle check (vehicle_conflict.py): this car's predicted turn
+       against other moving vehicles, a crossing or a merge too close in time
+
+The result is a list of conflict dicts; udp_listener.py turns each into a UI
+card (v2x/alert_formatter.py) and sends it to the browser as a 'warning'.
 
     SDSM hex -> parse -> merge -> insert ego -> StreamPreprocessor
              -> WarningEngine -> keep conflicts -> WarningSignalController
@@ -13,6 +35,8 @@ vs other vehicles (vehicle_conflict.py, COLLISION_V2V=1).
     COLLISION_SCOPE=all ("NEARBY")
   - vehicle-to-vehicle only while the vehicle is turning (this car, or with
     COLLISION_SCOPE=all another one): another vehicle crossing or merging with its turn
+  - every number (5 m, 5 s, ...) comes from collision_engine/configs/general_configs.yaml
+    or deploy.env; COLLISION_ALGORITHM.md lists them all
 
 Differences from the lab's onboard_realtime_warning.py:
   - the intersection is picked automatically from the ego GPS (nearest mapped
@@ -128,7 +152,13 @@ def _meeting_point(vehicle_path, vru_path):
 
 
 class _Site:
-    """One intersection's map plus its own tracking and warning state."""
+    """One intersection's map plus its own tracking and warning state.
+
+    A new _Site is made whenever this car arrives at a different mapped
+    intersection (or the SDSM clock jumps), so tracking starts from zero there.
+    All the lab's settings are read here from collision_engine/configs/
+    (general_configs.yaml, plus per-intersection / per-sensor files if any);
+    the numbers written below are only fallbacks for a missing key."""
 
     def __init__(self, name, source):
         self.name = name
@@ -426,7 +456,20 @@ class TurnConflictDetector:
         return distance_m(lat, lon, site.map.lat, site.map.lon) > 2 * config.COLLISION_SITE_RADIUS_M
 
     def process(self, hex_str: str, frame: dict, received_at: float | None = None):
-        """Returns (conflicts, the UI frame they belong to)."""
+        """
+        Runs the whole algorithm on one SDSM message.
+
+        hex_str     the raw SDSM (the lab's parser decodes it again, in map metres)
+        frame       the same SDSM already decoded for the UI (source ID, lat/lon, objects)
+        received_at when it arrived (time.time() if not given)
+
+        Returns (conflicts, the UI frame they belong to). conflicts is a list of
+        dicts, one per active warning, 'kind' = 'vru' (pedestrian/cyclist) or
+        'vehicle'. Most messages return [] (nothing to warn about, or a step below
+        stopped early). Because step 5 waits for the next time slot before
+        processing one, the frame returned is the PREVIOUS SDSM, the one the
+        conflicts were computed from.
+        """
         received_at = time.time() if received_at is None else received_at
         # 1. ignore other sensors and other intersections
         if source_of(frame.get('source_id')) != self.source:
@@ -466,25 +509,46 @@ class TurnConflictDetector:
             return [], frame
         self.last_frame_time = merged.timestamp
 
-        # 6. replace this car's SDSM detection with its GPS position
+        # 6. replace this car's SDSM detection with its GPS position.
+        #    The sensor sees this car too; without this it would be two objects
+        #    (the GPS one and the sensor's), and the sensor's copy would sit on
+        #    this car's own path. No recent GPS (COLLISION_EGO_MAX_AGE_S) means
+        #    ego is None: nothing below can warn THIS car.
         ego = self._ego_at(site, merged.timestamp)
         if ego is not None:
             merged.objects = self._substitute_ego(merged.objects, ego)
-        # 7. Kalman tracking, lane matching, and 5 s path prediction
+
+        # 7. the lab's preprocessor (collision_engine/warning/preprocessing/), per object:
+        #    - Kalman filter: smoothed position, speed and heading over time; an
+        #      object is only used after warmup_frames (5) frames
+        #    - lane matching: which lanelet of the map it is in
+        #    - movement: STOP below stopped_speed (1.0 m/s, vehicles AND pedestrians),
+        #      RIGHT_TURN / LEFT_TURN from the lane it is in, else lane keeping
+        #    - prediction: obj.predicted_paths, [(t, x, y), ...] every 0.1 s for 5 s;
+        #      vehicles along their lane route at max(speed, 4.5 m/s), pedestrians in a
+        #      straight line at their current velocity
         tracked = site.preprocessor.process(merged)
         self._display_headings = self._tracked_headings(tracked, site)
-        # 8. every right-turning vehicle vs every moving VRU, not only this car
+
+        # 8. the lab's pedestrian check (warning/conflict/warning_generator.py and
+        #    conflict_detector.py): every moving vehicle with a turn path vs every
+        #    moving pedestrian, not only this car. A pair is a conflict when their
+        #    predicted positions come within spatial_threshold (5 m), the pedestrian
+        #    walks toward the crossing point, they cross at >= 30 degrees, and no other
+        #    vehicle is on the vehicle's path in between. Each ConflictPair carries the
+        #    time to conflict (when the first of the two reaches the crossing point).
         all_conflicts = site.engine.process(tracked, merged.timestamp)
 
-        # 9. keep conflicts that are soon enough, and where the vehicle is this car
-        #    (or, with COLLISION_SCOPE=all, any vehicle)
+        # 9. keep conflicts that are soon enough (ttc_threshold, 5 s), and where the
+        #    vehicle is this car (or, with COLLISION_SCOPE=all, any vehicle)
         keep_others = config.COLLISION_SCOPE == 'all'
         kept = [
             c for c in all_conflicts
             if c.time_to_conflict <= site.ttc_threshold
             and ((c.vehicle_id == EGO_TRAJ_ID and ego is not None) or (keep_others and c.vehicle_id != EGO_TRAJ_ID))
         ]
-        # 10. work out which warnings are new
+        # 10. work out which warnings are new (is_new: the listener logs one line
+        #     when a warning starts, not every frame)
         snapshot = site.state.update(kept)
         conflicts = []
         by_id = {o.traj_id: o for o in tracked}
@@ -524,7 +588,11 @@ class TurnConflictDetector:
                 'conflict_point': {'lat': meet_lat, 'lon': meet_lon},
                 'warning_circle': self._warning_circle(site, c),
             })
-        # 12. vehicle-to-vehicle: turning vehicles vs other vehicles
+        # 12. vehicle-to-vehicle (ours, vehicle_conflict.py): this car's predicted turn
+        #     vs every other moving vehicle's predicted path, using the same paths
+        #     step 7 made. Warns on a crossing whose two passing moments are under
+        #     V2V_CROSS_GAP_S apart, or a merge into one lane under
+        #     V2V_MERGE_HEADWAY_S apart, either within 5 s.
         if config.COLLISION_V2V:
             conflicts += self._vehicle_conflicts(site, tracked, by_id, ego, keep_others, merged.timestamp)
         return conflicts, previous_frame or frame

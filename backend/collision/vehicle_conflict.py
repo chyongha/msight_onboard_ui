@@ -17,6 +17,30 @@ vehicle A and another moving vehicle B, where their paths first meet:
 Either way only when the first of them gets there within ttc_s. Not checked:
 vehicles already in the same lane (one following the other), and stopped ones
 (they have no predicted path, e.g. a van waiting to turn left).
+
+Words used below
+----------------
+  path              a vehicle's predicted positions for the next 5 s, one every
+                    0.1 s: [(t, x, y), ...] in map metres, made by the lab's
+                    trajectory_predictor.py (turn_conflict.py step 7)
+  meeting point     where the two paths first meet (see _meeting)
+  t_a, t_b          when A and B reach the meeting point, read off their paths
+  time to conflict  min(t_a, t_b): when the first of them gets there (shown on the card)
+  crossing gap      for a crossing, each car OCCUPIES the meeting point for a
+                    moment, from (t - pass) to (t + pass), where pass = time to
+                    cover half its length + half the other's width + 0.5 m. The gap
+                    is the time between one car leaving and the other arriving;
+                    0 when those moments overlap (they would be there together)
+  merge headway     for a merge, how far apart in time they reach the merge
+                    point: |t_a - t_b| (the usual "following distance" in seconds)
+
+Worked example (field case 1 at Main & State, test scenario v2v-merge):
+Avalon pulls away from the red light turning right; its path reaches the start
+of the eastbound exit lane at about t_a = 2.8 s. A through car at 9 m/s is
+predicted there at about t_b = 3.3 s. The paths end up in the same lane, so it
+is a merge; |2.8 - 3.3| = 0.5 s < V2V_MERGE_HEADWAY_S (2.5 s) and 2.8 s < 5 s,
+so it warns "possible collision in 2.8 s". Had the through car been 6 s behind,
+the headway would be over 2.5 s and nothing would show.
 """
 import math
 from dataclasses import dataclass, field
@@ -191,29 +215,44 @@ def check_pair(a, b, sizes, ttc_s, cross_gap_s, merge_headway_s, paths=None):
     turns_a = paths[a.traj_id][0] if paths else _paths(a, TURNS)
     all_b = paths[b.traj_id][1] if paths else _paths(b, _ALL_PATHS)
     best = None
+    # A may have more than one turn path (e.g. a left turn that can end in either
+    # of two lanes) and B several paths; check every combination, keep the soonest
     for route_type, path_a, box_a in turns_a:
         for _, path_b, box_b in all_b:
-            # most pairs (other legs of the intersection) stop here, cheaply
+            # 1. quick reject: the paths' bounding boxes are more than half a lane
+            #    apart, so they can never meet (most pairs, e.g. other legs of the
+            #    intersection, stop here cheaply)
             if _apart(box_a, box_b, SAME_LANE_M):
                 continue
+            # 2. already in the same lane, one behind the other: that's following,
+            #    not a crossing or a merge, so not this check's business
             if _in_lane_of(path_a, path_b) or _in_lane_of(path_b, path_a):
                 continue
+            # 3. where do the paths meet, and when does each car get there?
             met = _meeting(path_a, path_b)
             if met is None:
-                continue
+                continue                  # they never come within 1 m in the next 5 s
             x, y, t_a, t_b, i_a, i_b, angle = met
+            # 4. crossing or merge? A crossing meets at an angle and the cars go
+            #    separate ways; anything that ends up in one lane is a merge
             if angle >= CROSS_MIN_ANGLE_DEG and not _carry_on_together(path_a, path_b, i_a):
-                # time each needs to pass the point: its own length plus the other's width
+                # crossing: each car occupies the point for a moment (t +- pass),
+                # pass = time to cover half its length + half the other's width +
+                # PASS_MARGIN_M at its speed there (never below 0.5 m/s);
+                # gap = time between one leaving and the other arriving, 0 if they overlap
                 pass_a = (la / 2 + wb / 2 + PASS_MARGIN_M) / max(_speed_at(path_a, i_a), 0.5)
                 pass_b = (lb / 2 + wa / 2 + PASS_MARGIN_M) / max(_speed_at(path_b, i_b), 0.5)
                 gap = max(0.0, max(t_a - pass_a, t_b - pass_b) - min(t_a + pass_a, t_b + pass_b))
                 kind, limit = 'crossing', cross_gap_s
             else:
+                # merge: how far apart in time they reach the merge point
                 gap = abs(t_a - t_b)
                 kind, limit = 'merge', merge_headway_s
-            ttc = min(t_a, t_b)
+            # 5. warn only if they are too close in time AND it happens soon enough
+            ttc = min(t_a, t_b)           # time to conflict: the first one gets there
             if gap > limit or ttc > ttc_s:
                 continue
+            # 6. of all path combinations, keep the one that happens soonest
             if best is None or ttc < best.time_to_conflict:
                 best = VehicleConflict(
                     vehicle_id=a.traj_id, other_id=b.traj_id, kind=kind, route_type=route_type,
@@ -227,7 +266,18 @@ def find_vehicle_conflicts(objects, ttc_s, cross_gap_s, merge_headway_s, default
                            turning_ids=None):
     """Every turning, moving vehicle (only these IDs, if given) against every
     other moving vehicle, one conflict per pair at most (the one where the
-    turning vehicle is checked first, by ID, when both are turning)."""
+    turning vehicle is checked first, by ID, when both are turning).
+
+    objects       this frame's tracked road users from the lab's preprocessor
+                  (turn_conflict.py step 7), each with .predicted_paths and .movement
+    ttc_s         only conflicts the first car reaches within this (ttc_threshold, 5 s)
+    cross_gap_s   V2V_CROSS_GAP_S;  merge_headway_s  V2V_MERGE_HEADWAY_S
+    default_size  (length, width) for a vehicle the sensor gave no size for
+    turning_ids   with COLLISION_SCOPE=ego just {this car's ID}: only its turn is checked
+
+    Returns the conflicts found in THIS frame; VehicleConflictTracker decides
+    which of them become warnings."""
+    # pedestrians/cyclists are the lab's check; stopped vehicles have no path to compare
     moving = [ru for ru in objects
               if ru.category not in _VRU and getattr(ru, 'movement', None) != BehaviorType.STOP
               and getattr(ru, 'predicted_paths', None)]
@@ -254,7 +304,11 @@ def find_vehicle_conflicts(objects, ttc_s, cross_gap_s, merge_headway_s, default
 class VehicleConflictTracker:
     """Per-frame findings -> warnings: on once found confirm_frames frames in a
     row (one noisy frame doesn't warn), kept for hold_s after the last time it
-    was found (one missed frame doesn't clear it)."""
+    was found (one missed frame doesn't clear it).
+
+    One per intersection (turn_conflict._Site.v2v), created with
+    confirm_frames=2, hold_s=0.5 there; change those numbers in _Site.__init__.
+    A pair is identified by (turning vehicle ID, other vehicle ID)."""
 
     def __init__(self, confirm_frames=2, hold_s=0.5):
         self._confirm, self._hold = confirm_frames, hold_s
