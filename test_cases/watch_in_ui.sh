@@ -10,7 +10,9 @@
 #
 #   1. start the UI:      ./scripts/run_all.sh      (and open it in the browser)
 #   2. in a 2nd terminal: ./test_cases/watch_in_ui.sh            # the field-test cases
-#                         ./test_cases/watch_in_ui.sh all        # also the pedestrian basics
+#                         ./test_cases/watch_in_ui.sh places     # turns from every approach, other crosswalks
+#                         ./test_cases/watch_in_ui.sh edge       # just inside / just outside each limit
+#                         ./test_cases/watch_in_ui.sh all        # everything
 #                         ./test_cases/watch_in_ui.sh van-vru-right v2v-merge   # just these
 #
 # Run from msight_onboard_ui/ with the conda env that has lanelet2 active
@@ -44,7 +46,7 @@ for c in "${CASES[@]}"; do
   read -r -p " Press Enter to run it (s = skip, q = quit) " key
   case "$key" in
     q|Q) break ;;
-    s|S) SUMMARY+=("$(printf '%-20s %-10s %s' "$name" "skipped" "-")"); echo; continue ;;
+    s|S) SUMMARY+=("$(printf '%-30s %-10s %s' "$name" "skipped" "-")"); echo; continue ;;
   esac
 
   run_case "$name"
@@ -52,7 +54,7 @@ for c in "${CASES[@]}"; do
   echo
   read -r -p " Did the UI show what was described above? [y/n/?] " seen
   case "$seen" in y|Y) seen="yes" ;; n|N) seen="NO" ;; *) seen="not sure" ;; esac
-  SUMMARY+=("$(printf '%-20s %-10s %s' "$name" "$AUTO" "$seen")")
+  SUMMARY+=("$(printf '%-30s %-10s %s' "$name" "$AUTO" "$seen")")
 
   echo; echo " Waiting ${CARD_CLEAR_S} s for the card to clear..."; sleep "$CARD_CLEAR_S"; echo
 done

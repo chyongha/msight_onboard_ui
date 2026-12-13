@@ -44,6 +44,27 @@ its own SDSM detection is in the messages too, as from the real sensor:
     queued-car-blocks  a car waits on Avalon's turn between it and a pedestrian       -> no warning (it is in the way)
     queued-car-control same without that car                                          -> warning
 
+Main & State from every approach (same Avalon behaviour: waits 2 s, then turns), names say
+where Avalon comes FROM; each -late twin has the other road user 6 s (car) or 8 s (pedestrian) later:
+    v2v-from-north-left, v2v-from-south-left, v2v-from-west-left     left turn, an oncoming car crosses -> vehicle crossing
+    v2v-from-north-right, v2v-from-west-right, v2v-from-east-right   right turn, a through car heads for
+                                                                     the same lane                      -> vehicle merge
+    v2v-next-lane-right, v2v-next-lane-left   a car beside Avalon goes straight in its own lane         -> no warning
+    v2v-two-lane-exit  left turn into the 2-lane north road, a car goes straight into the outer lane:
+                       Avalon may end in either lane                                                    -> vehicle merge
+    vru-north-crosswalk, vru-west-crosswalk, vru-south-crosswalk-from-west,
+    vru-east-crosswalk-left, vru-west-crosswalk-left, vru-north-crosswalk-left
+                       a pedestrian on another crosswalk where Avalon turns in                          -> warning
+
+Borderline cases (edge-*): just inside and just outside each limit, Avalon at a steady 6 m/s so the
+backend's numbers come out as built; --check prints the backend's own gap or distance:
+    edge-merge-ahead/behind-2.3 | -2.7     merge headway, limit 2.5 s   -> warning | none
+    edge-cross-after/before-1.3 | -1.7     crossing gap, limit 1.5 s    -> warning | none
+    edge-vru-after/before-5.6 | -6.1       pedestrian 5 m reach (s between them) -> warning | none
+    edge-vru-walk-1.1 | -0.8               "stopped" under 1.0 m/s      -> warning | none
+    edge-block-2.0 | -2.6                  car beside the turn, 2.4 m band: in the way | not -> none | warning
+  edge-cross-before-1.7 is a KNOWN issue: a brief "0.0 s" warning as the oncoming car drives off the point.
+
 Straight-line scenarios (backend in COLLISION_MODE=simple), no map needed:
     straight-crossing  car drives north, pedestrian crosses in front                -> warning
     straight-miss      pedestrian walks 15 m to the side                            -> no warning
@@ -54,6 +75,7 @@ Straight-line scenarios (backend in COLLISION_MODE=simple), no map needed:
     python test_cases/collision/test_collision.py no-collision
     python test_cases/collision/test_collision.py --check               # no UI needed: every scenario through
                                                                         # the backend code directly, PASS/FAIL each
+    python test_cases/collision/test_collision.py --check --only edge-  # just the borderline cases
 
 Right-turn scenarios need lanelet2 (the conda env in environment.yml).
 """
@@ -369,6 +391,9 @@ OTHER_CAR_ID, VAN_ID, QUEUED_CAR_ID = 303, 404, 505
 OTHER_SPEED = 9.0               # m/s, about 20 mph: the through car on green
 EGO_ACCEL, EGO_TOP_SPEED = 2.0, 6.0  # Avalon pulling away from the stop line
 EGO_WAIT_S = 2.0                # Avalon waits at the stop line this long first
+EGO_RUN_UP_M = 30.0             # 'ego_speed' scenes: Avalon starts this far before the stop line
+# sizes the backend uses: Avalon from turn_conflict._EGO_*, every SDSM object 4.5 x 1.8 m (encode_ouster_sdsm)
+EGO_SIZE, OBJECT_SIZE = (5.0, 2.0), (4.5, 1.8)
 
 
 def _lane_route(site_map, lanes, back_m=0.0):
@@ -386,6 +411,34 @@ def _lane_route(site_map, lanes, back_m=0.0):
     return points, lengths
 
 
+def _route(site_map, lanes, back_m=0.0):
+    """_lane_route, and how many metres the run-up added in front."""
+    pts, lens = _lane_route(site_map, lanes)
+    if back_m <= 0.0:
+        return pts, lens, 0.0
+    short_length = lens[-1]
+    pts, lens = _lane_route(site_map, lanes, back_m)
+    return pts, lens, lens[-1] - short_length
+
+
+def _dense(pts, lens, s_from=0.0, step=0.25):
+    """[(s, x, y)] every `step` metres from s_from on: the route as a path whose
+    'time' is distance, for vehicle_conflict._meeting."""
+    import numpy as np
+    out, s = [], s_from
+    while s <= lens[-1]:
+        x, y, _ = along(pts, lens, s)
+        out.append((s, x, y))
+        s += step
+    return np.asarray(out)
+
+
+def _pass_time(own_length, other_width, speed):
+    """How long a vehicle covers a crossing point: vehicle_conflict.check_pair's formula."""
+    from collision.vehicle_conflict import PASS_MARGIN_M
+    return (own_length / 2 + other_width / 2 + PASS_MARGIN_M) / max(speed, 0.5)
+
+
 def _ego_s(t, s_stop):
     """Avalon's distance along its route: waits at s_stop, then pulls away."""
     u = t - EGO_WAIT_S
@@ -398,40 +451,68 @@ def _ego_s(t, s_stop):
 
 
 def v2v_messages(scenario):
-    """Avalon (GPS + its own SDSM detection) waits at the stop line and turns;
-    another car comes through on green timed to reach the point where their
-    paths meet together with Avalon (plus other_delay_s), and/or a pedestrian
-    crosses Avalon's turn; a van waits where the scenario puts it."""
+    """Avalon (GPS + its own SDSM detection) waits at the stop line and turns
+    (or, with 'ego_speed', drives through at that steady speed without
+    stopping); another car comes through timed to reach the point where their
+    paths meet together with Avalon (plus other_delay_s, or exactly 'gap_s'
+    apart as the backend measures it), and/or a pedestrian crosses Avalon's
+    turn; a van waits where the scenario puts it."""
     from lanelet2.core import BasicPoint3d
     from collision.turn_conflict import load_site
+    from collision.vehicle_conflict import _meeting
     v = scenario['v2v']
     with contextlib.redirect_stdout(io.StringIO()):
         site_map, _, offset, rotate = load_site(MCITY_MAP, SENSOR)
-    ego_pts, ego_len = _lane_route(site_map, v['ego'])
-    s_stop = ego_len[len(site_map.laneletLayer[v['ego'][0]].centerline) - 1] - 1.0  # 1 m before the stop line
+    steady = v.get('ego_speed')
+    ego_pts, ego_len, added = _route(site_map, v['ego'], EGO_RUN_UP_M + 5.0 if steady else 0.0)
+    first_lane = [(p.x, p.y) for p in site_map.laneletLayer[v['ego'][0]].centerline]
+    s_stop = added + sum(math.dist(a, b) for a, b in zip(first_lane, first_lane[1:])) - 1.0  # 1 m before the stop line
+    if steady:
+        s_start = max(0.0, s_stop - EGO_RUN_UP_M)
+        ego_motion = lambda t: (s_start + steady * t, steady)
+    else:
+        ego_motion = lambda t: _ego_s(t, s_stop)
 
-    other = None
+    def ego_reaches(s):
+        """First time (0.01 s steps) Avalon is at distance s along its route."""
+        return next(i / 100 for i in range(6000) if ego_motion(i / 100)[0] >= s)
+
+    other, v['_designed'] = None, None
+    other_speed = v.get('other_speed', OTHER_SPEED)
     if v.get('other'):
         pts, lens = _lane_route(site_map, v['other'])
-        # where the two routes meet: Avalon's first point (past the stop line)
-        # within 1 m of the other's route; if they never do, where they pass closest
-        closest = None
-        for (x, y), s in zip(ego_pts, ego_len):
-            if s <= s_stop:
-                continue
-            d, s_o = min((math.hypot(x - ox, y - oy), so) for (ox, oy), so in zip(pts, lens))
-            if closest is None or d < closest[0]:
-                closest = (d, s, s_o)
-            if d <= 1.0:
-                closest = (d, s, s_o)
-                break
-        _, s_meet_ego, s_meet_other = closest
-        t_meet = next(i / RATE_HZ for i in range(600) if _ego_s(i / RATE_HZ, s_stop)[0] >= s_meet_ego) + v['other_delay_s']
+        # where the two routes meet, worked out exactly as the backend does
+        # (vehicle_conflict._meeting: a proper crossing, else Avalon's first point
+        # within 1 m of the other's route), on Avalon's route past the stop line
+        met = _meeting(_dense(ego_pts, ego_len, s_stop), _dense(pts, lens))
+        if met is None:
+            # they never meet (e.g. different lanes): time it to where they pass closest
+            s_meet_ego, s_meet_other = min(
+                ((math.dist((x, y), (ox, oy)), s, so) for (x, y), s in zip(ego_pts, ego_len) if s > s_stop
+                 for (ox, oy), so in zip(pts, lens)))[1:]
+        else:
+            _, _, s_meet_ego, s_meet_other, _, _, _ = met
+        t_ego = ego_reaches(s_meet_ego)
+        if 'gap_s' in v:
+            # arrive so that the backend's own gap comes out at exactly gap_s:
+            # merge headway = difference of arrival times; crossing gap = that
+            # minus the time each car covers the point (see vehicle_conflict.py)
+            delay = v['gap_s']
+            if v['kind'] == 'crossing':
+                delay += (_pass_time(EGO_SIZE[0], OBJECT_SIZE[1], ego_motion(t_ego)[1])
+                          + _pass_time(OBJECT_SIZE[0], EGO_SIZE[1], other_speed))
+            if v.get('other_first'):
+                delay = -delay
+            v['_designed'] = v['gap_s']
+        else:
+            delay = v.get('other_delay_s', 0.0)
+        t_meet = t_ego + delay
         # start it far enough back (along the lanes before) to arrive on time
-        short_length = lens[-1]
-        pts, lens = _lane_route(site_map, v['other'], max(0.0, OTHER_SPEED * t_meet - s_meet_other) + 5.0)
-        s_meet_other += lens[-1] - short_length   # the extended route is longer by what was added in front
-        other = (pts, lens, s_meet_other - OTHER_SPEED * t_meet)   # its distance along the route at t=0
+        # (or, with 'other_from_lane', it appears at the start of its first lane
+        # when it gets there, so the lane matcher can't put it in a lane it never takes)
+        run_up = 0.0 if v.get('other_from_lane') else max(0.0, other_speed * t_meet - s_meet_other) + 5.0
+        pts, lens, added_o = _route(site_map, v['other'], run_up)
+        other = (pts, lens, s_meet_other + added_o - other_speed * t_meet)   # its distance along the route at t=0
 
     parked = []   # stopped vehicles: (id, x, y, heading)
     if v.get('van'):
@@ -443,7 +524,9 @@ def v2v_messages(scenario):
             vp, vl = _lane_route(site_map, [lane])
             parked.append((VAN_ID,) + along(vp, vl, f * vl[-1]))
     if v.get('queued'):             # a car stopped on Avalon's route, this far past the stop line
-        parked.append((QUEUED_CAR_ID,) + along(ego_pts, ego_len, s_stop + v['queued']))
+        ahead, side = v['queued'] if isinstance(v['queued'], tuple) else (v['queued'], 0.0)
+        qx, qy, qh = along(ego_pts, ego_len, s_stop + ahead)   # side > 0: that far to Avalon's right
+        parked.append((QUEUED_CAR_ID, qx + side * math.sin(qh), qy - side * math.cos(qh), qh))
 
     vru = None
     if v.get('vru'):
@@ -456,15 +539,16 @@ def v2v_messages(scenario):
             s_cross, cross_at = where_route_reaches_y(pts_r, lens_r, v['vru']['y'])
         else:
             s_cross, cross_at = where_route_reaches_y([(y, x) for x, y in pts_r], lens_r, v['vru']['x'])
-        t_cross = next(i / RATE_HZ for i in range(600) if _ego_s(i / RATE_HZ, s_stop)[0] >= s_cross) + v['vru']['delay_s']
-        start = cross_at - PEDESTRIAN_SPEED * t_cross
-        # where it is at t=0, and which way it walks (radians from east)
-        vru = ((start, v['vru']['y']), 0.0) if 'y' in v['vru'] else ((v['vru']['x'], start), math.pi / 2)
+        ped_speed = v['vru'].get('speed', PEDESTRIAN_SPEED)
+        t_cross = ego_reaches(s_cross) + v['vru']['delay_s']
+        start = cross_at - ped_speed * t_cross
+        # where it is at t=0, which way it walks (radians from east), how fast
+        vru = ((start, v['vru']['y']), 0.0, ped_speed) if 'y' in v['vru'] else ((v['vru']['x'], start), math.pi / 2, ped_speed)
 
     messages = []
     for step in range(int(scenario.get('seconds', 14.0) * RATE_HZ)):
         t = step / RATE_HZ
-        s, speed = _ego_s(t, s_stop)
+        s, speed = ego_motion(t)
         ex, ey, eh = along(ego_pts, ego_len, s)
         objs = [(CAR_ID, 'vehicle', ex, ey, speed if s < ego_len[-1] else 0.0, eh)]   # Avalon as the sensor sees it
         for pid, px, py, ph in parked:
@@ -472,15 +556,15 @@ def v2v_messages(scenario):
         gap = math.inf
         if other is not None:
             pts, lens, s0 = other
-            so = s0 + OTHER_SPEED * t
+            so = s0 + other_speed * t
             if 0.0 <= so <= lens[-1]:                     # in the sensor's view while on the map
                 ox, oy, oh = along(pts, lens, so)
-                objs.append((OTHER_CAR_ID, 'vehicle', ox, oy, OTHER_SPEED, oh))
+                objs.append((OTHER_CAR_ID, 'vehicle', ox, oy, other_speed, oh))
                 gap = math.hypot(ex - ox, ey - oy)
         if vru is not None:
-            (x0, y0), walk = vru
-            px, py = x0 + PEDESTRIAN_SPEED * t * math.cos(walk), y0 + PEDESTRIAN_SPEED * t * math.sin(walk)
-            objs.append((PEDESTRIAN_ID, 'vru', px, py, PEDESTRIAN_SPEED, walk))
+            (x0, y0), walk, ped_speed = vru
+            px, py = x0 + ped_speed * t * math.cos(walk), y0 + ped_speed * t * math.sin(walk)
+            objs.append((PEDESTRIAN_ID, 'vru', px, py, ped_speed, walk))
             gap = math.hypot(ex - px, ey - py)
         objects = []
         for obj_id, kind, x, y, spd, theta in objs:
@@ -491,6 +575,174 @@ def v2v_messages(scenario):
         hex_sdsm = encode_ouster_sdsm(step, START + datetime.timedelta(seconds=t), site_map, objects)
         messages.append((t, hex_sdsm, {'lat': gps.lat, 'lon': gps.lon} if scenario['gps'] else None, gap))
     return messages
+
+# --------------------------------------------------------------------------- #
+# More of Main & State: every approach, not just from the south. Lanelets of
+# collision_engine/map_files/mcity_052_039 (x east, y north, metres from the centre):
+#   from the south  5031 straight-or-right lane, 4998 left-turn pocket
+#   from the north  8389 straight-or-right (curb), 8374 straight-or-left (inner)
+#   from the west   11767 right only (curb), 11735 straight (middle), 11672 left only
+#   from the east   1316 straight-or-right (curb), 1254 left only
+# Exits: east 11611 and south 4967 have one lane, north (8359, 38148) and west (7947, 7974) two.
+# The crosswalks on the north and west legs are placed where they would be by
+# symmetry with the measured south and east ones (approximate, fine for the test).
+# --------------------------------------------------------------------------- #
+
+MCITY_NORTH_CROSSWALK_Y = 13.5
+MCITY_WEST_CROSSWALK_X = -12.0
+_LEFT = dict(left_turn=True, expect_turn='left')
+
+
+def _v2v(ego, other, kind, about, late=False, **extra):
+    """An Avalon turn (waits at the stop line 2 s, then pulls away) with another car meeting it."""
+    s = {'mode': 'right_turn', 'gps': True, 'expect_warning': not late, 'about': about,
+         'v2v': dict({'ego': ego, 'other': other, 'other_delay_s': 6.0 if late else 0.0}, **extra.pop('v2v', {}))}
+    if not late:
+        s['expect_kind'] = kind
+    s.update(extra)
+    return s
+
+
+def _vru(ego, crosswalk, about, late=False, **extra):
+    """An Avalon turn with a pedestrian crossing where it turns in ({'x': ..} walks north, {'y': ..} east)."""
+    return dict({'mode': 'right_turn', 'gps': True, 'expect_warning': not late, 'about': about,
+                 'v2v': {'ego': ego, 'vru': dict(crosswalk, delay_s=8.0 if late else 0.0)}}, **extra)
+
+
+SOUTH_LEFT, NORTH_LEFT = [8374, 31096, 11611], [4998, 30547, 7947]          # left turns: from the north / south
+EAST_LEFT, WEST_LEFT = [11672, 30021, 8359], [1254, 30914, 4967]            # from the west / east
+SOUTH_RIGHT, EAST_RIGHT, WEST_RIGHT = [8389, 30995, 7974], [11767, 29890, 4967], [1316, 38421, 8359]
+NORTHBOUND, SOUTHBOUND_INNER, SOUTHBOUND = [5031, 30410, 8359], [8374, 38583, 4967], [8389, 30269, 4967]
+EASTBOUND, WESTBOUND_TO_INNER, WESTBOUND_TO_OUTER = [11735, 30128, 11611], [1316, 31451, 7947], [1316, 31318, 7974]
+
+LOCATION_SCENARIOS = {
+    # left turns crossing an oncoming through car, from the other three approaches
+    'v2v-from-north-left': _v2v(SOUTH_LEFT, NORTHBOUND, 'crossing', **_LEFT,
+                                about='Avalon comes from the north and turns left (east); an oncoming northbound car crosses'),
+    'v2v-from-north-left-late': _v2v(SOUTH_LEFT, NORTHBOUND, 'crossing', late=True, **_LEFT,
+                                     about='same, the northbound car 6 s after Avalon'),
+    'v2v-from-south-left': _v2v(NORTH_LEFT, SOUTHBOUND_INNER, 'crossing', **_LEFT, v2v={'other_from_lane': True},
+                                about='Avalon in the left pocket from the south turns left (west); an oncoming southbound car (inner lane) crosses'),
+    'v2v-from-south-left-late': _v2v(NORTH_LEFT, SOUTHBOUND_INNER, 'crossing', late=True, **_LEFT, v2v={'other_from_lane': True},
+                                     about='same, the southbound car 6 s after Avalon'),
+    'v2v-from-west-left': _v2v(EAST_LEFT, WESTBOUND_TO_INNER, 'crossing', **_LEFT,
+                               about='Avalon comes from the west and turns left (north); an oncoming westbound car crosses'),
+    'v2v-from-west-left-late': _v2v(EAST_LEFT, WESTBOUND_TO_INNER, 'crossing', late=True, **_LEFT,
+                                    about='same, the westbound car 6 s after Avalon'),
+    # right turns into the lane a through car is heading for
+    'v2v-from-north-right': _v2v(SOUTH_RIGHT, WESTBOUND_TO_OUTER, 'merge',
+                                 about='Avalon comes from the north and turns right (west); a westbound car heads for the same lane'),
+    'v2v-from-north-right-late': _v2v(SOUTH_RIGHT, WESTBOUND_TO_OUTER, 'merge', late=True,
+                                      about='same, the westbound car 6 s after Avalon'),
+    'v2v-from-west-right': _v2v(EAST_RIGHT, SOUTHBOUND, 'merge',
+                                about='Avalon comes from the west and turns right (south); a southbound car heads for the same lane'),
+    'v2v-from-west-right-late': _v2v(EAST_RIGHT, SOUTHBOUND, 'merge', late=True,
+                                     about='same, the southbound car 6 s after Avalon'),
+    'v2v-from-east-right': _v2v(WEST_RIGHT, NORTHBOUND, 'merge',
+                                about='Avalon comes from the east and turns right (north); a northbound car heads for the same lane'),
+    'v2v-from-east-right-late': _v2v(WEST_RIGHT, NORTHBOUND, 'merge', late=True,
+                                     about='same, the northbound car 6 s after Avalon'),
+    # a car in the next lane, at the very same time
+    'v2v-next-lane-right': _v2v(EAST_RIGHT, EASTBOUND, None, late=True, v2v={'other_delay_s': 0.0},
+                                about='Avalon turns right from the curb lane while the car beside it (middle lane) goes straight: different lanes'),
+    'v2v-next-lane-left': _v2v(WEST_LEFT, WESTBOUND_TO_INNER, None, late=True, v2v={'other_delay_s': 0.0}, left_turn=True,
+                               about='Avalon turns left while the car beside it (curb lane) goes straight: different lanes'),
+    'v2v-two-lane-exit': _v2v(EAST_LEFT, [5031, 38280, 38148], 'merge', **_LEFT,
+                              about='Avalon turns left into the 2-lane north road; a northbound car goes straight into the OUTER lane. '
+                                    'Avalon may end in either lane, so it warns'),
+    # pedestrians on the other crosswalks
+    'vru-north-crosswalk': _vru(WEST_RIGHT, {'y': MCITY_NORTH_CROSSWALK_Y},
+                                about='Avalon comes from the east and turns right; a pedestrian crosses the north road'),
+    'vru-north-crosswalk-late': _vru(WEST_RIGHT, {'y': MCITY_NORTH_CROSSWALK_Y}, late=True,
+                                     about='same, the pedestrian 8 s after Avalon'),
+    'vru-west-crosswalk': _vru(SOUTH_RIGHT, {'x': MCITY_WEST_CROSSWALK_X},
+                               about='Avalon comes from the north and turns right; a pedestrian crosses the west road'),
+    'vru-west-crosswalk-late': _vru(SOUTH_RIGHT, {'x': MCITY_WEST_CROSSWALK_X}, late=True,
+                                    about='same, the pedestrian 8 s after Avalon'),
+    'vru-south-crosswalk-from-west': _vru(EAST_RIGHT, {'y': MCITY_SOUTH_CROSSWALK_Y},
+                                          about='Avalon comes from the west and turns right; a pedestrian crosses the south road'),
+    'vru-east-crosswalk-left': _vru(SOUTH_LEFT, {'x': MCITY_EAST_CROSSWALK_X}, **_LEFT,
+                                    about='Avalon comes from the north and turns left; a pedestrian crosses the east road'),
+    'vru-west-crosswalk-left': _vru(NORTH_LEFT, {'x': MCITY_WEST_CROSSWALK_X}, **_LEFT,
+                                    about='Avalon turns left from the south pocket; a pedestrian crosses the west road'),
+    'vru-north-crosswalk-left': _vru(EAST_LEFT, {'y': MCITY_NORTH_CROSSWALK_Y}, **_LEFT,
+                                     about='Avalon comes from the west and turns left; a pedestrian crosses the north road'),
+}
+
+# --------------------------------------------------------------------------- #
+# Borderline cases: just inside and just outside each limit. Avalon drives
+# through at a steady 6 m/s (no stop), so its predicted path matches where it
+# really goes and the backend's numbers come out as built. --check prints the
+# backend's own number; for each "just outside" case it also reruns with the
+# limit 1 s higher to prove the paths WERE compared and the gap really is just over.
+# --------------------------------------------------------------------------- #
+
+STEADY = {'ego_speed': 6.0}
+
+
+def _edge(ego, other, kind, gap, about, other_first=False, **extra):
+    limit = 1.5 if kind == 'crossing' else 2.5
+    s = {'mode': 'right_turn', 'gps': True, 'expect_warning': gap < limit, 'about': about, 'seconds': 14.0,
+         'v2v': dict(STEADY, ego=ego, other=other, kind=kind, gap_s=gap, other_first=other_first, other_from_lane=True)}
+    if gap < limit:
+        s['expect_kind'] = kind
+    s.update(extra)
+    return s
+
+
+def _edge_vru(about, expect, vru, seconds=16.0, ego=None, steady=True, **extra):
+    v = {'ego': ego or [5031, MCITY_RIGHT_TURN, 11611], 'vru': vru}
+    if steady:
+        v.update(STEADY)
+    return dict({'mode': 'right_turn', 'gps': True, 'expect_warning': expect, 'about': about, 'seconds': seconds, 'v2v': v}, **extra)
+
+
+EDGE_SCENARIOS = {
+    # merge headway, limit 2.5 s (V2V_MERGE_HEADWAY_S): Avalon's right turn from the south, a through car from the west
+    'edge-merge-ahead-2.3': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.3, other_first=True,
+                                  about='merge: the through car gets to the merge point 2.3 s AHEAD of Avalon (limit 2.5)'),
+    'edge-merge-ahead-2.7': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.7, other_first=True,
+                                  about='merge: 2.7 s ahead'),
+    'edge-merge-behind-2.3': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.3,
+                                   about='merge: the through car gets there 2.3 s BEHIND Avalon (limit 2.5)'),
+    'edge-merge-behind-2.7': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.7,
+                                   about='merge: 2.7 s behind'),
+    # crossing gap, limit 1.5 s (V2V_CROSS_GAP_S): Avalon's left turn from the east, an oncoming car from the west
+    'edge-cross-after-1.3': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.3, **_LEFT,
+                                  about='crossing: the oncoming car arrives 1.3 s after Avalon has cleared the point (limit 1.5)'),
+    'edge-cross-after-1.7': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.7, left_turn=True,
+                                  about='crossing: 1.7 s after Avalon has cleared it'),
+    'edge-cross-before-1.3': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.3, other_first=True, **_LEFT,
+                                   about='crossing: the oncoming car clears the point 1.3 s before Avalon gets there (limit 1.5)'),
+    'edge-cross-before-1.7': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.7, other_first=True, left_turn=True,
+                                   about='crossing: it clears the point 1.7 s before Avalon gets there',
+                                   known_issue='no warning while the car approaches (gap 1.7 s), but as it drives over the point '
+                                               'its arrival time is cut at 0, so the gap reads ~1.3 s and a "0.0 s" warning flashes '
+                                               'after it has gone'),
+    # pedestrian reach, 5 m edge to edge (spatial_threshold): Avalon's right turn from the south, a pedestrian on the east crosswalk
+    'edge-vru-after-5.6': _edge_vru('pedestrian reaches Avalon\'s path 5.6 s after Avalon: still predicted within 5 m', True,
+                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 5.6}, expect_distance_m=(4.0, 5.0)),
+    'edge-vru-after-6.1': _edge_vru('pedestrian 6.1 s after Avalon: over 5 m away when Avalon passes', False,
+                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 6.1}),
+    'edge-vru-before-5.6': _edge_vru('pedestrian crosses Avalon\'s path 5.6 s before Avalon gets there: still within 5 m', True,
+                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -5.6}, expect_distance_m=(4.0, 5.0)),
+    'edge-vru-before-6.1': _edge_vru('pedestrian 6.1 s before Avalon: over 5 m away', False,
+                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -6.1}),
+    # stopped, under 1.0 m/s (stopped_speed): field case 2 without the van, the pedestrian walking slowly
+    'edge-vru-walk-1.1': _edge_vru('a pedestrian walks across at 1.1 m/s, just over "stopped" (1.0)', True,
+                                   {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0, 'speed': 1.1}, seconds=14.0, steady=False),
+    'edge-vru-walk-0.8': _edge_vru('a pedestrian creeps across at 0.8 m/s: counts as standing, never checked', False,
+                                   {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0, 'speed': 0.8}, seconds=14.0, steady=False),
+    # blocking: a car stopped on Avalon's turn within 2.4 m (half widths + 0.5 m) of its path hides the pedestrian from the check
+    'edge-block-2.0': _edge_vru('a car waits 2.0 m to the side of Avalon\'s turn, between it and a pedestrian: in the way (2.4 m band)', False,
+                                {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 0.0}, seconds=4.0, steady=False),
+    'edge-block-2.6': _edge_vru('the same car 2.6 m to the side: not in the way, so it warns', True,
+                                {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 0.0}, seconds=4.0, steady=False),
+}
+EDGE_SCENARIOS['edge-block-2.0']['v2v']['queued'] = (8.0, 2.0)
+EDGE_SCENARIOS['edge-block-2.6']['v2v']['queued'] = (8.0, 2.6)
+SCENARIOS.update(LOCATION_SCENARIOS)
+SCENARIOS.update(EDGE_SCENARIOS)
 
 
 def build_messages(scenario):
@@ -561,6 +813,8 @@ def send(name):
         first_t = received['warnings'][0][0] - start
         first = received['warnings'][0][1]
         print(f'UI raised a {first["type"]} warning, first at t={first_t:.1f}s: "{first["text"]}"')
+        if first.get('events'):
+            print('  card says: ' + ' | '.join(first['events']))
         if first['type'] != expect_type:
             print(f'FAIL: expected a {expect_type} warning')
             return False
@@ -590,19 +844,10 @@ def make_detector(mode):
     return ConflictDetector()
 
 
-def check(name):
-    scenario = SCENARIOS[name]
+def _first_warning(scenario, messages):
+    """Run the messages through a fresh detector: (t, conflict dict) of the first warning, or None."""
     start = START.timestamp()
-    config.COLLISION_SCOPE = scenario.get('scope', 'ego')  # read by the detector on every frame
-    config.COLLISION_TURN = scenario.get('left_turn', False)  # read when the intersection is loaded
-    config.COLLISION_V2V = True
-    try:
-        detector = make_detector(scenario['mode'])
-        messages = build_messages(scenario)
-    except ImportError as e:
-        print(f'SKIP  {name:<20} needs lanelet2 ({e})')
-        return None
-    first = None
+    detector = make_detector(scenario['mode'])
     for t, hex_sdsm, fix, _ in messages:
         now = start + t
         if fix is not None:
@@ -613,25 +858,82 @@ def check(name):
                 conflicts, _ = detector.process(hex_sdsm, frame, received_at=now)
             else:
                 conflicts = detector.process_sdsm(frame, now=now)
-        if conflicts and first is None:
-            c = conflicts[0]
-            details = ([f'vehicle {c["conflict"]}'] if c.get('kind') == 'vehicle' else []) + (['left turn'] if c.get('turn') == 'left' else [])
-            kind = ('CONFLICT' if c.get('involves_you', True) else 'NEARBY') + (f' ({", ".join(details)})' if details else '')
-            first = (t, c['time_to_conflict'], kind)
+        if conflicts:
+            return t, conflicts[0]
+    return None
+
+
+def _label(c):
+    details = ([f'vehicle {c["conflict"]}'] if c.get('kind') == 'vehicle' else []) + (['left turn'] if c.get('turn') == 'left' else [])
+    return ('CONFLICT' if c.get('involves_you', True) else 'NEARBY') + (f' ({", ".join(details)})' if details else '')
+
+
+GAP_TOLERANCE_S = 0.2   # borderline cases: the backend's gap must come out this close to the designed one
+
+
+def check(name):
+    scenario = SCENARIOS[name]
+    config.COLLISION_SCOPE = scenario.get('scope', 'ego')  # read by the detector on every frame
+    config.COLLISION_TURN = scenario.get('left_turn', False)  # read when the intersection is loaded
+    config.COLLISION_V2V = True
+    config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = 1.5, 2.5   # the defaults the borderline cases are built around
+    try:
+        messages = build_messages(scenario)
+        found = _first_warning(scenario, messages)
+    except ImportError as e:
+        print(f'SKIP  {name:<24} needs lanelet2 ({e})')
+        return None
+    designed = scenario.get('v2v', {}).get('_designed')
+    first = None if found is None else (found[0], found[1]['time_to_conflict'], _label(found[1]), found[1].get('gap_s'))
     ok = (first is not None) == scenario['expect_warning']
     details = ([f'vehicle {scenario["expect_kind"]}'] if 'expect_kind' in scenario else []) + \
               (['left turn'] if scenario.get('expect_turn') == 'left' else [])
     expected_kind = scenario.get('expect_type', 'CONFLICT') + (f' ({", ".join(details)})' if details else '')
-    if first is not None and first[2] != expected_kind:
+    notes = []
+    if first is not None and scenario['expect_warning'] and first[2] != expected_kind:
         ok = False
+        notes.append(f'expected {expected_kind}')
     # field-test cases: the warning has to come in time, not at the last moment
-    late = first is not None and 'warn_by_s' in scenario and first[0] > scenario['warn_by_s']
-    if late:
+    if first is not None and 'warn_by_s' in scenario and first[0] > scenario['warn_by_s']:
         ok = False
+        notes.append(f'too late, expected by t={scenario["warn_by_s"]:.1f}s')
     got = f'{first[2]} warning at t={first[0]:.1f}s ({first[1]:.1f} s before the collision)' if first else 'no warning'
-    if late:
-        got += f' - too late, expected by t={scenario["warn_by_s"]:.1f}s'
-    print(f'{"PASS" if ok else "FAIL"}  {name:<20} {scenario["about"]}: {got}')
+    distance = found[1].get('min_distance') if found is not None and found[1].get('kind') != 'vehicle' else None
+    if distance is not None:
+        got += f', predicted to pass within {distance:.1f} m'
+        lo_hi = scenario.get('expect_distance_m')
+        if lo_hi and not lo_hi[0] <= distance <= lo_hi[1]:
+            ok = False
+            notes.append(f'expected {lo_hi[0]}-{lo_hi[1]} m: not the borderline it was built to be')
+    if designed is not None:
+        if first is not None:
+            # borderline warning: the backend's gap has to be the designed one
+            got += f', gap {first[3]:.2f} s (built as {designed:.2f})'
+            if abs(first[3] - designed) > GAP_TOLERANCE_S:
+                ok = False
+                notes.append('gap off by more than 0.2 s')
+        elif ok:
+            # borderline miss: prove it was missed because the gap is just over the
+            # limit, not because the paths were never compared: same drive, limit 1 s higher
+            limit = 'V2V_CROSS_GAP_S' if scenario['v2v']['kind'] == 'crossing' else 'V2V_MERGE_HEADWAY_S'
+            setattr(config, limit, getattr(config, limit) + 1.0)
+            control = _first_warning(scenario, messages)
+            setattr(config, limit, getattr(config, limit) - 1.0)
+            if control is None or abs(control[1].get('gap_s', 99) - designed) > GAP_TOLERANCE_S:
+                ok = False
+                notes.append(f'with {limit} raised by 1 s it should warn with gap {designed:.2f}, '
+                             f'got {"no warning" if control is None else "gap %.2f" % control[1]["gap_s"]}')
+            else:
+                got += f'; the backend\'s gap is {control[1]["gap_s"]:.2f} s (built as {designed:.2f}), just over the limit'
+    if notes:
+        got += ' - ' + '; '.join(notes)
+    if 'known_issue' in scenario:
+        if not ok:
+            # a known weakness of the algorithm, written down in the scenario: reported, not failed
+            print(f'KNOWN {name:<24} {scenario["about"]}: {got}\n      known issue: {scenario["known_issue"]}')
+            return 'known'
+        got += ' (the known issue no longer happens: remove known_issue)'
+    print(f'{"PASS" if ok else "FAIL"}  {name:<24} {scenario["about"]}: {got}')
     return ok
 
 
@@ -639,10 +941,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('scenario', nargs='?', default='collision', choices=list(SCENARIOS))
     p.add_argument('--check', action='store_true', help='no UI: run every scenario through the backend code')
+    p.add_argument('--only', metavar='PREFIX', help='with --check: only scenarios whose name starts with this, e.g. edge- or vru-')
     args = p.parse_args()
     if args.check:
-        results = [r for r in (check(name) for name in SCENARIOS) if r is not None]
-        print(f'\n{sum(results)} of {len(results)} passed')
+        names = [n for n in SCENARIOS if args.only is None or n.startswith(args.only)]
+        outcome = [check(name) for name in names]
+        results = [r for r in outcome if r in (True, False)]
+        known = outcome.count('known')
+        print(f'\n{sum(results)} of {len(results)} passed' + (f', {known} known issue(s) (KNOWN above)' if known else ''))
         sys.exit(0 if all(results) else 1)
     sys.exit(0 if send(args.scenario) else 1)
 

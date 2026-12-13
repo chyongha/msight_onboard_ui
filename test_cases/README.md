@@ -30,7 +30,9 @@ running (`./scripts/run_all.sh`, open in the browser), in a second terminal:
 
 ```bash
 ./test_cases/watch_in_ui.sh                          # the 10 field-test cases (12/14 at Main & State)
-./test_cases/watch_in_ui.sh all                      # plus the basic pedestrian turns
+./test_cases/watch_in_ui.sh places                   # turns from every approach, the other crosswalks, next-lane cars
+./test_cases/watch_in_ui.sh edge                     # borderline: just inside / just outside each limit
+./test_cases/watch_in_ui.sh all                      # everything
 ./test_cases/watch_in_ui.sh van-vru-right v2v-merge  # just these
 ```
 
@@ -43,7 +45,9 @@ To run them all in a row with no input, just watching the browser:
 
 ```bash
 ./test_cases/play_all_in_ui.sh                       # the 10 field-test cases, about 4 min
-./test_cases/play_all_in_ui.sh all                   # plus the basic pedestrian turns
+./test_cases/play_all_in_ui.sh places                # 18 cases from every approach, about 8 min
+./test_cases/play_all_in_ui.sh edge                  # 13 borderline cases, about 6 min
+./test_cases/play_all_in_ui.sh all                   # everything
 ```
 
 Same cases and descriptions (both scripts read them from `ui_cases.sh`), the
@@ -155,6 +159,18 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 | `van-vru-left-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | right_turn |
 | `queued-car-blocks` | a car waits on Avalon's turn, between Avalon and a pedestrian: it is in the way, so no warning (the lab's blocking rule, kept) | no warning | right_turn |
 | `queued-car-control` | same without the waiting car | warning | right_turn |
+| `v2v-from-north-left`, `v2v-from-south-left`, `v2v-from-west-left` | Main & State from the other approaches (the name says where Avalon comes from): left turn, an oncoming car crosses | vehicle warning (crossing) | right_turn |
+| `v2v-from-north-right`, `v2v-from-west-right`, `v2v-from-east-right` | right turn, a through car heads for the same lane | vehicle warning (merge) | right_turn |
+| `...-late` twins of the six above | the other car 6 s after Avalon | no warning | right_turn |
+| `v2v-next-lane-right`, `v2v-next-lane-left` | a car beside Avalon goes straight in its own lane, at the same moment | no warning | right_turn |
+| `v2v-two-lane-exit` | left turn into the 2-lane north road; a car goes straight into the outer lane. Avalon may end in either lane | vehicle warning (merge) | right_turn |
+| `vru-north-crosswalk`, `vru-west-crosswalk`, `vru-south-crosswalk-from-west`, `vru-east-crosswalk-left`, `vru-west-crosswalk-left`, `vru-north-crosswalk-left` (+ `-late` for the first two) | a pedestrian on another crosswalk where Avalon turns in | warning (late: none) | right_turn |
+| `edge-merge-ahead-2.3` / `-2.7`, `edge-merge-behind-2.3` / `-2.7` | borderline merge headway (limit 2.5 s); Avalon at a steady 6 m/s | warning / none | right_turn |
+| `edge-cross-after-1.3` / `-1.7`, `edge-cross-before-1.3` | borderline crossing gap (limit 1.5 s) | warning / none | right_turn |
+| `edge-cross-before-1.7` | the oncoming car clears the point 1.7 s before Avalon: KNOWN issue, a brief "0.0 s" warning as it drives off the point | (known issue) | right_turn |
+| `edge-vru-after-5.6` / `-6.1`, `edge-vru-before-5.6` / `-6.1` | pedestrian this many seconds after / before Avalon: within / beyond the 5 m reach | warning / none | right_turn |
+| `edge-vru-walk-1.1` / `-0.8` | pedestrian speed just over / under "stopped" (1.0 m/s) | warning / none | right_turn |
+| `edge-block-2.0` / `-2.6` | a car this far beside Avalon's turn: in / out of the 2.4 m blocking band | none / warning | right_turn |
 | `straight-crossing` | car drives straight, pedestrian crosses in front | warning | simple |
 | `straight-miss` | pedestrian walks 15 m to the side | no warning | simple |
 | `straight-passed` | car has just passed a standing pedestrian | no warning | simple |
@@ -163,7 +179,8 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 ```bash
 python test_cases/collision/test_collision.py                 # collision, sent to the running UI
 python test_cases/collision/test_collision.py no-collision
-python test_cases/collision/test_collision.py --check         # no UI: all 29 through the backend code, PASS/FAIL
+python test_cases/collision/test_collision.py --check         # no UI: all 68 through the backend code, PASS/FAIL
+python test_cases/collision/test_collision.py --check --only edge-   # just the borderline ones, with the backend's own gap/distance
 COLLISION_SCOPE=all ./scripts/run_all.sh                              # then, in another terminal:
 python test_cases/collision/test_collision.py nearby          # orange NEARBY card in the UI
 python test_cases/collision/test_collision.py v2v-merge       # red vehicle card: case 1 at Mcity

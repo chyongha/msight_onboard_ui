@@ -7,7 +7,9 @@
 #
 #   1. start the UI:      ./scripts/run_all.sh      (and open it in the browser)
 #   2. in a 2nd terminal: ./test_cases/play_all_in_ui.sh            # the 10 field-test cases, ~4 min
-#                         ./test_cases/play_all_in_ui.sh all        # also the pedestrian basics
+#                         ./test_cases/play_all_in_ui.sh places     # turns from every approach, other crosswalks, ~8 min
+#                         ./test_cases/play_all_in_ui.sh edge       # just inside / just outside each limit, ~6 min
+#                         ./test_cases/play_all_in_ui.sh all        # everything
 #                         ./test_cases/play_all_in_ui.sh van-vru-right v2v-merge   # just these
 #
 # Run from msight_onboard_ui/ with the conda env that has lanelet2 active
@@ -40,7 +42,7 @@ for c in "${CASES[@]}"; do
   echo
   run_case "$name"
   [ "$AUTO" = "PASS" ] || failed=$((failed + 1))
-  SUMMARY+=("$(printf '%-20s %s' "$name" "$AUTO")")
+  SUMMARY+=("$(printf '%-30s %s' "$name" "$AUTO")")
   if [ "$n" -lt "${#CASES[@]}" ]; then
     echo; echo " Next case in ${CARD_CLEAR_S} s (letting the card clear)..."; sleep "$CARD_CLEAR_S"
   fi
