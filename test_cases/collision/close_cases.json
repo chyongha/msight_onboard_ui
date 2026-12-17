@@ -1,0 +1,25 @@
+{
+  "limits": {
+    "cross": 1.0,
+    "merge": 2.0
+  },
+  "delta_s": 0.1,
+  "flips": {
+    "case1-merge-from-east": 1.76,
+    "case1-merge-from-north": 2.32,
+    "case1-merge-from-south": 2.7,
+    "case1-merge-from-west": 2.65,
+    "case2-vru-right-from-east": 5.66,
+    "case2-vru-right-from-north": 5.8,
+    "case2-vru-right-from-south": 5.88,
+    "case2-vru-right-from-west": 5.79,
+    "case3-left-cross-from-east": 3.51,
+    "case3-left-cross-from-north": 2.8,
+    "case3-left-cross-from-south": 4.37,
+    "case3-left-cross-from-west": 3.54,
+    "case4-vru-left-from-east": 7.09,
+    "case4-vru-left-from-north": 7.32,
+    "case4-vru-left-from-south": 5.88,
+    "case4-vru-left-from-west": 6.2
+  }
+}
