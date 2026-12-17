@@ -59,10 +59,10 @@ where Avalon comes FROM; each -late twin has the other road user 6 s (car) or 8 
 
 Borderline cases (edge-*): just inside and just outside each limit, Avalon at a steady 6 m/s so the
 backend's numbers come out as built; --check prints the backend's own gap or distance:
-    edge-merge-ahead/behind-inside | -outside   merge headway 0.2 s under | over V2V_MERGE_HEADWAY_S -> warning | none
+    edge-merge-ahead/behind-inside | -outside   0.2 s inside | outside where the merge braking reaches V2V_MERGE_BRAKE_MS2 -> warning | none
     edge-cross-after/before-inside | -outside   crossing gap 0.2 s under | over V2V_CROSS_GAP_S       -> warning | none
                                            (both limits are read from deploy.env, so the cases follow it)
-    edge-vru-after/before-5.6 | -6.1       pedestrian 5 m reach (s between them) -> warning | none
+    edge-vru-after/before-3.6 | -4.1       pedestrian 2 m reach (s between them) -> warning | none
     edge-vru-walk-1.1 | -0.8               "stopped" under 1.0 m/s      -> warning | none
     edge-block-2.0 | -2.6                  car beside the turn, 2.4 m band: in the way | not -> none | warning
   edge-cross-before-outside is a KNOWN issue: a brief "0.0 s" warning as the oncoming car drives off the point.
@@ -419,6 +419,8 @@ EGO_RUN_UP_M = 30.0             # 'ego_speed' scenes: Avalon starts this far bef
 OTHER_MAX_RUN_UP_M = 30.0
 # sizes the backend uses: Avalon from turn_conflict._EGO_*, every SDSM object 4.5 x 1.8 m (encode_ouster_sdsm)
 EGO_SIZE, OBJECT_SIZE = (5.0, 2.0), (4.5, 1.8)
+FOLLOW_GAP_S, FOLLOW_BRAKE = 1.5, 2.0  # the other car, once behind Avalon in its lane, brakes at up to this
+                                       # (m/s2) to keep this time gap, like a driver; it doesn't if it can't
 
 
 def _lane_route(site_map, lanes, back_m=0.0):
@@ -520,7 +522,7 @@ def v2v_messages(scenario):
         t_ego = ego_reaches(s_meet_ego)
         if 'gap_s' in v:
             # arrive so that the backend's own gap comes out at exactly gap_s:
-            # merge headway = difference of arrival times; crossing gap = that
+            # merge gap = difference of arrival times; crossing gap = that
             # minus the time each car covers the point (see vehicle_conflict.py)
             delay = v['gap_s']
             if v['kind'] == 'crossing':
@@ -538,6 +540,7 @@ def v2v_messages(scenario):
         run_up = 0.0 if v.get('other_from_lane') else min(max(0.0, other_speed * t_meet - s_meet_other) + 5.0, OTHER_MAX_RUN_UP_M)
         pts, lens, added_o = _route(site_map, v['other'], run_up)
         other = (pts, lens, s_meet_other + added_o - other_speed * t_meet)   # its distance along the route at t=0
+        v['_meet'] = (s_meet_ego, s_meet_other + added_o)
 
     parked = []   # stopped vehicles: (id, x, y, heading)
     if v.get('van'):
@@ -574,22 +577,49 @@ def v2v_messages(scenario):
         else:
             vru = ((v['vru']['x'], start), math.pi / 2 if sign > 0 else -math.pi / 2, ped_speed)
 
+    import numpy as np
+    ego_dense = _dense(ego_pts, ego_len)          # (s, x, y) every 0.25 m: where the other car is along Avalon's route
+    same_exit = bool(v.get('other')) and v['other'][-1] == v['ego'][-1]   # a merge: both end in the same lane
+    half_lengths = EGO_SIZE[0] / 2 + OBJECT_SIZE[0] / 2
+    o_s = o_v = None
+    if other is not None:
+        o_s, o_v = other[2], other_speed
+    real = None                                   # what really happens at the merge point (see _real_merge)
     messages = []
     for step in range(int(scenario.get('seconds', 14.0) * RATE_HZ)):
         t = step / RATE_HZ
         s, speed = ego_motion(t)
         ex, ey, eh = along(ego_pts, ego_len, s)
-        objs = [(CAR_ID, 'vehicle', ex, ey, speed if s < ego_len[-1] else 0.0, eh)]   # Avalon as the sensor sees it
+        speed = speed if s < ego_len[-1] else 0.0
+        objs = [(CAR_ID, 'vehicle', ex, ey, speed, eh)]   # Avalon as the sensor sees it
         for pid, px, py, ph in parked:
             objs.append((pid, 'vehicle', px, py, 0.0, ph))
         gap = math.inf
         if other is not None:
-            pts, lens, s0 = other
-            so = s0 + other_speed * t
+            pts, lens, _ = other
+            so = o_s
             if 0.0 <= so <= lens[-1]:                     # in the sensor's view while on the map
                 ox, oy, oh = along(pts, lens, so)
-                objs.append((OTHER_CAR_ID, 'vehicle', ox, oy, other_speed, oh))
+                objs.append((OTHER_CAR_ID, 'vehicle', ox, oy, o_v, oh))
                 gap = math.hypot(ex - ox, ey - oy)
+                # behind Avalon in its lane (within half a lane of its route, going its way, past the
+                # merge point)? then follow it
+                k = int(np.argmin(np.hypot(ego_dense[:, 1] - ox, ego_dense[:, 2] - oy)))
+                k2 = min(k + 1, len(ego_dense) - 1)
+                route_h = math.atan2(ego_dense[k2, 2] - ego_dense[max(k2 - 1, 0), 2], ego_dense[k2, 1] - ego_dense[max(k2 - 1, 0), 1])
+                in_lane = math.hypot(ego_dense[k, 1] - ox, ego_dense[k, 2] - oy) <= 1.75 and \
+                    abs(math.remainder(oh - route_h, math.tau)) < math.radians(30)
+                past_merge = not v.get('_meet') or so >= v['_meet'][1]   # only once it is in Avalon's lane for real
+                if in_lane and past_merge and ego_dense[k, 0] < s:
+                    room = s - ego_dense[k, 0] - half_lengths
+                    if o_v > speed and room < FOLLOW_GAP_S * o_v:
+                        o_v = max(speed, o_v - FOLLOW_BRAKE / RATE_HZ)
+                    if room < 2.0:              # never into Avalon (it stops dead where its test route ends)
+                        o_v = min(o_v, speed)
+            # the moment the second of the two gets to the merge point: how hard would it have to brake?
+            if same_exit and real is None and v.get('_meet') and so >= v['_meet'][1] and s >= v['_meet'][0]:
+                real = _real_merge(s - v['_meet'][0], so - v['_meet'][1], speed, o_v, half_lengths)
+            o_s = so + o_v / RATE_HZ
         if vru is not None:
             (x0, y0), walk, ped_speed = vru
             px, py = x0 + ped_speed * t * math.cos(walk), y0 + ped_speed * t * math.sin(walk)
@@ -603,7 +633,20 @@ def v2v_messages(scenario):
         gps = site_map.origin_projector.reverse(BasicPoint3d(ex, ey, 0.0))
         hex_sdsm = encode_ouster_sdsm(step, START + datetime.timedelta(seconds=t), site_map, objects)
         messages.append((t, hex_sdsm, {'lat': gps.lat, 'lon': gps.lon} if scenario['gps'] else None, gap))
+    v['_real'] = real
     return messages
+
+
+def _real_merge(ego_past, other_past, ego_speed, other_speed, half_lengths):
+    """What really happens at a merge, the moment the second car reaches the
+    merge point (both distances past it, both speeds): who is behind, the room
+    left between them, and the braking it needs (closing^2 / (2 room), inf with
+    no room). The same sum the backend does, on the real motion."""
+    other_behind = other_past <= ego_past
+    room = (ego_past - other_past if other_behind else other_past - ego_past) - half_lengths
+    closing = (other_speed - ego_speed) if other_behind else (ego_speed - other_speed)
+    brake = math.inf if room <= 0 else (closing * closing / (2 * room) if closing > 0 else 0.0)
+    return {'behind': 'the other car' if other_behind else 'Avalon', 'room': room, 'closing': closing, 'brake': brake}
 
 # --------------------------------------------------------------------------- #
 # More of Main & State: every approach, not just from the south. Lanelets of
@@ -667,7 +710,7 @@ LOCATION_SCENARIOS = {
                                 about='Avalon comes from the west and turns right (south); a southbound car heads for the same lane'),
     'v2v-from-west-right-late': _v2v(EAST_RIGHT, SOUTHBOUND, 'merge', late=True,
                                      about='same, the southbound car 6 s after Avalon'),
-    'v2v-from-east-right': _v2v(WEST_RIGHT, NORTHBOUND, 'merge',
+    'v2v-from-east-right': _v2v(WEST_RIGHT, NORTHBOUND, 'merge', any_kind=True,   # two right-turn lanelets: see case1-merge 'east'
                                 about='Avalon comes from the east and turns right (north); a northbound car heads for the same lane'),
     'v2v-from-east-right-late': _v2v(WEST_RIGHT, NORTHBOUND, 'merge', late=True,
                                      about='same, the northbound car 6 s after Avalon'),
@@ -709,12 +752,24 @@ LOCATION_SCENARIOS = {
 STEADY = {'ego_speed': 6.0}
 # the V2V limits in deploy.env (the backend reads the same file); the borderline
 # vehicle cases are built EDGE_MARGIN_S inside and outside them
-CROSS_LIMIT_S, MERGE_LIMIT_S = config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S
+CROSS_LIMIT_S, MERGE_BRAKE = config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2
 EDGE_MARGIN_S = 0.2
 
 
+def _merge_edge_gap(other_first):
+    """For the borderline merges (Avalon steady at 6 m/s, the through car at
+    OTHER_SPEED): the time gap at the merge point where the braking the second
+    one needs (vehicle_conflict._merge_braking) is exactly MERGE_BRAKE.
+    room = leader speed x gap - half lengths; braking = closing^2 / (2 room)."""
+    ego_v = STEADY['ego_speed']
+    lead_v, follow_v = (OTHER_SPEED, ego_v) if other_first else (ego_v, OTHER_SPEED)
+    closing = max(0.0, follow_v - lead_v)
+    room = closing * closing / (2.0 * MERGE_BRAKE)
+    return (room + EGO_SIZE[0] / 2 + OBJECT_SIZE[0] / 2) / lead_v
+
+
 def _edge(ego, other, kind, side, about, other_first=False, **extra):
-    limit = CROSS_LIMIT_S if kind == 'crossing' else MERGE_LIMIT_S
+    limit = CROSS_LIMIT_S if kind == 'crossing' else round(_merge_edge_gap(other_first), 2)
     gap = round(limit + (-EDGE_MARGIN_S if side == 'inside' else EDGE_MARGIN_S), 2)
     about = about.format(gap=gap, limit=limit)
     s = {'mode': 'map', 'gps': True, 'expect_warning': gap < limit, 'about': about, 'seconds': 14.0,
@@ -733,15 +788,17 @@ def _edge_vru(about, expect, vru, seconds=16.0, ego=None, steady=True, **extra):
 
 
 EDGE_SCENARIOS = {
-    # merge headway (V2V_MERGE_HEADWAY_S): Avalon's right turn from the south, a through car from the west
+    # merge braking (V2V_MERGE_BRAKE_MS2), as a time gap: Avalon's right turn from the south at a steady
+    # 6 m/s, a through car from the west at 9 m/s. Through car behind: it has to brake harder than
+    # the limit under about 1.0 s; ahead (Avalon comes in behind, slower): only when side by side, under 0.53 s
     'edge-merge-ahead-inside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'inside', other_first=True,
-                                     about='merge: the through car gets to the merge point {gap} s AHEAD of Avalon (limit {limit})'),
+                                     about='merge: the through car gets to the merge point {gap} s AHEAD of Avalon (side by side under {limit} s)'),
     'edge-merge-ahead-outside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'outside', other_first=True,
-                                      about='merge: {gap} s ahead (limit {limit})'),
+                                      about='merge: {gap} s ahead (side by side under {limit} s)'),
     'edge-merge-behind-inside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'inside',
-                                      about='merge: the through car gets there {gap} s BEHIND Avalon (limit {limit})'),
+                                      about='merge: the through car gets there {gap} s BEHIND Avalon (it must brake hard under {limit} s)'),
     'edge-merge-behind-outside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'outside',
-                                       about='merge: {gap} s behind (limit {limit})'),
+                                       about='merge: {gap} s behind (hard braking under {limit} s)'),
     # crossing gap (V2V_CROSS_GAP_S): Avalon's left turn from the east, an oncoming car from the west
     'edge-cross-after-inside': _edge(WEST_LEFT, EASTBOUND, 'crossing', 'inside', **_LEFT,
                                      about='crossing: the oncoming car arrives {gap} s after Avalon has cleared the point (limit {limit})'),
@@ -754,15 +811,15 @@ EDGE_SCENARIOS = {
                                        known_issue='no warning while the car approaches, but as it drives over the point '
                                                    'its arrival time is cut at 0, so the gap reads up to ~0.4 s less and a '
                                                    '"0.0 s" warning flashes after it has gone'),
-    # pedestrian reach, 5 m edge to edge (spatial_threshold): Avalon's right turn from the south, a pedestrian on the east crosswalk
-    'edge-vru-after-5.6': _edge_vru('pedestrian reaches Avalon\'s path 5.6 s after Avalon: still predicted within 5 m', True,
-                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 5.6}, expect_distance_m=(4.0, 5.0)),
-    'edge-vru-after-6.1': _edge_vru('pedestrian 6.1 s after Avalon: over 5 m away when Avalon passes', False,
-                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 6.1}),
-    'edge-vru-before-5.6': _edge_vru('pedestrian crosses Avalon\'s path 5.6 s before Avalon gets there: still within 5 m', True,
-                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -5.6}, expect_distance_m=(4.0, 5.0)),
-    'edge-vru-before-6.1': _edge_vru('pedestrian 6.1 s before Avalon: over 5 m away', False,
-                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -6.1}),
+    # pedestrian reach, 2 m edge to edge (spatial_threshold): Avalon's right turn from the south, a pedestrian on the east crosswalk
+    'edge-vru-after-3.6': _edge_vru('pedestrian reaches Avalon\'s path 3.6 s after Avalon: still predicted within 2 m', True,
+                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 3.6}, expect_distance_m=(1.0, 2.0)),
+    'edge-vru-after-4.1': _edge_vru('pedestrian 4.1 s after Avalon: over 2 m away when Avalon passes', False,
+                                    {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 4.1}),
+    'edge-vru-before-3.6': _edge_vru('pedestrian crosses Avalon\'s path 3.6 s before Avalon gets there: still within 2 m', True,
+                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -3.6}, expect_distance_m=(1.0, 2.0)),
+    'edge-vru-before-4.1': _edge_vru('pedestrian 4.1 s before Avalon: over 2 m away', False,
+                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': -4.1}),
     # stopped, under 1.0 m/s (stopped_speed): field case 2 without the van, the pedestrian walking slowly
     'edge-vru-walk-1.1': _edge_vru('a pedestrian walks across at 1.1 m/s, just over "stopped" (1.0)', True,
                                    {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0, 'speed': 1.1}, seconds=14.0, steady=False),
@@ -789,7 +846,7 @@ SCENARIOS.update(EDGE_SCENARIOS)
 #   caseN-<what>-from-<approach>-just-misses   CLOSE_DELTA_S on the safe side    -> none
 # Avalon waits at the stop line 2 s and pulls away, as in the field. What moves:
 #   vehicles     the true gap: how far apart (s) the two really are at the meeting
-#                point, Avalon first (merge headway / crossing gap, vehicle_conflict.py)
+#                point, Avalon first (merge gap / crossing gap, vehicle_conflict.py)
 #   pedestrians  how many seconds after Avalon the pedestrian reaches Avalon's path
 # The flip points are found by sweeping the backend (test_collision.py --calibrate)
 # and stored in close_cases.json with the V2V limits they were found with: with
@@ -811,7 +868,9 @@ FIELD_FAMILIES = {
             'south': dict(ego=[5031, MCITY_RIGHT_TURN, 11611], other=EASTBOUND, van=(4998, 0.93)),
             'north': dict(ego=SOUTH_RIGHT, other=WESTBOUND_TO_OUTER, van=(8374, 0.93)),
             'west': dict(ego=EAST_RIGHT, other=SOUTHBOUND, van=(11735, 0.93)),
-            'east': dict(ego=WEST_RIGHT, other=NORTHBOUND, van=(1254, 0.93)),
+            # the right turn from the east has two lanelets (38421 / 31185, into either north lane) starting at
+            # the same point; if the matcher picks the other one, the path's straight tail crosses the northbound car's
+            'east': dict(ego=WEST_RIGHT, other=NORTHBOUND, van=(1254, 0.93), two_exits=True),
         }},
     'case2-vru-right': {
         'about': 'Avalon waits beside the van and turns right; a pedestrian crosses in front, coming from behind the van',
@@ -869,7 +928,7 @@ def field_scenario(family, approach, value=None):
         scenario.update(left_turn=True, expect_turn='left')
     if kind != 'pedestrian':
         scenario['expect_kind'] = kind
-    if spec.get('may_turn_right'):
+    if spec.get('may_turn_right') or spec.get('two_exits'):
         scenario['any_kind'] = True   # merge or crossing, depending on which possible path is closest
     return scenario
 
@@ -890,7 +949,7 @@ def _close_scenarios():
     """caseN / caseN-late (the field cases under short names), caseN-just-warns /
     caseN-just-misses (on the field approach) and caseN-from-<other approach>."""
     stored = _load_close_points()
-    limits_now = {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S}
+    limits_now = {'cross': CROSS_LIMIT_S, 'merge_brake': MERGE_BRAKE}
     out = {}
     for family, fam in FIELD_FAMILIES.items():
         short = family.split('-')[0]
@@ -995,7 +1054,7 @@ def send(name, verbose=2):
     to_other = 'v2v' in scenario and 'other' in scenario['v2v'] and 'vru' not in scenario['v2v']
     if verbose >= 2:
         print(f'{"time":>6}  {"car to other car" if to_other else "car to pedestrian":>17}  {"what the UI shows":<56}'
-              + (f'backend\'s gap (limits raised; * = under the real limit: crossing {CROSS_LIMIT_S} s, merge {MERGE_LIMIT_S} s)'
+              + (f'backend\'s numbers (limits opened up; * = would warn: crossing gap {CROSS_LIMIT_S} s, merge braking {MERGE_BRAKE} m/s2)'
                  if estimates else ''))
 
     start = time.time()
@@ -1014,8 +1073,8 @@ def send(name, verbose=2):
             line = f'{t:5.1f}s  {dist}  {ui:<56}'
             est = estimates.get(round(t, 1))
             if est:
-                c = min(est, key=lambda c: c['gap_s'] - _limit(c))
-                line += f'{c["conflict"]} in {c["time_to_conflict"]:.1f} s, gap {c["gap_s"]:.2f}' + (' *' if c['gap_s'] <= _limit(c) else '')
+                c = min(est, key=_margin)
+                line += f'{c["conflict"]} in {c["time_to_conflict"]:.1f} s, {_numbers(c)}' + (' *' if _margin(c) <= 0 else '')
             print(line.rstrip())
     time.sleep(1.0)  # let the last warnings arrive
     client.disconnect()
@@ -1093,20 +1152,21 @@ def _first_warning(scenario, messages):
 
 
 def _raised_limits_trace(scenario, messages):
-    """The vehicle check's gap every frame, with the V2V limits raised so it is always reported."""
-    saved = config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S
-    config.V2V_CROSS_GAP_S = config.V2V_MERGE_HEADWAY_S = 99.0
+    """The vehicle check's numbers every frame, with the V2V limits opened up
+    (any crossing gap, any merge braking) so it is always reported."""
+    saved = config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2
+    config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2 = 99.0, -1.0
     try:
         return _trace(scenario, messages)
     finally:
-        config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = saved
+        config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2 = saved
 
 
 def _describe(c):
     if c is None:
         return '-'
     if c.get('kind') == 'vehicle':
-        return f'{c["conflict"]}: in {c["time_to_conflict"]:.1f} s, gap {c["gap_s"]:.2f} s'
+        return f'{c["conflict"]}: in {c["time_to_conflict"]:.1f} s, {_numbers(c)}'
     return f'pedestrian: in {c["time_to_conflict"]:.1f} s, within {c["min_distance"]:.1f} m'
 
 
@@ -1119,8 +1179,8 @@ def _print_table(scenario, messages, frames, every_frame):
     real = {round(t, 1): cs for t, cs in frames}
     head = 'car to other car' if vehicle and 'vru' not in scenario.get('v2v', {}) else 'car to pedestrian'
     print(f'      {"time":>6}  {head:>17}  warning sent to the UI' +
-          (f'{"":<26}backend\'s gap every frame (limits raised; * = under the real limit: '
-           f'crossing {CROSS_LIMIT_S} s, merge {MERGE_LIMIT_S} s)' if raised else ''))
+          (f'{"":<26}backend\'s numbers every frame (limits opened up; * = would warn: '
+           f'crossing gap {CROSS_LIMIT_S} s, merge braking {MERGE_BRAKE} m/s2)' if raised else ''))
     for t, _, _, distance in messages:
         key = round(t, 1)
         if not every_frame and round(t * RATE_HZ) % RATE_HZ:
@@ -1131,8 +1191,8 @@ def _print_table(scenario, messages, frames, every_frame):
         if raised:
             est = [c for c in raised.get(key, []) if c.get('kind') == 'vehicle']
             if est:
-                c = min(est, key=lambda c: c['gap_s'] - _limit(c))
-                line += f'{c["conflict"]} in {c["time_to_conflict"]:.1f} s, gap {c["gap_s"]:.2f}' + (' *' if c['gap_s'] <= _limit(c) else '')
+                c = min(est, key=_margin)
+                line += f'{c["conflict"]} in {c["time_to_conflict"]:.1f} s, {_numbers(c)}' + (' *' if _margin(c) <= 0 else '')
         print(line.rstrip())
 
 
@@ -1153,7 +1213,7 @@ def check(name, verbose=1):
     config.COLLISION_SCOPE = scenario.get('scope', 'ego')  # read by the detector on every frame
     config.COLLISION_PREDICTION = prediction_for(scenario)  # read when the intersection is loaded
     config.COLLISION_V2V = True
-    config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = CROSS_LIMIT_S, MERGE_LIMIT_S  # what the borderline cases are built around
+    config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2 = CROSS_LIMIT_S, MERGE_BRAKE  # what the borderline cases are built around
     try:
         messages = build_messages(scenario)
         found = _first_warning(scenario, messages)
@@ -1161,7 +1221,7 @@ def check(name, verbose=1):
         print(f'SKIP  {name:<24} needs lanelet2 ({e})')
         return None
     designed = None if 'close' in scenario else scenario.get('v2v', {}).get('_designed')
-    first = None if found is None else (found[0], found[1]['time_to_conflict'], _label(found[1]), found[1].get('gap_s'))
+    first = None if found is None else (found[0], found[1]['time_to_conflict'], _label(found[1]), found[1].get('gap_s'), found[1])
     ok = (first is not None) == scenario['expect_warning']
     details = ([f'vehicle {scenario["expect_kind"]}'] if 'expect_kind' in scenario else []) + \
               (['left turn'] if scenario.get('expect_turn') == 'left' else [])
@@ -1195,18 +1255,22 @@ def check(name, verbose=1):
                 ok = False
                 notes.append('gap off by more than 0.2 s')
         elif ok:
-            # borderline miss: prove it was missed because the gap is just over the
-            # limit, not because the paths were never compared: same drive, limit 1 s higher
-            limit = 'V2V_CROSS_GAP_S' if scenario['v2v']['kind'] == 'crossing' else 'V2V_MERGE_HEADWAY_S'
-            setattr(config, limit, getattr(config, limit) + 1.0)
+            # borderline miss: prove it was missed because it is just past the limit,
+            # not because the paths were never compared: same drive, limit opened up
+            # (crossing gap 1 s higher; merge: any braking warns)
+            crossing = scenario['v2v']['kind'] == 'crossing'
+            limit, opened = ('V2V_CROSS_GAP_S', config.V2V_CROSS_GAP_S + 1.0) if crossing else ('V2V_MERGE_BRAKE_MS2', -1.0)
+            saved = getattr(config, limit)
+            setattr(config, limit, opened)
             control = _first_warning(scenario, messages)
-            setattr(config, limit, getattr(config, limit) - 1.0)
+            setattr(config, limit, saved)
             if control is None or abs(control[1].get('gap_s', 99) - designed) > GAP_TOLERANCE_S:
                 ok = False
-                notes.append(f'with {limit} raised by 1 s it should warn with gap {designed:.2f}, '
+                notes.append(f'with {limit} opened up it should warn with gap {designed:.2f}, '
                              f'got {"no warning" if control is None else "gap %.2f" % control[1]["gap_s"]}')
             else:
-                got += f'; the backend\'s gap is {control[1]["gap_s"]:.2f} s (built as {designed:.2f}), just over the limit'
+                got += (f'; the backend\'s gap is {control[1]["gap_s"]:.2f} s (built as {designed:.2f})'
+                        + (', just over the limit' if crossing else f', {_numbers(control[1])}: under the limit'))
     if 'close' in scenario:
         got += _close_report(scenario, messages, first)
     if notes:
@@ -1232,24 +1296,54 @@ def _close_report(scenario, messages, first):
     if not close['vehicle']:
         moving = [d for t, _, _, d in messages if t > EGO_WAIT_S]
         return f'; they really get {min(moving):.1f} m apart (centre to centre)'
+    really = _really(scenario)
     if first is not None:
-        return f', backend gap {first[3]:.2f} s'
+        return f', backend {_numbers(first[4])}' + really
     per_frame = []   # each frame's estimate closest to its own limit
     for _, cs in _raised_limits_trace(scenario, messages):
         est = [c for c in cs if c.get('kind') == 'vehicle']
         if est:
-            per_frame.append(min(est, key=lambda c: c['gap_s'] - _limit(c)))
+            per_frame.append(min(est, key=_margin))
     if not per_frame:
         return ('; the backend never compared the two: vehicle checks only run while Avalon is turning, '
                 'and the other car was not close enough before Avalon finished the turn')
-    closest = min(per_frame, key=lambda c: c['gap_s'] - _limit(c))
-    under = sum(c['gap_s'] <= _limit(c) for c in per_frame)
-    return (f'; closest the backend got: {closest["conflict"]} gap {closest["gap_s"]:.2f} s ({closest["conflict"]} limit {_limit(closest)})'
-            + (f', under its limit in {under} separate frame(s), never 2 in a row (a warning needs 2)' if under else ''))
+    closest = min(per_frame, key=_margin)
+    under = sum(_margin(c) <= 0 for c in per_frame)
+    limit = f'limit {CROSS_LIMIT_S} s' if closest['conflict'] == 'crossing' else f'limit {MERGE_BRAKE} m/s2'
+    return (f'; closest the backend got: {closest["conflict"]} {_numbers(closest)} ({limit})'
+            + (f', over its limit in {under} separate frame(s), never 2 in a row (a warning needs 2)' if under else '')
+            + really)
 
 
-def _limit(c):
-    return CROSS_LIMIT_S if c['conflict'] == 'crossing' else MERGE_LIMIT_S
+def _really(scenario):
+    """For a merge: what really happened when the second car reached the merge point."""
+    r = scenario.get('v2v', {}).get('_real')
+    if not r:
+        return ''
+    if math.isinf(r['brake']):
+        return f'. REALLY: side by side at the merge ({r["behind"]} has no room behind the other)'
+    return (f'. REALLY: as {r["behind"]} gets to the merge point it is {r["room"]:.1f} m behind, closing at '
+            f'{r["closing"]:.1f} m/s: it needs {r["brake"]:.1f} m/s2 of braking (limit {MERGE_BRAKE})')
+
+
+def _brake(c):
+    """Merge: braking the one coming in second needs (inf when side by side)."""
+    return math.inf if c.get('side_by_side') else (c.get('brake_ms2') or 0.0)
+
+
+def _margin(c):
+    """How far a vehicle conflict is from its limit: <= 0 means it warns.
+    Crossing: gap - V2V_CROSS_GAP_S (s); merge: V2V_MERGE_BRAKE_MS2 - braking needed (m/s2)."""
+    return c['gap_s'] - CROSS_LIMIT_S if c['conflict'] == 'crossing' else MERGE_BRAKE - _brake(c)
+
+
+def _numbers(c):
+    """The number that decides, in words: crossing gap, or merge braking."""
+    if c['conflict'] == 'crossing':
+        return f'gap {c["gap_s"]:.2f} s'
+    if c.get('side_by_side'):
+        return f'side by side ({c["gap_s"]:.2f} s apart)'
+    return f'brake {_brake(c):.1f} m/s2 ({c["gap_s"]:.2f} s apart)'
 
 
 def calibrate(families=None):
@@ -1260,12 +1354,12 @@ def calibrate(families=None):
         config.COLLISION_SCOPE = 'ego'
         config.COLLISION_PREDICTION = prediction_for(scn)
         config.COLLISION_V2V = True
-        config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = CROSS_LIMIT_S, MERGE_LIMIT_S
+        config.V2V_CROSS_GAP_S, config.V2V_MERGE_BRAKE_MS2 = CROSS_LIMIT_S, MERGE_BRAKE
         return _first_warning(scn, build_messages(scn)) is not None
 
     stored = _load_close_points()
     flips = {k: v for k, v in stored.get('flips', {}).items() if any(k == f'{f}-from-{a}' for f, a in FIELD_APPROACH.items())} \
-        if stored.get('limits') == {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S} else {}
+        if stored.get('limits') == {'cross': CROSS_LIMIT_S, 'merge_brake': MERGE_BRAKE} else {}
     for family, fam in FIELD_FAMILIES.items():
         if families and not any(family.startswith(f) for f in families):
             continue
@@ -1291,7 +1385,7 @@ def calibrate(families=None):
             flips[name] = flip
             print(f'{name:<28} flips at {flip:.2f} s' + ('' if ok_pair else '  (the pair around it does not split cleanly)')
                   + ('  (warns again further out: not a clean edge)' if mixed else ''))
-    CLOSE_FILE.write_text(json.dumps({'limits': {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S}, 'delta_s': CLOSE_DELTA_S,
+    CLOSE_FILE.write_text(json.dumps({'limits': {'cross': CROSS_LIMIT_S, 'merge_brake': MERGE_BRAKE}, 'delta_s': CLOSE_DELTA_S,
                                       'flips': dict(sorted(flips.items()))}, indent=2) + '\n')
     print(f'wrote {CLOSE_FILE}')
 

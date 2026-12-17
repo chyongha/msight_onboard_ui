@@ -46,15 +46,15 @@ PLACE_CASES=(
 # are built 0.2 s inside / outside the V2V limits in deploy.env, so they follow it
 # (each case prints its numbers when it starts).
 EDGE_CASES=(
-"edge-merge-ahead-inside|Avalon turns right (from the south); the through car reaches the merge point 0.2 s less than V2V_MERGE_HEADWAY_S AHEAD of it.|A red VEHICLE card, 'Predicted N s apart' with N about that headway."
-"edge-merge-ahead-outside|Same, 0.2 s more than the limit ahead.|NO card."
-"edge-merge-behind-inside|The through car gets to the merge point 0.2 s under the limit BEHIND Avalon.|A red VEHICLE card, 'Predicted N s apart'."
-"edge-merge-behind-outside|Same, 0.2 s over the limit behind.|NO card."
+"edge-merge-ahead-inside|Avalon turns right (from the south) at 6 m/s; the 9 m/s through car reaches the merge point 0.33 s AHEAD of it: side by side.|A red VEHICLE card, 'Predicted N s apart' with N about 0.3."
+"edge-merge-ahead-outside|Same, 0.73 s ahead: Avalon comes in behind a faster car, no braking needed.|NO card."
+"edge-merge-behind-inside|The through car gets to the merge point 0.81 s BEHIND Avalon: it would have to brake harder than 3.4 m/s2.|A red VEHICLE card, 'Predicted N s apart'."
+"edge-merge-behind-outside|Same, 1.21 s behind: easing off is enough.|NO card."
 "edge-cross-after-inside|Avalon turns left (from the east); the oncoming car gets to the crossing point 0.2 s less than V2V_CROSS_GAP_S after Avalon has cleared it.|A red VEHICLE card, 'Crossing your left turn'."
 "edge-cross-after-outside|Same, 0.2 s over the limit after.|NO card (a single-frame blip is filtered out)."
 "edge-cross-before-inside|The oncoming car clears the crossing point 0.2 s under the limit before Avalon gets there.|A red VEHICLE card, 'Crossing your left turn'."
-"edge-vru-after-5.6|Avalon turns right; a pedestrian reaches its path 5.6 s after Avalon passed: still predicted within 5 m.|A red PEDESTRIAN card, 'Predicted to pass within 4.5 m' (about)."
-"edge-vru-after-6.1|Same, 6.1 s after: over 5 m.|NO card."
+"edge-vru-after-3.6|Avalon turns right; a pedestrian reaches its path 3.6 s after Avalon passed: still predicted within 2 m.|A red PEDESTRIAN card, 'Predicted to pass within 2.0 m' (about)."
+"edge-vru-after-4.1|Same, 4.1 s after: over 2 m.|NO card."
 "edge-vru-walk-1.1|Field case 2 without the van; the pedestrian walks slowly, 1.1 m/s.|A red PEDESTRIAN card."
 "edge-vru-walk-0.8|Same, the pedestrian creeps at 0.8 m/s: counts as standing.|NO card."
 "edge-block-2.0|A car (#505) waits 2.0 m to the side of Avalon's turn, between it and a pedestrian on the east crosswalk.|NO card: within 2.4 m of the path counts as in the way."

@@ -1,13 +1,13 @@
 {
   "limits": {
     "cross": 1.0,
-    "merge": 1.0
+    "merge_brake": 3.4
   },
   "delta_s": 0.1,
   "flips": {
-    "case1-merge-from-south": 2.55,
-    "case2-vru-right-from-south": 5.88,
-    "case3-left-cross-from-east": 2.7,
-    "case4-vru-left-from-east": 7.09
+    "case1-merge-from-south": 1.21,
+    "case2-vru-right-from-south": 3.71,
+    "case3-left-cross-from-east": 1.07,
+    "case4-vru-left-from-east": 4.98
   }
 }

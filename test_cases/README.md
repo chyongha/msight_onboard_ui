@@ -85,27 +85,22 @@ Plays ONE case into the running UI right away. With the UI running
 The just-warns / just-misses pairs sit 0.1 s either side of where the backend's
 decision flips, found by sweeping the backend and stored in
 `collision/close_cases.json` with the V2V limits they were found with. After
-changing `V2V_CROSS_GAP_S` / `V2V_MERGE_HEADWAY_S`, run
+changing `V2V_CROSS_GAP_S` / `V2V_MERGE_BRAKE_MS2`, run
 `python test_cases/collision/test_collision.py --calibrate` (about a minute);
 until then the vehicle pairs are skipped and say why.
 
-Where it flips now (limits 1.0 s crossing / 1.0 s merge):
+Where it flips now (crossing gap 1.0 s, merge braking 3.4 m/s², pedestrian `spatial_threshold` 2.0 m):
 
-| Case | Flips at |
-|---|---|
-| 1 merge | the through car **2.55 s** behind Avalon (true gap) |
-| 2 pedestrian, right turn | the pedestrian reaches the path **5.88 s** after Avalon |
-| 3 left cross | the oncoming car **2.70 s** behind Avalon (true gap) |
-| 4 pedestrian, left turn | the pedestrian reaches the path **7.09 s** after Avalon |
+| Case | Flips at | What really happens at the flip |
+|---|---|---|
+| 1 merge | the through car **1.21 s** behind Avalon | at 1.10 s it reaches the merge 1.8 m behind Avalon, closing at 2.8 m/s: 2.2 m/s² of braking (firm); at 1.30 s, 1.3 m/s² (easing off) |
+| 2 pedestrian, right turn | the pedestrian reaches the path **3.71 s** after Avalon | |
+| 3 left cross | the oncoming car **1.07 s** after Avalon has cleared the crossing point | under 1 s at 9 m/s is about 8 m: a serious near miss |
+| 4 pedestrian, left turn | the pedestrian reaches the path **4.98 s** after Avalon | |
 
-The vehicle ones are well past the limits. While Avalon is still slow at the start
-of its turn, its predicted path cuts across the other car's line just before they
-join one lane, so for a few frames the backend calls it a CROSSING, and the crossing
-gap subtracts each car's time to pass the point (about 1.3 s for Avalon at 3 m/s):
-a real 2.5 s gap reads under 1 s. Lowering the merge limit from 2.0 to 1.0 s fixed
-the merge part (2.70 -> 2.55 s) but not this. In case 3 the oncoming car, while
-still upstream, is in lanes that can also turn right into Avalon's road, so it is
-checked as a merge too.
+For case 1, `--check` prints the backend's predicted braking and, after "REALLY", the braking the
+through car really needed. In the test the through car keeps 9 m/s until it is past the merge
+point, then brakes at up to 2 m/s² to keep 1.5 s behind Avalon, like a driver.
 
 ---
 
@@ -219,10 +214,10 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 | `v2v-next-lane-right`, `v2v-next-lane-left` | a car beside Avalon goes straight in its own lane, at the same moment | no warning | map |
 | `v2v-two-lane-exit` | left turn into the 2-lane north road; a car goes straight into the outer lane. Avalon may end in either lane | vehicle warning (merge) | map |
 | `vru-north-crosswalk`, `vru-west-crosswalk`, `vru-south-crosswalk-from-west`, `vru-east-crosswalk-left`, `vru-west-crosswalk-left`, `vru-north-crosswalk-left` (+ `-late` for the first two) | a pedestrian on another crosswalk where Avalon turns in | warning (late: none) | map |
-| `edge-merge-ahead-inside` / `-outside`, `edge-merge-behind-inside` / `-outside` | merge headway 0.2 s under / over `V2V_MERGE_HEADWAY_S` (read from deploy.env, so they follow it); Avalon at a steady 6 m/s | warning / none | map |
+| `edge-merge-ahead-inside` / `-outside`, `edge-merge-behind-inside` / `-outside` | 0.2 s inside / outside the time gap where the merge braking reaches `V2V_MERGE_BRAKE_MS2` (worked out from deploy.env, so they follow it: about 1.0 s with the through car behind, 0.53 s ahead); Avalon at a steady 6 m/s | warning / none | map |
 | `edge-cross-after-inside` / `-outside`, `edge-cross-before-inside` | crossing gap 0.2 s under / over `V2V_CROSS_GAP_S` | warning / none | map |
 | `edge-cross-before-outside` | the oncoming car clears the point 0.2 s more than the limit before Avalon: KNOWN issue, a brief "0.0 s" warning as it drives off the point | (known issue) | map |
-| `edge-vru-after-5.6` / `-6.1`, `edge-vru-before-5.6` / `-6.1` | pedestrian this many seconds after / before Avalon: within / beyond the 5 m reach | warning / none | map |
+| `edge-vru-after-3.6` / `-4.1`, `edge-vru-before-3.6` / `-4.1` | pedestrian this many seconds after / before Avalon: within / beyond the 2 m reach | warning / none | map |
 | `edge-vru-walk-1.1` / `-0.8` | pedestrian speed just over / under "stopped" (1.0 m/s) | warning / none | map |
 | `edge-block-2.0` / `-2.6` | a car this far beside Avalon's turn: in / out of the 2.4 m blocking band | none / warning | map |
 | `case1` … `case4` (+ `-late`) | the 4 field cases under short names (same as `v2v-merge`, `van-vru-right`, `v2v-left-cross`, `van-vru-left`) | warning / none | map |
@@ -246,8 +241,8 @@ python test_cases/collision/test_collision.py v2v-merge       # red vehicle card
 Vehicle-to-vehicle warnings (`COLLISION_V2V=1`, `backend/collision/vehicle_conflict.py`) compare a turning
 vehicle's predicted path with every other moving vehicle's: a **crossing** (paths cross and go
 separate ways) warns when the two pass the point less than `V2V_CROSS_GAP_S` (1.0 s) apart, a
-**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (1.0 s)
-apart, either way only within 5 s. Only while the vehicle is turning; stopped vehicles and cars
+**merge** (they end up in one lane) when the one coming in second would have to brake harder than
+`V2V_MERGE_BRAKE_MS2` (3.4 m/s²), either way only within 5 s. Only while the vehicle is turning; stopped vehicles and cars
 already in the same lane are not checked.
 
 A vehicle only suppresses a pedestrian warning when it is on the turning vehicle's path,
