@@ -15,7 +15,7 @@ scripts from the `msight_onboard_ui/` folder in the same conda env as the backen
 | | `test_all.py` | ICA, RSA, SDSM and GPS together, as on the road |
 | `gps/` | `test_gps.py` | This car's GPS position |
 | `./` | `watch_in_ui.sh`, `play_all_in_ui.sh` | Play the collision cases into the running UI and watch (see below) |
-| | `run_each_case.sh` | Run collision cases one at a time, no UI needed, with `-q` / `-v` / `-vv` detail (see below) |
+| | `run_each_case.sh` | Play ONE collision case into the UI, with `-q` / `-v` / `-vv` detail in the terminal (see below) |
 | `collision/` | `test_collision.py` | Collision warnings for one car and one pedestrian, with PASS/FAIL |
 | | `replay_intersection.py` | A real recorded drive at a real intersection, replayed onto the map |
 | | `check_against_lab.py` | Accuracy: every recorded drive vs the lab's results (no UI needed) |
@@ -55,60 +55,57 @@ To run them all in a row with no input, just watching the browser:
 Same cases and descriptions (both scripts read them from `ui_cases.sh`), the
 automatic PASS/FAIL after each, and a summary at the end; exit code 0 only if all passed.
 
-## Each case on its own, with more or less detail: `run_each_case.sh`
+## One case at a time in the UI: `run_each_case.sh`
 
-Runs the collision cases one at a time through the backend's code (no UI needed;
-`--ui` plays them into the running UI instead), with a summary at the end:
+Plays ONE case into the running UI right away. With the UI running
+(`./scripts/run_all.sh`, open in the browser, map on "Following GPS"):
 
 ```bash
-./test_cases/run_each_case.sh                        # the supervisor's 4 field cases + their -late versions
-./test_cases/run_each_case.sh case1                  # case 1 from all 4 approaches: plain, -just-warns, -just-misses
-./test_cases/run_each_case.sh -q close               # all 32 close cases, PASS/FAIL only (~45 s)
-./test_cases/run_each_case.sh -v lanes               # the plain cases from every approach, a line per second
-./test_cases/run_each_case.sh -vv case3-left-cross-from-east-just-misses   # every frame, with the backend's gap
-./test_cases/run_each_case.sh --ui case1-merge-from-east-just-warns case1-merge-from-east-just-misses
+./test_cases/run_each_case.sh                       # list the cases
+./test_cases/run_each_case.sh case1                 # play field case 1 (~16 s)
+./test_cases/run_each_case.sh case1-just-warns -v   # + a line per second
+./test_cases/run_each_case.sh case1-just-misses -vv # + every frame, with the backend's gap
 ```
 
-| Level | Prints |
+| Case (N = 1..4, the supervisor's field cases) | Should show |
+|---|---|
+| `caseN` | warning (the field case: `v2v-merge`, `van-vru-right`, `v2v-left-cross`, `van-vru-left`) |
+| `caseN-late` | no warning: the other car / pedestrian comes much later |
+| `caseN-just-warns` | warning: just close enough |
+| `caseN-just-misses` | no warning: 0.2 s further apart, just not close enough |
+| `caseN-from-north` / `-south` / `-east` / `-west` | warning: the same case driven from another approach |
+
+| Level | The terminal prints |
 |---|---|
 | `-q` | PASS / FAIL |
-| (none) | when it warned and the backend's gap or distance; for close cases the true gap and how close the backend came to its limit |
+| (none) | what the case is, what the UI should show, what it raised and the card's text |
 | `-v` | + a line per second: distance between them, the warning the UI got |
 | `-vv` | + every frame (10 a second); for vehicles the backend's gap in every frame even when it is too big to warn (`*` = under the limit) |
 
-What to run: `field`, `case1` … `case4`, `close`, `lanes`, `edge`, `all`, or any
-case name or the start of names. `--help` lists them.
+The just-warns / just-misses pairs sit 0.1 s either side of where the backend's
+decision flips, found by sweeping the backend and stored in
+`collision/close_cases.json` with the V2V limits they were found with. After
+changing `V2V_CROSS_GAP_S` / `V2V_MERGE_HEADWAY_S`, run
+`python test_cases/collision/test_collision.py --calibrate` (about a minute);
+until then the vehicle pairs are skipped and say why.
 
-The **close cases** (`-just-warns` / `-just-misses`) sit 0.1 s either side of where
-the backend's decision flips, with Avalon starting from the stop line as in the field.
-The flip points come from sweeping the backend, so they show where it really draws
-the line (which is not always the configured limit, see below). They are stored in
-`collision/close_cases.json` together with the V2V limits they were found with;
-after changing `V2V_CROSS_GAP_S` / `V2V_MERGE_HEADWAY_S`, run
-`python test_cases/collision/test_collision.py --calibrate` (about 4 min). Until
-then the vehicle close cases are skipped and say why.
+Where it flips now (limits 1.0 s crossing / 1.0 s merge):
 
-Where the backend flips with the limits at 1.0 s crossing / 2.0 s merge:
+| Case | Flips at |
+|---|---|
+| 1 merge | the through car **2.55 s** behind Avalon (true gap) |
+| 2 pedestrian, right turn | the pedestrian reaches the path **5.88 s** after Avalon |
+| 3 left cross | the oncoming car **2.70 s** behind Avalon (true gap) |
+| 4 pedestrian, left turn | the pedestrian reaches the path **7.09 s** after Avalon |
 
-| Case | from the south | north | west | east |
-|---|---|---|---|---|
-| 1 merge (true headway) | 2.70 s | 2.32 s | 2.65 s | 1.76 s |
-| 2 pedestrian, right turn (s after Avalon) | 5.88 s | 5.80 s | 5.79 s | 5.66 s |
-| 3 left cross (true crossing gap) | 4.37 s | 2.80 s | 3.54 s | 3.51 s (the field case) |
-| 4 pedestrian, left turn (s after Avalon) | 5.88 s | 7.32 s | 6.20 s | 7.09 s |
-
-Why the vehicle ones are not exactly the limits:
-- Avalon starts from a stop, and while it speeds up the backend predicts it at 4.5 m/s,
-  so its merge headway reads low early on (up to ~0.7 s low), then settles to the truth.
-- Case 3: the oncoming car's lane (or, still upstream on the west approach, the lanes
-  it is in) can also turn RIGHT into the road Avalon turns into, and from the south and
-  west Avalon may end in either of two lanes. The backend checks those possible paths
-  too and warns about them as a merge (2.0 s limit), so a left turn warns about an
-  oncoming car up to ~3.5 s behind. Which of merge / crossing it shows can change, so
-  the close vehicle cases only check warning or not.
-- Case 1 from the north and case 3 from the south: past the flip the backend never
-  compares the two at all; vehicle checks run only while Avalon is turning, and the car
-  isn't close enough before Avalon finishes the turn.
+The vehicle ones are well past the limits. While Avalon is still slow at the start
+of its turn, its predicted path cuts across the other car's line just before they
+join one lane, so for a few frames the backend calls it a CROSSING, and the crossing
+gap subtracts each car's time to pass the point (about 1.3 s for Avalon at 3 m/s):
+a real 2.5 s gap reads under 1 s. Lowering the merge limit from 2.0 to 1.0 s fixed
+the merge part (2.70 -> 2.55 s) but not this. In case 3 the oncoming car, while
+still upstream, is in lanes that can also turn right into Avalon's road, so it is
+checked as a merge too.
 
 ---
 
@@ -228,8 +225,9 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 | `edge-vru-after-5.6` / `-6.1`, `edge-vru-before-5.6` / `-6.1` | pedestrian this many seconds after / before Avalon: within / beyond the 5 m reach | warning / none | map |
 | `edge-vru-walk-1.1` / `-0.8` | pedestrian speed just over / under "stopped" (1.0 m/s) | warning / none | map |
 | `edge-block-2.0` / `-2.6` | a car this far beside Avalon's turn: in / out of the 2.4 m blocking band | none / warning | map |
-| `case1-merge-from-<approach>` … `case4-vru-left-from-<approach>` | the 4 field cases from all 4 approaches, van in place | warning | map |
-| `…-just-warns` / `…-just-misses` | 0.1 s either side of where the backend flips (see `run_each_case.sh` above) | warning / none | map |
+| `case1` … `case4` (+ `-late`) | the 4 field cases under short names (same as `v2v-merge`, `van-vru-right`, `v2v-left-cross`, `van-vru-left`) | warning / none | map |
+| `caseN-just-warns` / `caseN-just-misses` | 0.1 s either side of where the backend flips (see `run_each_case.sh` above) | warning / none | map |
+| `caseN-from-<approach>` | the field case driven from the other three approaches, van in place | warning | map |
 | `straight-crossing` | car drives straight, pedestrian crosses in front | warning | straight_line |
 | `straight-miss` | pedestrian walks 15 m to the side | no warning | straight_line |
 | `straight-passed` | car has just passed a standing pedestrian | no warning | straight_line |
@@ -238,7 +236,7 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 ```bash
 python test_cases/collision/test_collision.py                 # collision, sent to the running UI
 python test_cases/collision/test_collision.py no-collision
-python test_cases/collision/test_collision.py --check         # no UI: all 116 through the backend code, PASS/FAIL
+python test_cases/collision/test_collision.py --check         # no UI: every case through the backend code, PASS/FAIL
 python test_cases/collision/test_collision.py --check --only edge-   # just the borderline ones, with the backend's own gap/distance
 COLLISION_SCOPE=all ./scripts/run_all.sh                              # then, in another terminal:
 python test_cases/collision/test_collision.py nearby          # orange NEARBY card in the UI
@@ -248,7 +246,7 @@ python test_cases/collision/test_collision.py v2v-merge       # red vehicle card
 Vehicle-to-vehicle warnings (`COLLISION_V2V=1`, `backend/collision/vehicle_conflict.py`) compare a turning
 vehicle's predicted path with every other moving vehicle's: a **crossing** (paths cross and go
 separate ways) warns when the two pass the point less than `V2V_CROSS_GAP_S` (1.0 s) apart, a
-**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (2.0 s)
+**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (1.0 s)
 apart, either way only within 5 s. Only while the vehicle is turning; stopped vehicles and cars
 already in the same lane are not checked.
 

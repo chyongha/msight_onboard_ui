@@ -67,16 +67,15 @@ backend's numbers come out as built; --check prints the backend's own gap or dis
     edge-block-2.0 | -2.6                  car beside the turn, 2.4 m band: in the way | not -> none | warning
   edge-cross-before-outside is a KNOWN issue: a brief "0.0 s" warning as the oncoming car drives off the point.
 
-The supervisor's four field cases from all four approaches (Avalon comes FROM north/south/east/west),
-the van where it waits in the field case, Avalon waiting 2 s at the stop line first:
-    case1-merge-from-<approach>        right turn beside the van, a through car heads for the same lane
-    case2-vru-right-from-<approach>    right turn beside the van, a pedestrian crosses in front from behind it
-    case3-left-cross-from-<approach>   left turn past the van opposite, an oncoming car crosses the turn
-    case4-vru-left-from-<approach>     left turn past the van opposite, a pedestrian crosses where it turns in
-  each                                                                                  -> warning
-  each + -just-warns / -just-misses: 0.1 s either side of where the backend's decision
-  flips (true gap between the cars, or how long after Avalon the pedestrian gets there) -> warning | none
-  The flip points are in close_cases.json, found with --calibrate for the V2V limits in deploy.env.
+The supervisor's four field cases under short names (Avalon waits 2 s at the stop line, the van in place):
+    case1 / case1-late     = v2v-merge / -late       right turn beside the van, a through car heads for the same lane
+    case2 / case2-late     = van-vru-right / -late   right turn beside the van, a pedestrian crosses in front
+    case3 / case3-late     = v2v-left-cross / -late  left turn past the van opposite, an oncoming car crosses
+    case4 / case4-late     = van-vru-left / -late    left turn past the van opposite, a pedestrian crosses where it turns in
+    caseN-just-warns / caseN-just-misses   0.1 s either side of where the warning flips (the other
+                           car's true gap behind Avalon, or how long after Avalon the pedestrian gets
+                           there); flip points in close_cases.json, from --calibrate     -> warning | none
+    caseN-from-<north|south|east|west>     the same case driven from the other three approaches -> warning
 
 Straight-line scenarios (backend in COLLISION_PREDICTION=straight_line), no map needed:
     straight-crossing  car drives north, pedestrian crosses in front                -> warning
@@ -89,9 +88,9 @@ Straight-line scenarios (backend in COLLISION_PREDICTION=straight_line), no map 
     python test_cases/collision/test_collision.py --check               # no UI needed: every scenario through
                                                                         # the backend code directly, PASS/FAIL each
     python test_cases/collision/test_collision.py --check --only edge-  # just the borderline cases
-    python test_cases/collision/test_collision.py --check case1-merge-from-north-just-warns -v 3   # one case, every frame
+    python test_cases/collision/test_collision.py --check case1-just-warns -v 3   # one case, every frame
     python test_cases/collision/test_collision.py --calibrate           # re-find the close cases' flip points (~4 min)
-    ./test_cases/run_each_case.sh close                                 # each case in its own run, see --help
+    ./test_cases/run_each_case.sh case1-just-warns                      # play one case into the UI, see --help
 
 Right-turn scenarios need lanelet2 (the conda env in environment.yml).
 """
@@ -137,6 +136,11 @@ MCITY_RIGHT_TURN = 30779   # northbound -> right turn -> eastbound
 MCITY_LEFT_TURN = 30021    # eastbound -> left turn -> northbound
 MCITY_SOUTH_CROSSWALK_Y = -16.5  # map y of the crosswalk across the south leg (from the aerial photo)
 MCITY_EAST_CROSSWALK_X = 11.0    # map x of the crosswalk across the east leg
+# cases 3 and 4: the oncoming van waits for a gap INSIDE the intersection, this far
+# along its own left-turn lanelet (where left-turners really wait), not at its stop line.
+# Field approach: the van from the west on 30021 (11672 -> left -> north), at about (-6.7, 1.0).
+OPPOSITE_VAN_F = 0.3
+OPPOSITE_VAN_EAST = (30021, OPPOSITE_VAN_F)
 
 
 def car_route(site_map, lanelets=ROUTE_LANELETS):
@@ -343,11 +347,11 @@ SCENARIOS = {
     'v2v-left-cross': {'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_kind': 'crossing',
                        'expect_turn': 'left', 'gps': True,
                        'v2v': {'ego': [1254, 30914, 4967], 'other': [11735, 30128, 11611], 'other_delay_s': 0.0,
-                               'van': (11672, 0.95)},
+                               'van': OPPOSITE_VAN_EAST},
                        'about': 'Mcity case 3: Avalon turns left past the waiting van; an oncoming through car crosses'},
     'v2v-left-cross-late': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                             'v2v': {'ego': [1254, 30914, 4967], 'other': [11735, 30128, 11611], 'other_delay_s': 6.0,
-                                    'van': (11672, 0.95)},
+                                    'van': OPPOSITE_VAN_EAST},
                             'about': 'same, but the oncoming car gets there 6 s after Avalon'},
     'v2v-straight': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                      'v2v': {'ego': [1316, 31318, 7974], 'other': [11735, 30128, 11611], 'other_delay_s': 0.0},
@@ -362,10 +366,10 @@ SCENARIOS = {
                               'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'van': ('right_of_avalon', 3.5), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
                               'about': 'same, with the van 3.5 m to Avalon\'s right where the map has no lane'},
     'van-vru-left': {'warn_by_s': 3.5, 'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
-                     'v2v': {'ego': [1254, 30914, 4967], 'van': (11672, 0.95), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
+                     'v2v': {'ego': [1254, 30914, 4967], 'van': OPPOSITE_VAN_EAST, 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
                      'about': 'Mcity case 4: left turn past the van waiting opposite; a pedestrian crosses east where Avalon turns in'},
     'van-vru-left-late': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
-                          'v2v': {'ego': [1254, 30914, 4967], 'van': (11672, 0.95), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 8.0}},
+                          'v2v': {'ego': [1254, 30914, 4967], 'van': OPPOSITE_VAN_EAST, 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 8.0}},
                           'about': 'same, but the pedestrian gets there 8 s after Avalon'},
     'queued-car-blocks': {'mode': 'map', 'expect_warning': False, 'gps': True, 'seconds': 4.0,
                           'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'queued': 8.0, 'vru': {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 0.0}},
@@ -828,19 +832,19 @@ FIELD_FAMILIES = {
             # turns into (and from the south and west Avalon may end in either of two
             # lanes): it warns about those possible paths too, as a merge or a crossing
             # further down the road, so it flips well past the 1 s crossing limit.
-            'east': dict(ego=WEST_LEFT, other=EASTBOUND, van=(11672, 0.95)),
-            'north': dict(ego=SOUTH_LEFT, other=NORTHBOUND, van=(4998, 0.95), may_turn_right=True),
-            'south': dict(ego=NORTH_LEFT, other=SOUTHBOUND, van=(8374, 0.95), may_turn_right=True),
-            'west': dict(ego=EAST_LEFT, other=WESTBOUND_TO_INNER, van=(1254, 0.95), may_turn_right=True),
+            'east': dict(ego=WEST_LEFT, other=EASTBOUND, van=(30021, OPPOSITE_VAN_F)),
+            'north': dict(ego=SOUTH_LEFT, other=NORTHBOUND, van=(30547, OPPOSITE_VAN_F), may_turn_right=True),
+            'south': dict(ego=NORTH_LEFT, other=SOUTHBOUND, van=(31096, OPPOSITE_VAN_F), may_turn_right=True),
+            'west': dict(ego=EAST_LEFT, other=WESTBOUND_TO_INNER, van=(30914, OPPOSITE_VAN_F), may_turn_right=True),
         }},
     'case4-vru-left': {
         'about': 'Avalon turns left past the van waiting opposite; a pedestrian crosses the road it turns into',
         'kind': 'pedestrian', 'left_turn': True,
         'from': {
-            'east': dict(ego=WEST_LEFT, van=(11672, 0.95), vru={'y': _SOUTH_CW, 'dir': 1}),
-            'north': dict(ego=SOUTH_LEFT, van=(4998, 0.95), vru={'x': _EAST_CW, 'dir': 1}),
-            'south': dict(ego=NORTH_LEFT, van=(8374, 0.95), vru={'x': _WEST_CW, 'dir': 1}),
-            'west': dict(ego=EAST_LEFT, van=(1254, 0.95), vru={'y': _NORTH_CW, 'dir': 1}),
+            'east': dict(ego=WEST_LEFT, van=(30021, OPPOSITE_VAN_F), vru={'y': _SOUTH_CW, 'dir': 1}),
+            'north': dict(ego=SOUTH_LEFT, van=(30547, OPPOSITE_VAN_F), vru={'x': _EAST_CW, 'dir': 1}),
+            'south': dict(ego=NORTH_LEFT, van=(31096, OPPOSITE_VAN_F), vru={'x': _WEST_CW, 'dir': 1}),
+            'west': dict(ego=EAST_LEFT, van=(30914, OPPOSITE_VAN_F), vru={'y': _NORTH_CW, 'dir': 1}),
         }},
 }
 
@@ -877,43 +881,55 @@ def _load_close_points():
         return {}
 
 
+# the approach each case is driven from in the field, and its existing scenarios
+FIELD_APPROACH = {'case1-merge': 'south', 'case2-vru-right': 'south', 'case3-left-cross': 'east', 'case4-vru-left': 'east'}
+FIELD_NAMES = {'case1': 'v2v-merge', 'case2': 'van-vru-right', 'case3': 'v2v-left-cross', 'case4': 'van-vru-left'}
+
+
 def _close_scenarios():
+    """caseN / caseN-late (the field cases under short names), caseN-just-warns /
+    caseN-just-misses (on the field approach) and caseN-from-<other approach>."""
     stored = _load_close_points()
     limits_now = {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S}
     out = {}
     for family, fam in FIELD_FAMILIES.items():
+        short = family.split('-')[0]
+        field_name = FIELD_NAMES[short]
+        out[short] = dict(SCENARIOS[field_name], alias_of=field_name)
+        out[f'{short}-late'] = dict(SCENARIOS[f'{field_name}-late'], alias_of=f'{field_name}-late')
         vehicle = fam['kind'] != 'pedestrian'
-        what = 'true gap' if vehicle else 'pedestrian reaches the path'
-        for approach in fam['from']:
-            base = f'{family}-from-{approach}'
-            note = ' (its lane may also turn right into Avalon\'s road)' if fam['from'][approach].get('may_turn_right') else ''
-            out[base] = dict(field_scenario(family, approach),
-                             about=f'from the {approach}: {fam["about"]}{note}, at the same moment')
-            flip = stored.get('flips', {}).get(base)
-            skip = None
-            if flip is None:
-                skip = 'no flip point in close_cases.json: run test_collision.py --calibrate'
-            elif vehicle and stored.get('limits') != limits_now:
-                skip = (f'close_cases.json was calibrated with V2V limits {stored.get("limits")}, deploy.env has '
-                        f'{limits_now}: run test_collision.py --calibrate')
-            for side, sign in (('just-warns', -1), ('just-misses', 1)):
-                value = None if flip is None else round(flip + sign * CLOSE_DELTA_S, 2)
-                scn = field_scenario(family, approach, value if value is not None else 0.0)
-                scn['expect_warning'] = sign < 0
-                if sign > 0:
-                    scn.pop('expect_kind', None)
-                scn['close'] = {'flip': flip, 'value': value, 'vehicle': vehicle}
-                if vehicle:
-                    scn['any_kind'] = True   # the other car may still be in lanes that turn: merge or crossing
-                if skip:
-                    scn['skip'] = skip
-                if value is None:
-                    detail = '(not calibrated)'
-                elif vehicle:
-                    detail = f'{what} {value:.2f} s, Avalon first (the backend flips at {flip:.2f})'
-                else:
-                    detail = f'{what} {value:.2f} s after Avalon (the backend flips at {flip:.2f})'
-                out[f'{base}-{side}'] = dict(scn, about=f'from the {approach}: {fam["about"]}{note}; {detail}')
+        approach = FIELD_APPROACH[family]
+        flip = stored.get('flips', {}).get(f'{family}-from-{approach}')
+        skip = None
+        if flip is None:
+            skip = 'no flip point in close_cases.json: run test_collision.py --calibrate'
+        elif vehicle and stored.get('limits') != limits_now:
+            skip = (f'close_cases.json was calibrated with V2V limits {stored.get("limits")}, deploy.env has '
+                    f'{limits_now}: run test_collision.py --calibrate')
+        for side, sign in (('just-warns', -1), ('just-misses', 1)):
+            value = None if flip is None else round(flip + sign * CLOSE_DELTA_S, 2)
+            scn = field_scenario(family, approach, value if value is not None else 0.0)
+            scn['expect_warning'] = sign < 0
+            if sign > 0:
+                scn.pop('expect_kind', None)
+            scn['close'] = {'flip': flip, 'value': value, 'vehicle': vehicle}
+            if vehicle:
+                scn['any_kind'] = True   # the other car may still be in lanes that turn: merge or crossing
+            if skip:
+                scn['skip'] = skip
+            if value is None:
+                detail = '(not calibrated)'
+            elif vehicle:
+                detail = f'the other car really {value:.2f} s behind Avalon (the warning flips at {flip:.2f})'
+            else:
+                detail = f'the pedestrian reaches the path {value:.2f} s after Avalon (the warning flips at {flip:.2f})'
+            out[f'{short}-{side}'] = dict(scn, about=f'{fam["about"]}; {detail}')
+        for other in fam['from']:
+            if other == approach:
+                continue
+            note = ' (its lane may also turn right into Avalon\'s road)' if fam['from'][other].get('may_turn_right') else ''
+            out[f'{short}-from-{other}'] = dict(field_scenario(family, other),
+                                                about=f'from the {other}: {fam["about"]}{note}, at the same moment')
     return out
 
 
@@ -948,8 +964,15 @@ def listen_to_backend():
     return client, received
 
 
-def send(name):
+def send(name, verbose=2):
+    """Play a scenario into the running UI. verbose 0: PASS/FAIL only; 1: what it is,
+    what to expect, what the UI raised; 2: + a line per second; 3: + every frame, with
+    (for vehicles) the backend's gap each frame, worked out here with the limits raised."""
     scenario = SCENARIOS[name]
+    if 'skip' in scenario:
+        print(f'SKIP  {name}: {scenario["skip"]}')
+        return None
+    say = print if verbose >= 1 else (lambda *a, **k: None)
     needed, have = prediction_for(scenario), config.COLLISION_PREDICTION
     # both_turns also covers right turns, except for a case that is about left turns being off
     if not (have == needed or (needed == 'right_turn' and have == 'both_turns' and 'left_turn' not in scenario)):
@@ -959,12 +982,21 @@ def send(name):
         print(f'Note: this scenario needs the backend started with COLLISION_SCOPE={scenario["scope"]}; '
               f'deploy.env says {config.COLLISION_SCOPE}.\n')
     messages = build_messages(scenario)
+    estimates = {}
+    if verbose >= 3 and 'other' in scenario.get('v2v', {}):
+        config.COLLISION_SCOPE = 'ego'
+        config.COLLISION_PREDICTION = needed if have not in config.MAP_MODES else have
+        estimates = {round(t, 1): [c for c in cs if c.get('kind') == 'vehicle']
+                     for t, cs in _raised_limits_trace(scenario, messages)}
     client, received = listen_to_backend()
 
-    print(f'Scenario "{name}": {scenario["about"]}')
-    print(f'Expect: {"a collision warning in the UI" if scenario["expect_warning"] else "no warning"}\n')
+    say(f'Scenario "{name}": {scenario["about"]}')
+    say(f'Expect: {"a collision warning in the UI" if scenario["expect_warning"] else "no warning"}' + ('\n' if verbose >= 2 else ''))
     to_other = 'v2v' in scenario and 'other' in scenario['v2v'] and 'vru' not in scenario['v2v']
-    print(f'{"time":>5}  {"car to other car" if to_other else "car to pedestrian":>17}  what the UI shows')
+    if verbose >= 2:
+        print(f'{"time":>6}  {"car to other car" if to_other else "car to pedestrian":>17}  {"what the UI shows":<56}'
+              + (f'backend\'s gap (limits raised; * = under the real limit: crossing {CROSS_LIMIT_S} s, merge {MERGE_LIMIT_S} s)'
+                 if estimates else ''))
 
     start = time.time()
     shown = 0
@@ -973,35 +1005,43 @@ def send(name):
         if fix is not None:
             common.send_ego(fix['lat'], fix['lon'])
         common.send_hex(hex_sdsm, 'SDSM', common.SDSM_TARGET, quiet=True)
-        if round(t * RATE_HZ) % RATE_HZ == 0:  # one line per second
+        every_second = round(t * RATE_HZ) % RATE_HZ == 0
+        if verbose >= 3 or (verbose == 2 and every_second):
             new = received['warnings'][shown:]
             shown = len(received['warnings'])
             ui = f'WARNING: {new[-1][1]["headline"]}' if new else '-'
-            print(f'{t:4.0f}s  {distance:15.1f} m  {ui}')
+            dist = f'{distance:15.1f} m' if math.isfinite(distance) else f'{"not in view":>17}'
+            line = f'{t:5.1f}s  {dist}  {ui:<56}'
+            est = estimates.get(round(t, 1))
+            if est:
+                c = min(est, key=lambda c: c['gap_s'] - _limit(c))
+                line += f'{c["conflict"]} in {c["time_to_conflict"]:.1f} s, gap {c["gap_s"]:.2f}' + (' *' if c['gap_s'] <= _limit(c) else '')
+            print(line.rstrip())
     time.sleep(1.0)  # let the last warnings arrive
     client.disconnect()
 
     expect_type = scenario.get('expect_type', 'CONFLICT')
     warned = bool(received['warnings'])
-    print()
+    say()
     if warned:
         first_t = received['warnings'][0][0] - start
         first = received['warnings'][0][1]
-        print(f'UI raised a {first["type"]} warning, first at t={first_t:.1f}s: "{first["text"]}"')
+        say(f'UI raised a {first["type"]} warning, first at t={first_t:.1f}s: "{first["text"]}"')
         if first.get('events'):
-            print('  card says: ' + ' | '.join(first['events']))
+            say('  card says: ' + ' | '.join(first['events']))
         if first['type'] != expect_type:
-            print(f'FAIL: expected a {expect_type} warning')
+            print(f'FAIL: expected a {expect_type} warning' + (f'  ({name})' if verbose == 0 else ''))
             return False
     elif received['sdsm'] == 0:
         print('The backend received none of the SDSM. Check that the UDP ports match deploy.env.')
     else:
-        print('UI raised no collision warning.')
+        say('UI raised no collision warning.')
         if scenario['expect_warning']:
-            print(f'If you expected one, check the backend started with COLLISION_PREDICTION={prediction_for(scenario)}\n'
-                  f'and printed the matching "[collision] ..." line at startup.')
+            say(f'If you expected one, check the backend started with COLLISION_PREDICTION={prediction_for(scenario)}\n'
+                f'and printed the matching "[collision] ..." line at startup.')
     ok = warned == scenario['expect_warning']
-    print(f'{"PASS" if ok else "FAIL"}: expected {"a warning" if scenario["expect_warning"] else "no warning"}')
+    print(f'{"PASS" if ok else "FAIL"}: expected {"a warning" if scenario["expect_warning"] else "no warning"}'
+          + (f'  ({name})' if verbose == 0 else ''))
     return ok
 
 
@@ -1224,14 +1264,15 @@ def calibrate(families=None):
         return _first_warning(scn, build_messages(scn)) is not None
 
     stored = _load_close_points()
-    flips = stored.get('flips', {}) if stored.get('limits') == {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S} else {}
+    flips = {k: v for k, v in stored.get('flips', {}).items() if any(k == f'{f}-from-{a}' for f, a in FIELD_APPROACH.items())} \
+        if stored.get('limits') == {'cross': CROSS_LIMIT_S, 'merge': MERGE_LIMIT_S} else {}
     for family, fam in FIELD_FAMILIES.items():
         if families and not any(family.startswith(f) for f in families):
             continue
         # vehicles: past ~6 s the other car's run-up gets so long that its test route
         # winds back through the intersection, so the sweep stops there
         step, top = (0.25, 6.0) if fam['kind'] != 'pedestrian' else (0.5, 12.0)
-        for approach in fam['from']:
+        for approach in [FIELD_APPROACH[family]]:
             name = f'{family}-from-{approach}'
             # coarse sweep up from 0 to the first value that no longer warns
             values = [round(i * step, 2) for i in range(int(top / step) + 1)]
@@ -1260,8 +1301,9 @@ def main():
     p.add_argument('scenario', nargs='?', choices=list(SCENARIOS))
     p.add_argument('--check', action='store_true', help='no UI: run every scenario (or just the one named) through the backend code')
     p.add_argument('--only', metavar='PREFIX', help='with --check: only scenarios whose name starts with this, e.g. edge- or vru-')
-    p.add_argument('-v', '--verbose', type=int, default=1, choices=range(4),
-                   help='with --check: 0 = PASS/FAIL only, 1 = what happened (default), 2 = + a line per second, 3 = + every frame')
+    p.add_argument('-v', '--verbose', type=int, choices=range(4),
+                   help='0 = PASS/FAIL only, 1 = what happened (default with --check), 2 = + a line per second '
+                        '(default when sending to the UI), 3 = + every frame')
     p.add_argument('--list', action='store_true', help='print every scenario name')
     p.add_argument('--calibrate', nargs='*', metavar='FAMILY',
                    help='find the close cases\' flip points (all, or e.g. case1 case3) and write close_cases.json')
@@ -1276,8 +1318,8 @@ def main():
         if args.scenario:
             names = [args.scenario]
         else:
-            names = [n for n in SCENARIOS if args.only is None or n.startswith(args.only)]
-        outcome = [check(name, args.verbose) for name in names]
+            names = [n for n in SCENARIOS if (args.only is None or n.startswith(args.only)) and 'alias_of' not in SCENARIOS[n]]
+        outcome = [check(name, 1 if args.verbose is None else args.verbose) for name in names]
         results = [r for r in outcome if r in (True, False)]
         known = outcome.count('known')
         if len(names) > 1:
@@ -1285,7 +1327,8 @@ def main():
             print(f'\n{sum(results)} of {len(results)} passed' + (f', {known} known issue(s) (KNOWN above)' if known else '')
                   + (f', {skipped} skipped' if skipped else ''))
         sys.exit(0 if all(results) else 1)
-    sys.exit(0 if send(args.scenario or 'collision') else 1)
+    result = send(args.scenario or 'collision', 2 if args.verbose is None else args.verbose)
+    sys.exit(0 if result is not False else 1)
 
 
 if __name__ == '__main__':
