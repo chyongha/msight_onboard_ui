@@ -1,7 +1,7 @@
 warning:
   # Maximum predicted separation (m) between vehicle and VRU to flag a conflict.
   # Lower = more sensitive but more false positives.
-  spatial_threshold: 5.0
+  spatial_threshold: 2.0   # msight_onboard_ui: was 5.0; at 5 m a pedestrian 7 s behind Avalon still warned
 
   # Maximum allowed time-to-conflict (s) to emit a warning.
   # Conflicts with TTC above this threshold are suppressed.
