@@ -119,7 +119,7 @@ of the other's path.
 | | When | Warns if | Setting |
 |---|---|---|---|
 | **crossing** (e.g. left turn across an oncoming car) | they meet at >= `CROSS_MIN_ANGLE_DEG` (30 deg) and go separate ways | each car needs a moment to pass the point: (own length/2 + other width/2 + `PASS_MARGIN_M` 0.5 m) / its speed. Warn when those moments overlap or are less than **`V2V_CROSS_GAP_S` (1.0 s)** apart | `deploy.env` |
-| **merge** (e.g. right turn into a through car's lane) | they end up in the same lane (stay within 1.75 m of each other for `MERGE_CHECK_M` (3 m) after meeting) | they reach the merge point less than **`V2V_MERGE_HEADWAY_S` (2.0 s)** apart | `deploy.env` |
+| **merge** (e.g. right turn into a through car's lane) | they end up in the same lane (stay within 1.75 m of each other for `MERGE_CHECK_M` (3 m) after meeting) | they reach the merge point less than **`V2V_MERGE_HEADWAY_S` (1.0 s)** apart | `deploy.env` |
 
 Both: only when the first of them gets there within `ttc_threshold` (5 s).
 
@@ -155,7 +155,7 @@ Three places, from easiest to hardest:
 | Angle below which vehicle and VRU count as "alongside" (no warning) | `min_crossing_angle_deg` | 30 deg | B `warning:` |
 | Speed the turn is assumed to happen at, at least | `min_pred_speed` | 4.5 m/s | not in the yaml: add `min_pred_speed:` under `lane_matching:` in B (default is in `backend/collision/turn_conflict.py`, `_Site`) |
 | V2V: crossing gap | `V2V_CROSS_GAP_S` | 1.0 s | A |
-| V2V: merge headway | `V2V_MERGE_HEADWAY_S` | 2.0 s | A |
+| V2V: merge headway | `V2V_MERGE_HEADWAY_S` | 1.0 s | A |
 | V2V: how close paths count as "meeting" / "same lane" / merge check length / crossing angle / passing margin | `MEET_M` 1.0 m, `SAME_LANE_M` 1.75 m, `MERGE_CHECK_M` 3.0 m, `CROSS_MIN_ANGLE_DEG` 30, `PASS_MARGIN_M` 0.5 m | | C top of `backend/collision/vehicle_conflict.py` |
 | V2V: frames before a warning starts / how long it stays | `confirm_frames=2`, `hold_s=0.5` | | C `backend/collision/turn_conflict.py`, `_Site.__init__` (`VehicleConflictTracker(...)`) |
 

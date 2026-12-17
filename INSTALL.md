@@ -45,7 +45,7 @@ COLLISION_SCOPE=ego             # whose turns: ego = only this car's
                                 # all = also other SDSM vehicles' (orange NEARBY card, no beep)
 COLLISION_V2V=1                 # what to check them against: 0 = pedestrians, 1 = pedestrians and vehicles
 V2V_CROSS_GAP_S=1.0             # crossing: warn when the two pass the crossing point less than this apart
-V2V_MERGE_HEADWAY_S=2.0         # merging: warn when the two reach the merge point less than this apart
+V2V_MERGE_HEADWAY_S=1.0         # merging: warn when the two reach the merge point less than this apart
 
 # --- Logging ---
 DEBUG_HEX=1                     # RSU packets: 0 = no line, 1 = size + first 24 bytes, 2 = every byte
