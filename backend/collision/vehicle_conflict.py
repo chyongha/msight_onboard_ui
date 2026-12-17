@@ -38,9 +38,9 @@ Worked example (field case 1 at Main & State, test scenario v2v-merge):
 Avalon pulls away from the red light turning right; its path reaches the start
 of the eastbound exit lane at about t_a = 2.8 s. A through car at 9 m/s is
 predicted there at about t_b = 3.3 s. The paths end up in the same lane, so it
-is a merge; |2.8 - 3.3| = 0.5 s < V2V_MERGE_HEADWAY_S (2.0 s) and 2.8 s < 5 s,
+is a merge; |2.8 - 3.3| = 0.5 s < V2V_MERGE_HEADWAY_S (1.0 s) and 2.8 s < 5 s,
 so it warns "possible collision in 2.8 s". Had the through car been 6 s behind,
-the headway would be over 2.0 s and nothing would show.
+the headway would be over 1.0 s and nothing would show.
 """
 import math
 from dataclasses import dataclass, field
