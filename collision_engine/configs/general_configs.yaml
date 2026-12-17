@@ -63,6 +63,10 @@ lane_matching:
   # through lane is matched to the turning lanelet instead of the through lane.
   turning_speed_threshold: 9.0
 
+  # speed the turn is assumed to happen at, at least 
+  # m/s
+  min_pred_speed: 4.5 
+
 motion:
   # Speed (m/s) below which a vehicle is considered stopped: lanelet heading is
   # used instead of KF velocity for orientation, and heading filter is disabled.
