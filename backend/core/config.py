@@ -104,7 +104,7 @@ COLLISION_SCOPE = _choice('COLLISION_SCOPE', 'ego', ('ego', 'all'))
 # merges with a turning vehicle's (vehicle_conflict.py)
 COLLISION_V2V = _bool('COLLISION_V2V', True)
 V2V_CROSS_GAP_S = _float('V2V_CROSS_GAP_S', 1.0)          # crossing: warn when one clears the crossing point less than this before the other gets there
-V2V_MERGE_HEADWAY_S = _float('V2V_MERGE_HEADWAY_S', 1.0)  # merging: warn when they reach the merge point less than this apart
+V2V_MERGE_BRAKE_MS2 = _float('V2V_MERGE_BRAKE_MS2', 3.4)  # merging: warn when the one coming in second would have to brake harder than this (m/s^2)
 # straight_line mode only
 COLLISION_HORIZON_S = _float('COLLISION_HORIZON_S', 5.0)       # how far ahead to predict
 COLLISION_DT_S = _float('COLLISION_DT_S', 0.1)                 # prediction time step

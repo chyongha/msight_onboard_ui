@@ -91,6 +91,10 @@ def _log_warning_start(name, conflict, alert, now):
     ttc = conflict['time_to_conflict']
     if conflict.get('kind') == 'vehicle':
         detail = f'{conflict["gap_s"]:.1f} s apart' if conflict['gap_s'] > 0 else 'there at the same time'
+        if conflict.get('side_by_side'):
+            detail += ', side by side at the merge'
+        elif conflict.get('brake_ms2') is not None:
+            detail += f', the one behind must brake {conflict["brake_ms2"]:.1f} m/s2'
     else:
         detail = f'pass within {conflict["min_distance"]:.1f} m'
     _log(name, f'WARNING {alert["type"]} ({kind}) with {who}: collision predicted in {ttc:.1f} s, '

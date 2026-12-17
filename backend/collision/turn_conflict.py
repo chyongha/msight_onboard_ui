@@ -15,7 +15,7 @@ every SDSM, process() below:
        object over time (speed, heading), finds the lane it is in, decides if a
        vehicle is turning, and predicts where everyone will be for the next 5 s
   8    the lab's pedestrian check: a TURNING vehicle whose predicted path comes
-       within 5 m of a MOVING pedestrian's, with the pedestrian walking toward
+       within 2 m of a MOVING pedestrian's, with the pedestrian walking toward
        it, crossing at an angle, and no other vehicle in between
   9-11 keeps the ones that would happen within 5 s and involve this car, and
        works out what the UI draws (the X where they meet, the warning circle)
@@ -67,6 +67,7 @@ if config.COLLISION_ENGINE_DIR not in sys.path:
     sys.path.insert(0, config.COLLISION_ENGINE_DIR)  # the bundled copy wins over any installed one
 
 from lanelet2.core import BasicPoint3d, GPSPoint
+from msight_base.behavior import BehaviorType
 from msight_base.road_user import RoadUserCategory, RoadUserPoint
 
 from warning.conflict import WarningEngine, WarningSignalController
@@ -76,7 +77,7 @@ from warning.map.map import load_map
 from warning.preprocessing import SdsmMerger, StreamPreprocessor, parse_sdsm_hex
 from warning.utils import setup_configs
 
-from collision.vehicle_conflict import VehicleConflictTracker, find_vehicle_conflicts
+from collision.vehicle_conflict import _VRU as _VRU_CATEGORIES, SpeedHistory, VehicleConflictTracker, find_vehicle_conflicts
 
 _EGO_HISTORY_S = 3.0
 _EGO_LENGTH_M, _EGO_WIDTH_M = 5.0, 2.0  # same as parse_bsm_hex
@@ -215,6 +216,8 @@ class _Site:
         self.state = WarningSignalController(message_style='onboard')
         # vehicle-to-vehicle: the same for car/car pairs
         self.v2v = VehicleConflictTracker(confirm_frames=2, hold_s=0.5)
+        # each vehicle's recent speeds: how fast a turning car is speeding up
+        self.speeds = SpeedHistory()
         self.vehicle_size = (sizes['vehicle_length'], sizes['vehicle_width'])
         self.last_sdsm_ts = None
         self.pending_frame = None
@@ -533,7 +536,7 @@ class TurnConflictDetector:
         # 8. the lab's pedestrian check (warning/conflict/warning_generator.py and
         #    conflict_detector.py): every moving vehicle with a turn path vs every
         #    moving pedestrian, not only this car. A pair is a conflict when their
-        #    predicted positions come within spatial_threshold (5 m), the pedestrian
+        #    predicted positions come within spatial_threshold (2 m), the pedestrian
         #    walks toward the crossing point, they cross at >= 30 degrees, and no other
         #    vehicle is on the vehicle's path in between. Each ConflictPair carries the
         #    time to conflict (when the first of the two reaches the crossing point).
@@ -590,20 +593,47 @@ class TurnConflictDetector:
             })
         # 12. vehicle-to-vehicle (ours, vehicle_conflict.py): this car's predicted turn
         #     vs every other moving vehicle's predicted path, using the same paths
-        #     step 7 made. Warns on a crossing whose two passing moments are under
-        #     V2V_CROSS_GAP_S apart, or a merge into one lane under
-        #     V2V_MERGE_HEADWAY_S apart, either within 5 s.
+        #     step 7 made (the turning car's re-timed if it is speeding up, the other
+        #     car's left out where it couldn't drive them at its speed). Warns on a
+        #     crossing whose two passing moments are under V2V_CROSS_GAP_S apart, or a
+        #     merge into one lane where the one coming in second would have to brake
+        #     harder than V2V_MERGE_BRAKE_MS2, either within 5 s.
         if config.COLLISION_V2V:
             conflicts += self._vehicle_conflicts(site, tracked, by_id, ego, keep_others, merged.timestamp)
         return conflicts, previous_frame or frame
+
+    @staticmethod
+    def _add_straight_paths(site, tracked, skip=None):
+        """For the vehicle check only: a vehicle classified as turning right just
+        because its lane allows it (every car in a straight-or-right lane is, so the
+        lab's predictor only gives it the right turn) may as well be going straight:
+        its straight-on-in-lane path, from the lab's predictor told it is not slowing
+        down, goes in ru.v2v_straight (vehicle_conflict._prepared_paths uses it)."""
+        pre = site.preprocessor
+        predictor = getattr(pre, '_traj_predictor', None)
+        if predictor is None:
+            return
+        for ru in tracked:
+            ru.v2v_straight = None
+            if (ru.traj_id == skip or ru.category in _VRU_CATEGORIES or ru.map_info is None
+                    or getattr(ru, 'movement', None) != BehaviorType.RIGHT_TURN or ru.speed < pre._stopped_speed):
+                continue
+            paths = predictor.predict_for_vehicle(
+                ru.x, ru.y, ru.speed, ru.map_info.lane_id, pre._horizon, pre._dt,
+                kf_vel_x=ru.sensor_data.get('vel_x', 0.0), kf_vel_y=ru.sensor_data.get('vel_y', 0.0),
+                is_decelerating=False)
+            ru.v2v_straight = [p for p in paths if p.route_type == 'straight']
 
     def _vehicle_conflicts(self, site, tracked, by_id, ego, keep_others, timestamp):
         """Turning vehicles vs other moving vehicles (vehicle_conflict.py), for the
         UI in the same shape as the VRU conflicts, with 'kind': 'vehicle'."""
         # with COLLISION_SCOPE=ego only this car's turn is checked (much less work)
+        accels = site.speeds.update(tracked, timestamp)
+        self._add_straight_paths(site, tracked, skip=None if keep_others else EGO_TRAJ_ID)
         found = find_vehicle_conflicts(tracked, site.ttc_threshold, config.V2V_CROSS_GAP_S,
-                                       config.V2V_MERGE_HEADWAY_S, site.vehicle_size,
-                                       turning_ids=None if keep_others else {EGO_TRAJ_ID})
+                                       config.V2V_MERGE_BRAKE_MS2, site.vehicle_size,
+                                       turning_ids=None if keep_others else {EGO_TRAJ_ID},
+                                       accels=accels)
         # this car only as the turning vehicle, and only with its GPS; with
         # COLLISION_SCOPE=all also pairs of other vehicles
         found = [c for c in found
@@ -638,6 +668,9 @@ class TurnConflictDetector:
                 },
                 'time_to_conflict': c.time_to_conflict,
                 'gap_s': c.gap_s,
+                # merge only: braking the one coming in second needs, or side by side (no room to brake into)
+                'brake_ms2': None if c.brake_ms2 is None or math.isinf(c.brake_ms2) else c.brake_ms2,
+                'side_by_side': c.brake_ms2 is not None and math.isinf(c.brake_ms2),
                 'is_new': c.key in new_keys,
                 'intersection': site.name,
                 'conflict_point': {'lat': point_lat, 'lon': point_lon},
