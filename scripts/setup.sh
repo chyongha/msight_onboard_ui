@@ -40,7 +40,7 @@ if [ "$(uname -s)" = "Linux" ]; then
   say "Python packages -> .venv/"
   if [ "$(uname -m)" != "x86_64" ]; then
     echo "WARNING: this is $(uname -m). lanelet2 only has pip builds for x86_64, so the install"
-    echo "         may fail. If it does, set COLLISION_MODE=simple in deploy.local.env."
+    echo "         may fail. If it does, set COLLISION_PREDICTION=straight_line in deploy.local.env."
   fi
 
   UV=""

@@ -1,7 +1,7 @@
 """
 Left-turn check on real data: runs the lab's staged left-turn drives
 (data/left_turn/, 37 Ouster runs at mapped intersections) through the backend's
-collision detector with COLLISION_TURN=1 and checks the left-turn PATH
+collision detector with COLLISION_PREDICTION=both_turns and checks the left-turn PATH
 PREDICTION against where the test car really went (its RTK GPS). No UI needed.
 
     python test_cases/collision/check_left_turns.py
@@ -14,7 +14,7 @@ For those it reports:
   - error: predicted position 1, 2 and 3 s ahead vs the RTK position at that time
   - collision warnings for this car (counted, not judged: no pedestrian RTK in these runs)
 
-Note: with COLLISION_TURN=0 the car gets the SAME path geometry (the lane's
+Note: with COLLISION_PREDICTION=right_turn the car gets the SAME path geometry (the lane's
 only way forward is the turn); it is just labelled "straight" and never checked
 against pedestrians. So the left-turn option changes what is checked, not the path.
 """
@@ -99,7 +99,7 @@ def turning_soon(fixes, t, horizon=3.0, min_turn_deg=30.0, min_speed=2.0):
 
 
 def run_one(scenario_dir, left_on, route_type='left_turn'):
-    config.COLLISION_TURN = left_on
+    config.COLLISION_PREDICTION = 'both_turns' if left_on else 'right_turn'
     rtk = ego_fixes(scenario_dir, 'rtk')
     events = sorted([(ts, 'sdsm', h) for ts, h in read_sdsm_log(sdsm_path(scenario_dir, 'ouster'))] +
                     [(ts, 'ego', (a, b)) for ts, a, b in ego_fixes(scenario_dir, 'bsm')], key=lambda e: e[0])
@@ -148,7 +148,7 @@ def main():
     p.add_argument('--intersection', nargs='+')
     args = p.parse_args()
     found = runs(args.intersection)
-    print(f'{len(found)} left-turn runs (Ouster), COLLISION_TURN=1\n')
+    print(f'{len(found)} left-turn runs (Ouster), COLLISION_PREDICTION=both_turns\n')
     print(f'{"run":<46} {"turning frames with a left path":>32} {"error at 1 / 2 / 3 s":>22} {"warnings":>9}')
     all_err = {h: [] for h in HORIZONS_S}
     totals = {'turning': 0, 'left': 0, 'warn': 0, 'runs_left': 0}

@@ -591,8 +591,8 @@ def format_conflict(conflict: dict, frame: dict) -> dict:
     """
     A predicted collision, in the ICA/RSA alert shape.
       type CONFLICT - this car may hit a pedestrian or cyclist (both modes), or
-                      another vehicle while turning (right_turn mode, COLLISION_V2V=1)
-      type NEARBY   - another SDSM vehicle may (right_turn mode, COLLISION_SCOPE=all)
+                      another vehicle while turning (map modes, COLLISION_V2V=1)
+      type NEARBY   - another SDSM vehicle may (map modes, COLLISION_SCOPE=all)
     """
     if conflict.get('kind') == 'vehicle':
         return _format_vehicle_conflict(conflict, frame)
@@ -600,7 +600,7 @@ def format_conflict(conflict: dict, frame: dict) -> dict:
     ttc = conflict['time_to_conflict']
     involves_you = conflict.get('involves_you', True)  # simple mode only predicts this car's conflicts
     vehicle = conflict.get('vehicle') or {}
-    turn = conflict.get('turn')  # 'right' / 'left' in right_turn mode, None in simple mode
+    turn = conflict.get('turn')  # 'right' / 'left' in the map modes, None in straight_line mode
     if involves_you:
         headline = f'Possible collision in {ttc:.1f} s'
         text = f'{headline}: pedestrian or cyclist #{vru["id"]}'
@@ -656,11 +656,12 @@ def format_sdsm(sdsm: dict) -> dict:
 
     objects = _sdsm_objects(sdsm, lat, lon)
 
-    # every SDSM (several a second), so only with DEBUG_SDSM_OBJECTS=1; the listener
-    # logs a summary every few seconds anyway. refPos is the SENSOR's reference
+    # every SDSM (several a second), so only with DEBUG_SDSM=1 or 2; the listener
+    # logs a summary every 10 s anyway. refPos is the SENSOR's reference
     # point, not this car (this car's position comes from the GPS bridge)
-    if config.DEBUG_SDSM_OBJECTS:
-        log(f"SDSM sensor position: lat {lat} lon {lon}")
+    if config.DEBUG_SDSM >= 1:
+        log(f"SDSM sensor position: lat {lat} lon {lon}, {len(objects)} object(s)")
+    if config.DEBUG_SDSM >= 2:
         for obj in objects:
             log(f"  object {obj['id']} ({obj['category']}): lat {obj['lat']} lon {obj['lon']}")
 

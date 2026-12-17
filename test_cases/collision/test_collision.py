@@ -3,7 +3,8 @@ Collision test: one car and one pedestrian, made-up but encoded as real SDSM
 plus this car's GPS, sent 10 times a second. Prints a per-second table and the
 collision warning the UI raises, then PASS or FAIL.
 
-Right-turn scenarios (backend in COLLISION_MODE=right_turn, the default in deploy.env),
+Map-based scenarios (backend in COLLISION_PREDICTION=right_turn or both_turns; both_turns,
+the default in deploy.env, for the left-turn ones),
 at Plymouth Rd & Huron Pkwy, using that intersection's lane map:
     collision          car turns right onto Huron Pkwy as a pedestrian crosses there -> warning
     no-collision       same, but the pedestrian arrives 12 s after the car          -> no warning
@@ -13,15 +14,15 @@ at Plymouth Rd & Huron Pkwy, using that intersection's lane map:
                        COLLISION_SCOPE=all                                          -> NEARBY warning
     nearby-scope-ego   same, with the default COLLISION_SCOPE=ego                   -> no warning
     left-turn          car in the dedicated left-turn lane turns left onto Huron Pkwy as a
-                       pedestrian crosses there, COLLISION_TURN=1                   -> warning
+                       pedestrian crosses there, both_turns                         -> warning
     left-turn-miss     left turn, but the pedestrian arrives 12 s after the car      -> no warning
-    left-turn-off      same, with COLLISION_TURN=0 (right turns only)               -> no warning
+    left-turn-off      same, with right_turn (right turns only)                     -> no warning
 
 Mcity test facility (same backend settings), at its mcity_052_039 intersection:
     mcity-collision    car drives north and turns right as a pedestrian crosses there -> warning
     mcity-no-collision same, but the pedestrian crosses 12 s after the car         -> no warning
     mcity-left-turn    car drives east and turns left as a pedestrian crosses there,
-                       COLLISION_TURN=1                                             -> warning
+                       both_turns                                                   -> warning
   (check_mcity.py runs the same test at every turn of every Mcity intersection)
 
 Vehicle-to-vehicle at the same Mcity intersection, the 12/14 field-test cases
@@ -32,7 +33,7 @@ its own SDSM detection is in the messages too, as from the real sensor:
     v2v-merge-late     same, but the through car gets there 6 s after Avalon       -> no warning
     v2v-van-only       right on red beside the stopped van, no other car           -> no warning
     v2v-left-cross     case 3: left turn past the van waiting opposite; an oncoming
-                       through car (middle lane) crosses Avalon's turn, COLLISION_TURN=1 -> vehicle warning
+                       through car (middle lane) crosses Avalon's turn, both_turns -> vehicle warning
     v2v-left-cross-late  same, but the oncoming car gets there 6 s after Avalon    -> no warning
     v2v-straight       Avalon straight west, an oncoming car straight east          -> no warning
   and pedestrians hidden by the van (cases 2 and 4), which must warn within 1.5 s of Avalon pulling away:
@@ -58,14 +59,15 @@ where Avalon comes FROM; each -late twin has the other road user 6 s (car) or 8 
 
 Borderline cases (edge-*): just inside and just outside each limit, Avalon at a steady 6 m/s so the
 backend's numbers come out as built; --check prints the backend's own gap or distance:
-    edge-merge-ahead/behind-2.3 | -2.7     merge headway, limit 2.5 s   -> warning | none
-    edge-cross-after/before-1.3 | -1.7     crossing gap, limit 1.5 s    -> warning | none
+    edge-merge-ahead/behind-inside | -outside   merge headway 0.2 s under | over V2V_MERGE_HEADWAY_S -> warning | none
+    edge-cross-after/before-inside | -outside   crossing gap 0.2 s under | over V2V_CROSS_GAP_S       -> warning | none
+                                           (both limits are read from deploy.env, so the cases follow it)
     edge-vru-after/before-5.6 | -6.1       pedestrian 5 m reach (s between them) -> warning | none
     edge-vru-walk-1.1 | -0.8               "stopped" under 1.0 m/s      -> warning | none
     edge-block-2.0 | -2.6                  car beside the turn, 2.4 m band: in the way | not -> none | warning
-  edge-cross-before-1.7 is a KNOWN issue: a brief "0.0 s" warning as the oncoming car drives off the point.
+  edge-cross-before-outside is a KNOWN issue: a brief "0.0 s" warning as the oncoming car drives off the point.
 
-Straight-line scenarios (backend in COLLISION_MODE=simple), no map needed:
+Straight-line scenarios (backend in COLLISION_PREDICTION=straight_line), no map needed:
     straight-crossing  car drives north, pedestrian crosses in front                -> warning
     straight-miss      pedestrian walks 15 m to the side                            -> no warning
     straight-passed    car has just passed a standing pedestrian                    -> no warning
@@ -281,92 +283,92 @@ def _crossing_east(east0):
 
 
 SCENARIOS = {
-    'collision': {'mode': 'right_turn', 'expect_warning': True, 'gps': True, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
+    'collision': {'mode': 'map', 'expect_warning': True, 'gps': True, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
                   'about': 'car turns right as the pedestrian crosses there'},
-    'no-collision': {'mode': 'right_turn', 'expect_warning': False, 'gps': True, 'seconds': 14.0, 'pedestrian_delay_s': 12.0,
+    'no-collision': {'mode': 'map', 'expect_warning': False, 'gps': True, 'seconds': 14.0, 'pedestrian_delay_s': 12.0,
                      'about': 'pedestrian reaches the crosswalk 12 s after the car'},
-    'no-gps': {'mode': 'right_turn', 'expect_warning': False, 'gps': False, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
+    'no-gps': {'mode': 'map', 'expect_warning': False, 'gps': False, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
                'about': 'same collision, but no GPS for this car'},
-    'collision-scope-all': {'mode': 'right_turn', 'scope': 'all', 'expect_warning': True, 'gps': True, 'seconds': 14.0,
+    'collision-scope-all': {'mode': 'map', 'scope': 'all', 'expect_warning': True, 'gps': True, 'seconds': 14.0,
                             'pedestrian_delay_s': 0.0, 'about': 'same collision with COLLISION_SCOPE=all: still red (yours)'},
-    'nearby': {'mode': 'right_turn', 'scope': 'all', 'expect_warning': True, 'expect_type': 'NEARBY', 'gps': True,
+    'nearby': {'mode': 'map', 'scope': 'all', 'expect_warning': True, 'expect_type': 'NEARBY', 'gps': True,
                'ego_back_m': 35.0, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
                'about': 'you wait 35 m back; another car turns into the pedestrian'},
-    'left-turn': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
+    'left-turn': {'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
                   'lanelets': LEFT_ROUTE_LANELETS, 'crosswalk_y': LEFT_CROSSWALK_Y, 'seconds': 16.0, 'pedestrian_delay_s': 0.0,
                   'about': 'car in the left-turn lane turns left as the pedestrian crosses there'},
-    'left-turn-miss': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': False, 'gps': True,
+    'left-turn-miss': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                        'lanelets': LEFT_ROUTE_LANELETS, 'crosswalk_y': LEFT_CROSSWALK_Y, 'seconds': 16.0, 'pedestrian_delay_s': 12.0,
                        'about': 'left turn, but the pedestrian arrives 12 s after the car'},
-    'left-turn-off': {'mode': 'right_turn', 'left_turn': False, 'expect_warning': False, 'gps': True,
+    'left-turn-off': {'mode': 'map', 'left_turn': False, 'expect_warning': False, 'gps': True,
                       'lanelets': LEFT_ROUTE_LANELETS, 'crosswalk_y': LEFT_CROSSWALK_Y, 'seconds': 16.0, 'pedestrian_delay_s': 0.0,
-                      'about': 'same, with COLLISION_TURN=0 (right turns only)'},
-    'nearby-scope-ego': {'mode': 'right_turn', 'scope': 'ego', 'expect_warning': False, 'gps': True,
+                      'about': 'same, with COLLISION_PREDICTION=right_turn (right turns only)'},
+    'nearby-scope-ego': {'mode': 'map', 'scope': 'ego', 'expect_warning': False, 'gps': True,
                          'ego_back_m': 35.0, 'seconds': 14.0, 'pedestrian_delay_s': 0.0,
                          'about': 'same, with the default COLLISION_SCOPE=ego'},
-    'mcity-collision': {'mode': 'right_turn', 'expect_warning': True, 'gps': True,
+    'mcity-collision': {'mode': 'map', 'expect_warning': True, 'gps': True,
                         'mcity': {'map': MCITY_MAP, 'turn_lanelet': MCITY_RIGHT_TURN, 'pedestrian_delay_s': 0.0},
                         'about': 'Mcity: car drives north and turns right as a pedestrian crosses there'},
-    'mcity-no-collision': {'mode': 'right_turn', 'expect_warning': False, 'gps': True,
+    'mcity-no-collision': {'mode': 'map', 'expect_warning': False, 'gps': True,
                            'mcity': {'map': MCITY_MAP, 'turn_lanelet': MCITY_RIGHT_TURN, 'pedestrian_delay_s': 12.0},
                            'about': 'Mcity: same right turn, but the pedestrian crosses 12 s after the car'},
-    'mcity-left-turn': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
+    'mcity-left-turn': {'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
                         'mcity': {'map': MCITY_MAP, 'turn_lanelet': MCITY_LEFT_TURN, 'pedestrian_delay_s': 0.0},
-                        'about': 'Mcity: car drives east and turns left as a pedestrian crosses there, COLLISION_TURN=1'},
-    'v2v-merge': {'mode': 'right_turn', 'expect_warning': True, 'expect_kind': 'merge', 'gps': True,
+                        'about': 'Mcity: car drives east and turns left as a pedestrian crosses there, COLLISION_PREDICTION=both_turns'},
+    'v2v-merge': {'mode': 'map', 'expect_warning': True, 'expect_kind': 'merge', 'gps': True,
                   'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'other': [11735, 30128, 11611], 'other_delay_s': 0.0,
                           'van': (4998, 0.93)},
                   'about': 'Mcity case 1: Avalon turns right on red beside the van; a through car heads for the same lane'},
-    'v2v-merge-late': {'mode': 'right_turn', 'expect_warning': False, 'gps': True,
+    'v2v-merge-late': {'mode': 'map', 'expect_warning': False, 'gps': True,
                        'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'other': [11735, 30128, 11611], 'other_delay_s': 6.0,
                                'van': (4998, 0.93)},
                        'about': 'same, but the through car gets there 6 s after Avalon'},
-    'v2v-van-only': {'mode': 'right_turn', 'expect_warning': False, 'gps': True,
+    'v2v-van-only': {'mode': 'map', 'expect_warning': False, 'gps': True,
                      'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'van': (4998, 0.93)},
                      'about': 'Avalon turns right on red beside the stopped van, no other car'},
-    'v2v-left-cross': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': True, 'expect_kind': 'crossing',
+    'v2v-left-cross': {'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_kind': 'crossing',
                        'expect_turn': 'left', 'gps': True,
                        'v2v': {'ego': [1254, 30914, 4967], 'other': [11735, 30128, 11611], 'other_delay_s': 0.0,
                                'van': (11672, 0.95)},
                        'about': 'Mcity case 3: Avalon turns left past the waiting van; an oncoming through car crosses'},
-    'v2v-left-cross-late': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': False, 'gps': True,
+    'v2v-left-cross-late': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                             'v2v': {'ego': [1254, 30914, 4967], 'other': [11735, 30128, 11611], 'other_delay_s': 6.0,
                                     'van': (11672, 0.95)},
                             'about': 'same, but the oncoming car gets there 6 s after Avalon'},
-    'v2v-straight': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': False, 'gps': True,
+    'v2v-straight': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                      'v2v': {'ego': [1316, 31318, 7974], 'other': [11735, 30128, 11611], 'other_delay_s': 0.0},
                      'about': 'Avalon drives straight west as an oncoming car drives straight east'},
-    'van-vru-right': {'warn_by_s': 3.5, 'mode': 'right_turn', 'expect_warning': True, 'gps': True,
+    'van-vru-right': {'warn_by_s': 3.5, 'mode': 'map', 'expect_warning': True, 'gps': True,
                       'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'van': (4998, 0.93), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
                       'about': 'Mcity case 2: right on red beside the van (left-turn pocket); a pedestrian crosses east in front'},
-    'van-vru-right-late': {'mode': 'right_turn', 'expect_warning': False, 'gps': True,
+    'van-vru-right-late': {'mode': 'map', 'expect_warning': False, 'gps': True,
                            'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'van': (4998, 0.93), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 8.0}},
                            'about': 'same, but the pedestrian gets there 8 s after Avalon'},
-    'van-vru-right-offlane': {'warn_by_s': 3.5, 'mode': 'right_turn', 'expect_warning': True, 'gps': True,
+    'van-vru-right-offlane': {'warn_by_s': 3.5, 'mode': 'map', 'expect_warning': True, 'gps': True,
                               'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'van': ('right_of_avalon', 3.5), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
                               'about': 'same, with the van 3.5 m to Avalon\'s right where the map has no lane'},
-    'van-vru-left': {'warn_by_s': 3.5, 'mode': 'right_turn', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
+    'van-vru-left': {'warn_by_s': 3.5, 'mode': 'map', 'left_turn': True, 'expect_warning': True, 'expect_turn': 'left', 'gps': True,
                      'v2v': {'ego': [1254, 30914, 4967], 'van': (11672, 0.95), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 0.0}},
                      'about': 'Mcity case 4: left turn past the van waiting opposite; a pedestrian crosses east where Avalon turns in'},
-    'van-vru-left-late': {'mode': 'right_turn', 'left_turn': True, 'expect_warning': False, 'gps': True,
+    'van-vru-left-late': {'mode': 'map', 'left_turn': True, 'expect_warning': False, 'gps': True,
                           'v2v': {'ego': [1254, 30914, 4967], 'van': (11672, 0.95), 'vru': {'y': MCITY_SOUTH_CROSSWALK_Y, 'delay_s': 8.0}},
                           'about': 'same, but the pedestrian gets there 8 s after Avalon'},
-    'queued-car-blocks': {'mode': 'right_turn', 'expect_warning': False, 'gps': True, 'seconds': 4.0,
+    'queued-car-blocks': {'mode': 'map', 'expect_warning': False, 'gps': True, 'seconds': 4.0,
                           'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'queued': 8.0, 'vru': {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 0.0}},
                           'about': 'a car waits on Avalon\'s turn, between Avalon and a pedestrian (lab rule: it blocks, no warning)'},
-    'queued-car-control': {'mode': 'right_turn', 'expect_warning': True, 'gps': True, 'seconds': 4.0,
+    'queued-car-control': {'mode': 'map', 'expect_warning': True, 'gps': True, 'seconds': 4.0,
                            'v2v': {'ego': [5031, MCITY_RIGHT_TURN, 11611], 'vru': {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 0.0}},
                            'about': 'same without the waiting car: warns in the same 4 s'},
-    'straight-crossing': {'mode': 'simple', 'expect_warning': True, 'gps': True, 'seconds': 6.0,
+    'straight-crossing': {'mode': 'straight_line', 'expect_warning': True, 'gps': True, 'seconds': 6.0,
                           'car': _north_at_8ms(-30.0), 'pedestrian': _crossing_east(-6.0),
                           'about': 'car drives north, pedestrian crosses in front'},
-    'straight-miss': {'mode': 'simple', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
+    'straight-miss': {'mode': 'straight_line', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
                       'car': _north_at_8ms(-30.0), 'pedestrian': _crossing_east(15.0),
                       'about': 'pedestrian walks 15 m to the side'},
-    'straight-passed': {'mode': 'simple', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
+    'straight-passed': {'mode': 'straight_line', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
                         'car': _north_at_8ms(0.5), 'pedestrian': lambda t: (2.0, 0.0, 0.0, 0.0),
                         'about': 'car has just passed a standing pedestrian'},
-    'straight-stopped': {'mode': 'simple', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
+    'straight-stopped': {'mode': 'straight_line', 'expect_warning': False, 'gps': True, 'seconds': 6.0,
                          'car': lambda t: (0.0, -5.0), 'pedestrian': _crossing_east(-6.0),
                          'about': 'car is stopped while a pedestrian crosses'},
 }
@@ -595,7 +597,7 @@ _LEFT = dict(left_turn=True, expect_turn='left')
 
 def _v2v(ego, other, kind, about, late=False, **extra):
     """An Avalon turn (waits at the stop line 2 s, then pulls away) with another car meeting it."""
-    s = {'mode': 'right_turn', 'gps': True, 'expect_warning': not late, 'about': about,
+    s = {'mode': 'map', 'gps': True, 'expect_warning': not late, 'about': about,
          'v2v': dict({'ego': ego, 'other': other, 'other_delay_s': 6.0 if late else 0.0}, **extra.pop('v2v', {}))}
     if not late:
         s['expect_kind'] = kind
@@ -605,7 +607,7 @@ def _v2v(ego, other, kind, about, late=False, **extra):
 
 def _vru(ego, crosswalk, about, late=False, **extra):
     """An Avalon turn with a pedestrian crossing where it turns in ({'x': ..} walks north, {'y': ..} east)."""
-    return dict({'mode': 'right_turn', 'gps': True, 'expect_warning': not late, 'about': about,
+    return dict({'mode': 'map', 'gps': True, 'expect_warning': not late, 'about': about,
                  'v2v': {'ego': ego, 'vru': dict(crosswalk, delay_s=8.0 if late else 0.0)}}, **extra)
 
 
@@ -678,11 +680,17 @@ LOCATION_SCENARIOS = {
 # --------------------------------------------------------------------------- #
 
 STEADY = {'ego_speed': 6.0}
+# the V2V limits in deploy.env (the backend reads the same file); the borderline
+# vehicle cases are built EDGE_MARGIN_S inside and outside them
+CROSS_LIMIT_S, MERGE_LIMIT_S = config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S
+EDGE_MARGIN_S = 0.2
 
 
-def _edge(ego, other, kind, gap, about, other_first=False, **extra):
-    limit = 1.5 if kind == 'crossing' else 2.5
-    s = {'mode': 'right_turn', 'gps': True, 'expect_warning': gap < limit, 'about': about, 'seconds': 14.0,
+def _edge(ego, other, kind, side, about, other_first=False, **extra):
+    limit = CROSS_LIMIT_S if kind == 'crossing' else MERGE_LIMIT_S
+    gap = round(limit + (-EDGE_MARGIN_S if side == 'inside' else EDGE_MARGIN_S), 2)
+    about = about.format(gap=gap, limit=limit)
+    s = {'mode': 'map', 'gps': True, 'expect_warning': gap < limit, 'about': about, 'seconds': 14.0,
          'v2v': dict(STEADY, ego=ego, other=other, kind=kind, gap_s=gap, other_first=other_first, other_from_lane=True)}
     if gap < limit:
         s['expect_kind'] = kind
@@ -694,31 +702,31 @@ def _edge_vru(about, expect, vru, seconds=16.0, ego=None, steady=True, **extra):
     v = {'ego': ego or [5031, MCITY_RIGHT_TURN, 11611], 'vru': vru}
     if steady:
         v.update(STEADY)
-    return dict({'mode': 'right_turn', 'gps': True, 'expect_warning': expect, 'about': about, 'seconds': seconds, 'v2v': v}, **extra)
+    return dict({'mode': 'map', 'gps': True, 'expect_warning': expect, 'about': about, 'seconds': seconds, 'v2v': v}, **extra)
 
 
 EDGE_SCENARIOS = {
-    # merge headway, limit 2.5 s (V2V_MERGE_HEADWAY_S): Avalon's right turn from the south, a through car from the west
-    'edge-merge-ahead-2.3': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.3, other_first=True,
-                                  about='merge: the through car gets to the merge point 2.3 s AHEAD of Avalon (limit 2.5)'),
-    'edge-merge-ahead-2.7': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.7, other_first=True,
-                                  about='merge: 2.7 s ahead'),
-    'edge-merge-behind-2.3': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.3,
-                                   about='merge: the through car gets there 2.3 s BEHIND Avalon (limit 2.5)'),
-    'edge-merge-behind-2.7': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 2.7,
-                                   about='merge: 2.7 s behind'),
-    # crossing gap, limit 1.5 s (V2V_CROSS_GAP_S): Avalon's left turn from the east, an oncoming car from the west
-    'edge-cross-after-1.3': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.3, **_LEFT,
-                                  about='crossing: the oncoming car arrives 1.3 s after Avalon has cleared the point (limit 1.5)'),
-    'edge-cross-after-1.7': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.7, left_turn=True,
-                                  about='crossing: 1.7 s after Avalon has cleared it'),
-    'edge-cross-before-1.3': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.3, other_first=True, **_LEFT,
-                                   about='crossing: the oncoming car clears the point 1.3 s before Avalon gets there (limit 1.5)'),
-    'edge-cross-before-1.7': _edge(WEST_LEFT, EASTBOUND, 'crossing', 1.7, other_first=True, left_turn=True,
-                                   about='crossing: it clears the point 1.7 s before Avalon gets there',
-                                   known_issue='no warning while the car approaches (gap 1.7 s), but as it drives over the point '
-                                               'its arrival time is cut at 0, so the gap reads ~1.3 s and a "0.0 s" warning flashes '
-                                               'after it has gone'),
+    # merge headway (V2V_MERGE_HEADWAY_S): Avalon's right turn from the south, a through car from the west
+    'edge-merge-ahead-inside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'inside', other_first=True,
+                                     about='merge: the through car gets to the merge point {gap} s AHEAD of Avalon (limit {limit})'),
+    'edge-merge-ahead-outside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'outside', other_first=True,
+                                      about='merge: {gap} s ahead (limit {limit})'),
+    'edge-merge-behind-inside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'inside',
+                                      about='merge: the through car gets there {gap} s BEHIND Avalon (limit {limit})'),
+    'edge-merge-behind-outside': _edge([5031, MCITY_RIGHT_TURN, 11611], EASTBOUND, 'merge', 'outside',
+                                       about='merge: {gap} s behind (limit {limit})'),
+    # crossing gap (V2V_CROSS_GAP_S): Avalon's left turn from the east, an oncoming car from the west
+    'edge-cross-after-inside': _edge(WEST_LEFT, EASTBOUND, 'crossing', 'inside', **_LEFT,
+                                     about='crossing: the oncoming car arrives {gap} s after Avalon has cleared the point (limit {limit})'),
+    'edge-cross-after-outside': _edge(WEST_LEFT, EASTBOUND, 'crossing', 'outside', left_turn=True,
+                                      about='crossing: {gap} s after Avalon has cleared it (limit {limit})'),
+    'edge-cross-before-inside': _edge(WEST_LEFT, EASTBOUND, 'crossing', 'inside', other_first=True, **_LEFT,
+                                      about='crossing: the oncoming car clears the point {gap} s before Avalon gets there (limit {limit})'),
+    'edge-cross-before-outside': _edge(WEST_LEFT, EASTBOUND, 'crossing', 'outside', other_first=True, left_turn=True,
+                                       about='crossing: it clears the point {gap} s before Avalon gets there (limit {limit})',
+                                       known_issue='no warning while the car approaches, but as it drives over the point '
+                                                   'its arrival time is cut at 0, so the gap reads up to ~0.4 s less and a '
+                                                   '"0.0 s" warning flashes after it has gone'),
     # pedestrian reach, 5 m edge to edge (spatial_threshold): Avalon's right turn from the south, a pedestrian on the east crosswalk
     'edge-vru-after-5.6': _edge_vru('pedestrian reaches Avalon\'s path 5.6 s after Avalon: still predicted within 5 m', True,
                                     {'x': MCITY_EAST_CROSSWALK_X, 'delay_s': 5.6}, expect_distance_m=(4.0, 5.0)),
@@ -750,7 +758,7 @@ def build_messages(scenario):
         return v2v_messages(scenario)
     if 'mcity' in scenario:
         return mcity_messages(scenario)
-    return right_turn_messages(scenario) if scenario['mode'] == 'right_turn' else straight_messages(scenario)
+    return right_turn_messages(scenario) if scenario['mode'] == 'map' else straight_messages(scenario)
 
 
 # --------------------------------------------------------------------------- #
@@ -775,11 +783,11 @@ def listen_to_backend():
 
 def send(name):
     scenario = SCENARIOS[name]
-    if scenario['mode'] != config.COLLISION_MODE:
-        print(f'Note: this scenario needs the backend in COLLISION_MODE={scenario["mode"]}; '
-              f'deploy.env says {config.COLLISION_MODE}.\n')
-    if scenario.get('left_turn') and not config.COLLISION_TURN:
-        print('Note: this scenario needs the backend started with COLLISION_TURN=1.\n')
+    needed, have = prediction_for(scenario), config.COLLISION_PREDICTION
+    # both_turns also covers right turns, except for a case that is about left turns being off
+    if not (have == needed or (needed == 'right_turn' and have == 'both_turns' and 'left_turn' not in scenario)):
+        print(f'Note: this scenario needs the backend started with COLLISION_PREDICTION={needed}; '
+              f'deploy.env says {have}.\n')
     if 'scope' in scenario and scenario['scope'] != config.COLLISION_SCOPE:
         print(f'Note: this scenario needs the backend started with COLLISION_SCOPE={scenario["scope"]}; '
               f'deploy.env says {config.COLLISION_SCOPE}.\n')
@@ -823,7 +831,7 @@ def send(name):
     else:
         print('UI raised no collision warning.')
         if scenario['expect_warning']:
-            print(f'If you expected one, check the backend started with COLLISION_MODE={scenario["mode"]}\n'
+            print(f'If you expected one, check the backend started with COLLISION_PREDICTION={prediction_for(scenario)}\n'
                   f'and printed the matching "[collision] ..." line at startup.')
     ok = warned == scenario['expect_warning']
     print(f'{"PASS" if ok else "FAIL"}: expected {"a warning" if scenario["expect_warning"] else "no warning"}')
@@ -834,8 +842,15 @@ def send(name):
 # --check: no UI, run the backend's code directly
 # --------------------------------------------------------------------------- #
 
+def prediction_for(scenario):
+    """The COLLISION_PREDICTION a scenario is built for."""
+    if scenario['mode'] == 'straight_line':
+        return 'straight_line'
+    return 'both_turns' if scenario.get('left_turn') else 'right_turn'
+
+
 def make_detector(mode):
-    if mode == 'right_turn':
+    if mode == 'map':
         config.COLLISION_LOCATION = 'auto'  # find the intersection from GPS, as in the car
         from collision.turn_conflict import TurnConflictDetector
         with contextlib.redirect_stdout(io.StringIO()):
@@ -854,7 +869,7 @@ def _first_warning(scenario, messages):
             detector.update_ego(fix, now=now)
         with contextlib.redirect_stdout(io.StringIO()):  # the SDSM formatter prints every frame
             _, frame = decode_message(hex_sdsm.encode('ascii'))
-            if scenario['mode'] == 'right_turn':
+            if scenario['mode'] == 'map':
                 conflicts, _ = detector.process(hex_sdsm, frame, received_at=now)
             else:
                 conflicts = detector.process_sdsm(frame, now=now)
@@ -874,9 +889,9 @@ GAP_TOLERANCE_S = 0.2   # borderline cases: the backend's gap must come out this
 def check(name):
     scenario = SCENARIOS[name]
     config.COLLISION_SCOPE = scenario.get('scope', 'ego')  # read by the detector on every frame
-    config.COLLISION_TURN = scenario.get('left_turn', False)  # read when the intersection is loaded
+    config.COLLISION_PREDICTION = prediction_for(scenario)  # read when the intersection is loaded
     config.COLLISION_V2V = True
-    config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = 1.5, 2.5   # the defaults the borderline cases are built around
+    config.V2V_CROSS_GAP_S, config.V2V_MERGE_HEADWAY_S = CROSS_LIMIT_S, MERGE_LIMIT_S  # what the borderline cases are built around
     try:
         messages = build_messages(scenario)
         found = _first_warning(scenario, messages)

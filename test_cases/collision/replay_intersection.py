@@ -13,9 +13,9 @@ you can watch it on the map (and see whether a collision warning appears).
   --ego     the car's position from rtk (its RTK GPS, default) or bsm (what it broadcast)
   --speed   playback speed, 2 = twice as fast
 
-The backend should be in COLLISION_MODE=right_turn with COLLISION_SOURCE set
+The backend should be in COLLISION_PREDICTION=right_turn or both_turns with COLLISION_SOURCE set
 to the same sensor. For the left_turn_N drives (Ouster only), start the backend
-with COLLISION_TURN=1 to get left-turn warnings. Needs lanelet2 (the conda env in environment.yml) only on
+with COLLISION_PREDICTION=both_turns to get left-turn warnings. Needs lanelet2 (the conda env in environment.yml) only on
 the backend side; this script just sends.
 """
 import argparse
@@ -55,8 +55,8 @@ def main():
     if log is None:
         sys.exit(f'this drive has no {args.sensor} SDSM - run with --list to see which sensors it has')
     messages, fixes = read_sdsm_log(log), ego_fixes(drive_dir, args.ego)
-    if 'left_turn' in os.path.basename(drive_dir) and not config.COLLISION_TURN:
-        print('Note: deploy.env has COLLISION_TURN=0; start the backend with COLLISION_TURN=1 '
+    if 'left_turn' in os.path.basename(drive_dir) and config.COLLISION_PREDICTION != 'both_turns':
+        print(f'Note: deploy.env has COLLISION_PREDICTION={config.COLLISION_PREDICTION}; start the backend with COLLISION_PREDICTION=both_turns '
               'to get left-turn warnings.\n')
     if config.COLLISION_SOURCE != args.sensor:
         print(f'Note: deploy.env has COLLISION_SOURCE={config.COLLISION_SOURCE}; the backend ignores '

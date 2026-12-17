@@ -73,7 +73,7 @@ including Main & State = `mcity_052_039`).
 **Who is checked**: every vehicle that is moving AND has a right-turn or left-turn path
 (straight-driving vehicles are never checked against VRUs), against every VRU that is
 moving (speed >= `stopped_speed`, i.e. **pedestrians slower than 1.0 m/s are ignored**).
-Left turns only with `COLLISION_TURN=1`.
+Left turns only with `COLLISION_PREDICTION=both_turns`.
 
 **A pair is a conflict when ALL of these hold** (`conflict_detector.py`, `detect_rt_conflicts`):
 
@@ -118,8 +118,8 @@ of the other's path.
 
 | | When | Warns if | Setting |
 |---|---|---|---|
-| **crossing** (e.g. left turn across an oncoming car) | they meet at >= `CROSS_MIN_ANGLE_DEG` (30 deg) and go separate ways | each car needs a moment to pass the point: (own length/2 + other width/2 + `PASS_MARGIN_M` 0.5 m) / its speed. Warn when those moments overlap or are less than **`V2V_CROSS_GAP_S` (1.5 s)** apart | `deploy.env` |
-| **merge** (e.g. right turn into a through car's lane) | they end up in the same lane (stay within 1.75 m of each other for `MERGE_CHECK_M` (3 m) after meeting) | they reach the merge point less than **`V2V_MERGE_HEADWAY_S` (2.5 s)** apart | `deploy.env` |
+| **crossing** (e.g. left turn across an oncoming car) | they meet at >= `CROSS_MIN_ANGLE_DEG` (30 deg) and go separate ways | each car needs a moment to pass the point: (own length/2 + other width/2 + `PASS_MARGIN_M` 0.5 m) / its speed. Warn when those moments overlap or are less than **`V2V_CROSS_GAP_S` (1.0 s)** apart | `deploy.env` |
+| **merge** (e.g. right turn into a through car's lane) | they end up in the same lane (stay within 1.75 m of each other for `MERGE_CHECK_M` (3 m) after meeting) | they reach the merge point less than **`V2V_MERGE_HEADWAY_S` (2.0 s)** apart | `deploy.env` |
 
 Both: only when the first of them gets there within `ttc_threshold` (5 s).
 
@@ -154,8 +154,8 @@ Three places, from easiest to hardest:
 | How close vehicle and VRU must come (VRU check, and how long a VRU warning lasts) | `spatial_threshold` | 5.0 m | B `warning:` |
 | Angle below which vehicle and VRU count as "alongside" (no warning) | `min_crossing_angle_deg` | 30 deg | B `warning:` |
 | Speed the turn is assumed to happen at, at least | `min_pred_speed` | 4.5 m/s | not in the yaml: add `min_pred_speed:` under `lane_matching:` in B (default is in `backend/collision/turn_conflict.py`, `_Site`) |
-| V2V: crossing gap | `V2V_CROSS_GAP_S` | 1.5 s | A |
-| V2V: merge headway | `V2V_MERGE_HEADWAY_S` | 2.5 s | A |
+| V2V: crossing gap | `V2V_CROSS_GAP_S` | 1.0 s | A |
+| V2V: merge headway | `V2V_MERGE_HEADWAY_S` | 2.0 s | A |
 | V2V: how close paths count as "meeting" / "same lane" / merge check length / crossing angle / passing margin | `MEET_M` 1.0 m, `SAME_LANE_M` 1.75 m, `MERGE_CHECK_M` 3.0 m, `CROSS_MIN_ANGLE_DEG` 30, `PASS_MARGIN_M` 0.5 m | | C top of `backend/collision/vehicle_conflict.py` |
 | V2V: frames before a warning starts / how long it stays | `confirm_frames=2`, `hold_s=0.5` | | C `backend/collision/turn_conflict.py`, `_Site.__init__` (`VehicleConflictTracker(...)`) |
 
@@ -171,7 +171,7 @@ Three places, from easiest to hardest:
 | Size of this car | `_EGO_LENGTH_M`, `_EGO_WIDTH_M` | 5.0 x 2.0 m | C top of `backend/collision/turn_conflict.py` |
 | Whether a vehicle on the path blocks a VRU warning | `enable_vehicle_blocking` | true | B `warning:` |
 | How close to the path a vehicle must be to block | `BLOCK_MARGIN_M` (+ half widths) | 0.5 m | C `collision_engine/warning/conflict/conflict_detector.py` |
-| Left turns too | `COLLISION_TURN` | 1 | A |
+| Left turns too | `COLLISION_PREDICTION` (`both_turns`, or `right_turn` for right only) | both_turns | A |
 | V2V on/off | `COLLISION_V2V` | 1 | A |
 | Only this car, or other cars too (NEARBY) | `COLLISION_SCOPE` | `all` in deploy.env (`ego` recommended for the test) | A |
 | Which sensor's SDSM is used | `COLLISION_SOURCE` | ouster | A |

@@ -27,7 +27,7 @@ config.COLLISION_LOCATION = 'auto'  # the point is to check intersection selecti
 # car's own right-turn warnings about pedestrians
 config.COLLISION_V2V = False
 config.COLLISION_SCOPE = 'ego'
-config.COLLISION_TURN = False
+config.COLLISION_PREDICTION = 'right_turn'
 
 from v2x.decoder import decode_message
 from collision.turn_conflict import TurnConflictDetector

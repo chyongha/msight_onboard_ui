@@ -182,16 +182,16 @@ frames in a row, it emits a `CONFLICT` alert on the existing `'warning'` event.
 This is a **straight-line baseline**, not the map-based right-turn algorithm in
 `msight_warning_app`: it can't anticipate a turn before the heading changes. It
 makes no prediction without a fresh GPS fix or while the vehicle is stopped.
-Set `COLLISION_PREDICTION=0` to turn it off; thresholds are the `COLLISION_*`
+Use it with `COLLISION_PREDICTION=straight_line`, or `off` to turn prediction off; thresholds are the `COLLISION_*`
 values in `backend/core/config.py`. Test with the `straight-*` scenarios in
 `test_cases/collision/test_collision.py` (`--check` runs them without the UI).
 
-### Map-based right-turn mode (`backend/collision/turn_conflict.py`)
+### Map-based mode (`backend/collision/turn_conflict.py`)
 
-Set `COLLISION_MODE=right_turn` to run the lab's algorithm (Kalman
-tracking, lane maps, right-turn path prediction). It lives in
+Set `COLLISION_PREDICTION=right_turn` (right turns only) or `both_turns` (right and left)
+to run the lab's algorithm (Kalman tracking, lane maps, turn path prediction). It lives in
 `collision_engine/`, copied from `msight_warning_app`, so nothing outside
-this folder is needed. It is the default (`COLLISION_MODE=right_turn` in `deploy.env`) and needs
+this folder is needed. It is the default (`COLLISION_PREDICTION=both_turns` in `deploy.env`) and needs
 lanelet2, which `scripts/setup.sh` installs on Linux; on macOS see "Setup on
 macOS" above.
 

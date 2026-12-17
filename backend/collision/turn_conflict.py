@@ -1,5 +1,5 @@
 """
-Map-based collision prediction (COLLISION_MODE=right_turn): the part of the
+Map-based collision prediction (COLLISION_PREDICTION=right_turn or both_turns): the part of the
 backend that turns roadside sensor data into collision warnings.
 
 What it does, in plain words
@@ -29,7 +29,7 @@ card (v2x/alert_formatter.py) and sends it to the browser as a 'warning'.
              -> WarningEngine -> keep conflicts -> WarningSignalController
              -> vehicle_conflict -> keep conflicts -> VehicleConflictTracker
 
-  - right turns always; left turns too with COLLISION_TURN=1 (vehicles on a
+  - right turns always; left turns too with COLLISION_PREDICTION=both_turns (vehicles on a
     left-turn lanelet or in a dedicated left-turn lane)
   - this car's conflicts always ("CONFLICT"); other SDSM vehicles' too with
     COLLISION_SCOPE=all ("NEARBY")
@@ -197,7 +197,7 @@ class _Site:
             prediction_dt=float(w.get('dt', 0.1)),
             kf_warmup_frames=warmup,
             build_pred_trajectory=False,
-            predict_left_turns=config.COLLISION_TURN,
+            predict_left_turns=config.COLLISION_PREDICTION == 'both_turns',
             **sizes,
         )
         # the algorithm, part 2: compare predicted paths and find conflicts
@@ -249,7 +249,7 @@ class TurnConflictDetector:
             self._switch_to(self.fixed_location)
 
         where = self.fixed_location or f'auto, {len(self.intersections)} mapped intersections'
-        log(f'[collision] right-turn mode: {where}, sensor {self.source}')
+        log(f'[collision] {config.COLLISION_PREDICTION} mode: {where}, sensor {self.source}')
 
     # ------------------------------------------------------------------ #
     # Inputs
@@ -289,8 +289,8 @@ class TurnConflictDetector:
             hex_str, frame, received_at = self._queue.get()
             try:
                 conflicts, conflict_frame = self.process(hex_str, frame, received_at)
-                if conflicts:
-                    self._on_conflicts(conflicts, conflict_frame)
+                # every frame, even with none, so the listener can tell when a warning has ended
+                self._on_conflicts(conflicts, conflict_frame)
             except Exception as e:
                 log(f'[collision] prediction failed: {e!r}')
 

@@ -5,7 +5,7 @@
 #
 # Settings come from deploy.env, overridden by deploy.local.env (this computer
 # only, not in git), overridden by anything set on the command line, e.g.
-#   COLLISION_MODE=simple ./scripts/run_all.sh
+#   COLLISION_PREDICTION=straight_line ./scripts/run_all.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"   # the project folder (this script is in scripts/)
 

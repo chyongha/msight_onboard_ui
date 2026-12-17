@@ -125,8 +125,8 @@ python test_cases/gps/test_gps.py signal-loss        # 10 s, then stops: car and
 ## collision/
 
 These need the conda env with lanelet2 (`environment.yml`) and the backend in
-`COLLISION_MODE=right_turn` (the default in `deploy.env`). The old setting name
-`COLLISION_LEFT_TURN` is now `COLLISION_TURN` (1 = right and left turns, 0 = right only).
+`COLLISION_PREDICTION=both_turns` (the default in `deploy.env`; `right_turn` = right turns only).
+In the table, "map" means `right_turn` or `both_turns` (`both_turns` for the left-turn cases).
 
 ### test_collision.py
 One car and one pedestrian (or, for `v2v-*`, Avalon and other vehicles), encoded as real SDSM plus this car's GPS, 10 messages
@@ -134,47 +134,47 @@ a second. Prints a table each second and the warning the UI raised, then PASS or
 
 | Scenario | What happens | Expect | Backend mode |
 |---|---|---|---|
-| `collision` (default) | car turns right at Plymouth & Huron Pkwy as a pedestrian crosses there | warning | right_turn |
-| `no-collision` | same, but the pedestrian arrives 12 s after the car | no warning | right_turn |
-| `no-gps` | same collision, but no GPS for this car | no warning | right_turn |
-| `collision-scope-all` | the same collision with `COLLISION_SCOPE=all`: still this car's own (red) | warning | right_turn |
-| `nearby` | you wait 35 m back; another car turns right into the pedestrian, `COLLISION_SCOPE=all` | NEARBY warning | right_turn |
-| `nearby-scope-ego` | the same with the default `COLLISION_SCOPE=ego` | no warning | right_turn |
-| `left-turn` | car in the dedicated left-turn lane turns left as a pedestrian crosses, `COLLISION_TURN=1` | warning | right_turn |
-| `left-turn-miss` | left turn, but the pedestrian arrives 12 s after the car | no warning | right_turn |
-| `left-turn-off` | the left-turn collision with `COLLISION_TURN=0` (right turns only) | no warning | right_turn |
-| `mcity-collision` | at Mcity (intersection `mcity_052_039`), car drives north and turns right as a pedestrian crosses there | warning | right_turn |
-| `mcity-no-collision` | same, but the pedestrian crosses 12 s after the car | no warning | right_turn |
-| `mcity-left-turn` | at Mcity, car drives east and turns left as a pedestrian crosses there, `COLLISION_TURN=1` | warning | right_turn |
-| `v2v-merge` | field-test case 1 at Mcity: Avalon waits at the red beside the van (in the left-turn pocket), then turns right; a through car on green heads for the same lane | vehicle warning (merge) | right_turn |
-| `v2v-merge-late` | same, but the through car gets there 6 s after Avalon | no warning | right_turn |
-| `v2v-van-only` | Avalon turns right on red beside the stopped van, no other car | no warning | right_turn |
-| `v2v-left-cross` | field-test case 3: Avalon waits, then turns left past the van waiting opposite; an oncoming through car (middle lane) crosses its turn, `COLLISION_TURN=1` | vehicle warning (crossing) | right_turn |
-| `v2v-left-cross-late` | same, but the oncoming car gets there 6 s after Avalon | no warning | right_turn |
-| `v2v-straight` | Avalon drives straight west as an oncoming car drives straight east | no warning | right_turn |
-| `van-vru-right` | field-test case 2: Avalon waits at the red beside the van, then turns right as a pedestrian crosses east in front (must warn within 1.5 s of pulling away) | warning | right_turn |
-| `van-vru-right-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | right_turn |
-| `van-vru-right-offlane` | case 2 with the van 3.5 m to Avalon's right where the map has no lane (the lab's original blocking rule fails this one) | warning | right_turn |
-| `van-vru-left` | field-test case 4: Avalon turns left past the van waiting opposite as a pedestrian crosses east where it turns in, `COLLISION_TURN=1` | warning | right_turn |
-| `van-vru-left-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | right_turn |
-| `queued-car-blocks` | a car waits on Avalon's turn, between Avalon and a pedestrian: it is in the way, so no warning (the lab's blocking rule, kept) | no warning | right_turn |
-| `queued-car-control` | same without the waiting car | warning | right_turn |
-| `v2v-from-north-left`, `v2v-from-south-left`, `v2v-from-west-left` | Main & State from the other approaches (the name says where Avalon comes from): left turn, an oncoming car crosses | vehicle warning (crossing) | right_turn |
-| `v2v-from-north-right`, `v2v-from-west-right`, `v2v-from-east-right` | right turn, a through car heads for the same lane | vehicle warning (merge) | right_turn |
-| `...-late` twins of the six above | the other car 6 s after Avalon | no warning | right_turn |
-| `v2v-next-lane-right`, `v2v-next-lane-left` | a car beside Avalon goes straight in its own lane, at the same moment | no warning | right_turn |
-| `v2v-two-lane-exit` | left turn into the 2-lane north road; a car goes straight into the outer lane. Avalon may end in either lane | vehicle warning (merge) | right_turn |
-| `vru-north-crosswalk`, `vru-west-crosswalk`, `vru-south-crosswalk-from-west`, `vru-east-crosswalk-left`, `vru-west-crosswalk-left`, `vru-north-crosswalk-left` (+ `-late` for the first two) | a pedestrian on another crosswalk where Avalon turns in | warning (late: none) | right_turn |
-| `edge-merge-ahead-2.3` / `-2.7`, `edge-merge-behind-2.3` / `-2.7` | borderline merge headway (limit 2.5 s); Avalon at a steady 6 m/s | warning / none | right_turn |
-| `edge-cross-after-1.3` / `-1.7`, `edge-cross-before-1.3` | borderline crossing gap (limit 1.5 s) | warning / none | right_turn |
-| `edge-cross-before-1.7` | the oncoming car clears the point 1.7 s before Avalon: KNOWN issue, a brief "0.0 s" warning as it drives off the point | (known issue) | right_turn |
-| `edge-vru-after-5.6` / `-6.1`, `edge-vru-before-5.6` / `-6.1` | pedestrian this many seconds after / before Avalon: within / beyond the 5 m reach | warning / none | right_turn |
-| `edge-vru-walk-1.1` / `-0.8` | pedestrian speed just over / under "stopped" (1.0 m/s) | warning / none | right_turn |
-| `edge-block-2.0` / `-2.6` | a car this far beside Avalon's turn: in / out of the 2.4 m blocking band | none / warning | right_turn |
-| `straight-crossing` | car drives straight, pedestrian crosses in front | warning | simple |
-| `straight-miss` | pedestrian walks 15 m to the side | no warning | simple |
-| `straight-passed` | car has just passed a standing pedestrian | no warning | simple |
-| `straight-stopped` | car stopped while a pedestrian crosses | no warning | simple |
+| `collision` (default) | car turns right at Plymouth & Huron Pkwy as a pedestrian crosses there | warning | map |
+| `no-collision` | same, but the pedestrian arrives 12 s after the car | no warning | map |
+| `no-gps` | same collision, but no GPS for this car | no warning | map |
+| `collision-scope-all` | the same collision with `COLLISION_SCOPE=all`: still this car's own (red) | warning | map |
+| `nearby` | you wait 35 m back; another car turns right into the pedestrian, `COLLISION_SCOPE=all` | NEARBY warning | map |
+| `nearby-scope-ego` | the same with the default `COLLISION_SCOPE=ego` | no warning | map |
+| `left-turn` | car in the dedicated left-turn lane turns left as a pedestrian crosses, `both_turns` | warning | map |
+| `left-turn-miss` | left turn, but the pedestrian arrives 12 s after the car | no warning | map |
+| `left-turn-off` | the left-turn collision with `right_turn` (right turns only) | no warning | map |
+| `mcity-collision` | at Mcity (intersection `mcity_052_039`), car drives north and turns right as a pedestrian crosses there | warning | map |
+| `mcity-no-collision` | same, but the pedestrian crosses 12 s after the car | no warning | map |
+| `mcity-left-turn` | at Mcity, car drives east and turns left as a pedestrian crosses there, `both_turns` | warning | map |
+| `v2v-merge` | field-test case 1 at Mcity: Avalon waits at the red beside the van (in the left-turn pocket), then turns right; a through car on green heads for the same lane | vehicle warning (merge) | map |
+| `v2v-merge-late` | same, but the through car gets there 6 s after Avalon | no warning | map |
+| `v2v-van-only` | Avalon turns right on red beside the stopped van, no other car | no warning | map |
+| `v2v-left-cross` | field-test case 3: Avalon waits, then turns left past the van waiting opposite; an oncoming through car (middle lane) crosses its turn, `both_turns` | vehicle warning (crossing) | map |
+| `v2v-left-cross-late` | same, but the oncoming car gets there 6 s after Avalon | no warning | map |
+| `v2v-straight` | Avalon drives straight west as an oncoming car drives straight east | no warning | map |
+| `van-vru-right` | field-test case 2: Avalon waits at the red beside the van, then turns right as a pedestrian crosses east in front (must warn within 1.5 s of pulling away) | warning | map |
+| `van-vru-right-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | map |
+| `van-vru-right-offlane` | case 2 with the van 3.5 m to Avalon's right where the map has no lane (the lab's original blocking rule fails this one) | warning | map |
+| `van-vru-left` | field-test case 4: Avalon turns left past the van waiting opposite as a pedestrian crosses east where it turns in, `both_turns` | warning | map |
+| `van-vru-left-late` | same, but the pedestrian gets there 8 s after Avalon | no warning | map |
+| `queued-car-blocks` | a car waits on Avalon's turn, between Avalon and a pedestrian: it is in the way, so no warning (the lab's blocking rule, kept) | no warning | map |
+| `queued-car-control` | same without the waiting car | warning | map |
+| `v2v-from-north-left`, `v2v-from-south-left`, `v2v-from-west-left` | Main & State from the other approaches (the name says where Avalon comes from): left turn, an oncoming car crosses | vehicle warning (crossing) | map |
+| `v2v-from-north-right`, `v2v-from-west-right`, `v2v-from-east-right` | right turn, a through car heads for the same lane | vehicle warning (merge) | map |
+| `...-late` twins of the six above | the other car 6 s after Avalon | no warning | map |
+| `v2v-next-lane-right`, `v2v-next-lane-left` | a car beside Avalon goes straight in its own lane, at the same moment | no warning | map |
+| `v2v-two-lane-exit` | left turn into the 2-lane north road; a car goes straight into the outer lane. Avalon may end in either lane | vehicle warning (merge) | map |
+| `vru-north-crosswalk`, `vru-west-crosswalk`, `vru-south-crosswalk-from-west`, `vru-east-crosswalk-left`, `vru-west-crosswalk-left`, `vru-north-crosswalk-left` (+ `-late` for the first two) | a pedestrian on another crosswalk where Avalon turns in | warning (late: none) | map |
+| `edge-merge-ahead-inside` / `-outside`, `edge-merge-behind-inside` / `-outside` | merge headway 0.2 s under / over `V2V_MERGE_HEADWAY_S` (read from deploy.env, so they follow it); Avalon at a steady 6 m/s | warning / none | map |
+| `edge-cross-after-inside` / `-outside`, `edge-cross-before-inside` | crossing gap 0.2 s under / over `V2V_CROSS_GAP_S` | warning / none | map |
+| `edge-cross-before-outside` | the oncoming car clears the point 0.2 s more than the limit before Avalon: KNOWN issue, a brief "0.0 s" warning as it drives off the point | (known issue) | map |
+| `edge-vru-after-5.6` / `-6.1`, `edge-vru-before-5.6` / `-6.1` | pedestrian this many seconds after / before Avalon: within / beyond the 5 m reach | warning / none | map |
+| `edge-vru-walk-1.1` / `-0.8` | pedestrian speed just over / under "stopped" (1.0 m/s) | warning / none | map |
+| `edge-block-2.0` / `-2.6` | a car this far beside Avalon's turn: in / out of the 2.4 m blocking band | none / warning | map |
+| `straight-crossing` | car drives straight, pedestrian crosses in front | warning | straight_line |
+| `straight-miss` | pedestrian walks 15 m to the side | no warning | straight_line |
+| `straight-passed` | car has just passed a standing pedestrian | no warning | straight_line |
+| `straight-stopped` | car stopped while a pedestrian crosses | no warning | straight_line |
 
 ```bash
 python test_cases/collision/test_collision.py                 # collision, sent to the running UI
@@ -188,8 +188,8 @@ python test_cases/collision/test_collision.py v2v-merge       # red vehicle card
 
 Vehicle-to-vehicle warnings (`COLLISION_V2V=1`, `backend/collision/vehicle_conflict.py`) compare a turning
 vehicle's predicted path with every other moving vehicle's: a **crossing** (paths cross and go
-separate ways) warns when the two pass the point less than `V2V_CROSS_GAP_S` (1.5 s) apart, a
-**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (2.5 s)
+separate ways) warns when the two pass the point less than `V2V_CROSS_GAP_S` (1.0 s) apart, a
+**merge** (they end up in one lane) when they get there less than `V2V_MERGE_HEADWAY_S` (2.0 s)
 apart, either way only within 5 s. Only while the vehicle is turning; stopped vehicles and cars
 already in the same lane are not checked.
 
@@ -224,8 +224,8 @@ python test_cases/collision/measure_false_warnings.py --scope all          # als
 
 ### check_left_turns.py
 No UI needed (prints a table in the terminal; to see left turns on the map, use
-`replay_intersection.py` or `test_collision.py left-turn` with `COLLISION_LEFT_TURN=1`). Runs the lab's 37 staged left-turn drives (Ouster, mapped intersections) with
-`COLLISION_LEFT_TURN=1`. For frames where the car really turns within 3 s it reports how many
+`replay_intersection.py` or `test_collision.py left-turn` with `COLLISION_PREDICTION=both_turns`). Runs the lab's 37 staged left-turn drives (Ouster, mapped intersections) with
+`COLLISION_PREDICTION=both_turns`. For frames where the car really turns within 3 s it reports how many
 had a left-turn path, and how far the predicted position 1 / 2 / 3 s ahead was from the RTK.
 
 ```bash
@@ -257,10 +257,10 @@ python test_cases/collision/replay_intersection.py huron_plymouth/clear_day_2026
 ```
 
 Left-turn drives (`left_turn_N`, Ouster only) need the backend started with
-`COLLISION_LEFT_TURN=1` to show left-turn warnings:
+`COLLISION_PREDICTION=both_turns` (the default) to show left-turn warnings:
 
 ```bash
-COLLISION_LEFT_TURN=1 ./scripts/run_all.sh                            # terminal 1
+COLLISION_PREDICTION=both_turns ./scripts/run_all.sh                  # terminal 1
 python test_cases/collision/replay_intersection.py glen_huron/clear_day_2026-04-12/left_turn_1 --ego bsm
 ```
 

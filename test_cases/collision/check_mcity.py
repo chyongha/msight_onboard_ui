@@ -134,7 +134,7 @@ def main():
 
     config.COLLISION_LOCATION = 'auto'
     config.COLLISION_SCOPE = 'ego'
-    config.COLLISION_TURN = not args.right_only
+    config.COLLISION_PREDICTION = 'right_turn' if args.right_only else 'both_turns'
     from collision.turn_conflict import load_site
     names = sorted(d for d in os.listdir(os.path.join(config.COLLISION_ENGINE_DIR, 'map_files'))
                    if d.startswith('mcity_') and os.path.isdir(os.path.join(config.COLLISION_ENGINE_DIR, 'map_files', d)))

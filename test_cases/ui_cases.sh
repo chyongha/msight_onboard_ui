@@ -42,16 +42,17 @@ PLACE_CASES=(
 "vru-west-crosswalk-left|Avalon turns left from the SOUTH pocket; a pedestrian crosses the WEST road.|A red PEDESTRIAN card with 'While you turn left'."
 "vru-north-crosswalk-left|Avalon comes from the WEST and turns left; a pedestrian crosses the NORTH road.|A red PEDESTRIAN card with 'While you turn left'."
 )
-# Borderline: Avalon drives through at a steady 6 m/s (no stop). Needs the default
-# V2V_CROSS_GAP_S=1.5 and V2V_MERGE_HEADWAY_S=2.5 in deploy.env.
+# Borderline: Avalon drives through at a steady 6 m/s (no stop). The vehicle cases
+# are built 0.2 s inside / outside the V2V limits in deploy.env, so they follow it
+# (each case prints its numbers when it starts).
 EDGE_CASES=(
-"edge-merge-ahead-2.3|Avalon turns right (from the south); the through car reaches the merge point 2.3 s AHEAD of it (limit 2.5 s).|A red VEHICLE card, 'Predicted 2.3 s apart' (about)."
-"edge-merge-ahead-2.7|Same, 2.7 s ahead.|NO card."
-"edge-merge-behind-2.3|The through car gets to the merge point 2.3 s BEHIND Avalon.|A red VEHICLE card, about 'Predicted 2.3 s apart'."
-"edge-merge-behind-2.7|Same, 2.7 s behind.|NO card."
-"edge-cross-after-1.3|Avalon turns left (from the east); the oncoming car gets to the crossing point 1.3 s after Avalon has cleared it (limit 1.5 s).|A red VEHICLE card, 'Crossing your left turn', about 'Predicted 1.3 s apart'."
-"edge-cross-after-1.7|Same, 1.7 s after.|NO card (a single-frame blip is filtered out)."
-"edge-cross-before-1.3|The oncoming car clears the crossing point 1.3 s before Avalon gets there.|A red VEHICLE card, 'Crossing your left turn'."
+"edge-merge-ahead-inside|Avalon turns right (from the south); the through car reaches the merge point 0.2 s less than V2V_MERGE_HEADWAY_S AHEAD of it.|A red VEHICLE card, 'Predicted N s apart' with N about that headway."
+"edge-merge-ahead-outside|Same, 0.2 s more than the limit ahead.|NO card."
+"edge-merge-behind-inside|The through car gets to the merge point 0.2 s under the limit BEHIND Avalon.|A red VEHICLE card, 'Predicted N s apart'."
+"edge-merge-behind-outside|Same, 0.2 s over the limit behind.|NO card."
+"edge-cross-after-inside|Avalon turns left (from the east); the oncoming car gets to the crossing point 0.2 s less than V2V_CROSS_GAP_S after Avalon has cleared it.|A red VEHICLE card, 'Crossing your left turn'."
+"edge-cross-after-outside|Same, 0.2 s over the limit after.|NO card (a single-frame blip is filtered out)."
+"edge-cross-before-inside|The oncoming car clears the crossing point 0.2 s under the limit before Avalon gets there.|A red VEHICLE card, 'Crossing your left turn'."
 "edge-vru-after-5.6|Avalon turns right; a pedestrian reaches its path 5.6 s after Avalon passed: still predicted within 5 m.|A red PEDESTRIAN card, 'Predicted to pass within 4.5 m' (about)."
 "edge-vru-after-6.1|Same, 6.1 s after: over 5 m.|NO card."
 "edge-vru-walk-1.1|Field case 2 without the van; the pedestrian walks slowly, 1.1 m/s.|A red PEDESTRIAN card."
@@ -92,17 +93,16 @@ check_ready() {
   "$PY" -c "import lanelet2" 2>/dev/null || {
     echo "This Python has no lanelet2: $PY"
     echo "Activate the conda env first (conda activate msight_warning), or set PYTHON=..."; return 1; }
-  local turn v2v limits
-  read -r PORT turn v2v limits < <("$PY" -c "
+  local prediction v2v
+  read -r PORT prediction v2v < <("$PY" -c "
 import sys; sys.path.insert(0, 'backend')
 from core import config
-print(config.PORT, int(config.COLLISION_TURN), int(config.COLLISION_V2V), f'{config.V2V_CROSS_GAP_S:g}/{config.V2V_MERGE_HEADWAY_S:g}')")
+print(config.PORT, config.COLLISION_PREDICTION, int(config.COLLISION_V2V))")
   if ! curl -s -o /dev/null "http://localhost:$PORT/"; then
     echo "The UI isn't running on port $PORT. Start it first:  ./scripts/run_all.sh"; return 1
   fi
-  [ "$turn" = "1" ] || echo "Note: deploy.env has COLLISION_TURN=0, so the left-turn cases won't warn."
+  [ "$prediction" = "both_turns" ] || echo "Note: deploy.env has COLLISION_PREDICTION=$prediction; these cases are built for both_turns (the left-turn ones won't warn otherwise)."
   [ "$v2v" = "1" ] || echo "Note: deploy.env has COLLISION_V2V=0, so the vehicle cases won't warn."
-  [ "$limits" = "1.5/2.5" ] || echo "Note: deploy.env has V2V_CROSS_GAP_S/V2V_MERGE_HEADWAY_S = $limits; the edge-* cases are built for 1.5/2.5."
   return 0
 }
 

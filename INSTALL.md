@@ -24,8 +24,8 @@ is no need to `export` or `source` it. Edit it if anything doesn't match the veh
 ```bash
 # --- UDP ports the RSU sends to ---
 UDP_ICA_PORT=3436
-UDP_RSA_PORT=3434
-UDP_SDSM_PORT=3435
+UDP_RSA_PORT=3435
+UDP_SDSM_PORT=3434
 EGO_UDP_PORT=4003               # the car's GPS, from gps_bridge.py
 
 # --- Backend and UI ---
@@ -37,26 +37,26 @@ RUN_GPS_BRIDGE=0                # 1 = run_all.sh also starts gps_bridge.py (Opti
 ROS_SETUP=                      # needed when RUN_GPS_BRIDGE=1, e.g. /home/<user>/ros_ws/install/setup.sh
 GPS_TARGET_HOST=127.0.0.1       # where the bridge sends GPS (the backend's IP)
 
-# --- Codec (leave commented if v2xlib.py is in backend/codec/v2xlib/) ---
-# PYV2XLIB_VENDOR_DIR=/path/to/folder/containing/v2xlib.py
-
 # --- Collision prediction ---
-COLLISION_MODE=right_turn       # right_turn = lab's map-based algorithm, simple = straight line
+COLLISION_PREDICTION=both_turns # off | straight_line (no map) | right_turn | both_turns (lab's map-based algorithm)
+                                # (left = on a left-turn lanelet or from a dedicated left-turn lane)
 COLLISION_SOURCE=ouster         # which sensor's SDSM to use: ouster, derq or msight
-COLLISION_SCOPE=ego             # ego = only warn when this car is at risk
-                                # all = also show other SDSM vehicles turning into a pedestrian (orange NEARBY card, no beep)
-COLLISION_TURN=1                # 1 = warn for right and left turns, 0 = right turns only
-                                # (left = from a dedicated left-turn lane; the old name COLLISION_LEFT_TURN still works)
-COLLISION_V2V=1                 # 1 = also warn when another vehicle will cross or merge with a turn
-V2V_CROSS_GAP_S=1.5             # crossing: warn when the two pass the crossing point less than this apart
-V2V_MERGE_HEADWAY_S=2.5         # merging: warn when the two reach the merge point less than this apart
+COLLISION_SCOPE=ego             # whose turns: ego = only this car's
+                                # all = also other SDSM vehicles' (orange NEARBY card, no beep)
+COLLISION_V2V=1                 # what to check them against: 0 = pedestrians, 1 = pedestrians and vehicles
+V2V_CROSS_GAP_S=1.0             # crossing: warn when the two pass the crossing point less than this apart
+V2V_MERGE_HEADWAY_S=2.0         # merging: warn when the two reach the merge point less than this apart
+
+# --- Logging ---
+DEBUG_HEX=1                     # RSU packets: 0 = no line, 1 = size + first 24 bytes, 2 = every byte
+DEBUG_SDSM=0                    # every SDSM: 0 = summary every 10 s, 1 = one line each, 2 = also every object
 ```
 
 To change settings on this computer only, put just those lines in a new file
 `deploy.local.env` next to `deploy.env`. It overrides `deploy.env` and is not in
 git, so `git pull` never overwrites it. Restart the programs after any change.
 
-The rest of the settings (thresholds, logging, frontend dev server) are explained
+The rest of the settings (frontend dev server, thresholds) are explained
 in the comments inside `deploy.env` and `backend/core/config.py`.
 
 ---
@@ -180,9 +180,9 @@ Two things to keep apart:
 | Where | What you should see |
 |---|---|
 | Any terminal, after `. install/setup.sh` | `ros2 topic echo /ins/nav_sat_fix` prints the car's latitude and longitude |
-| Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] right-turn mode: auto, 30 mapped intersections, sensor ouster` |
+| Backend | `ICA listening on 0.0.0.0:3436`, the same for RSA, SDSM and ego GPS, and `[collision] both_turns mode: auto, 30 mapped intersections, sensor ouster` |
 | GPS bridge | `Forwarding GPS fixes to 127.0.0.1:4003` |
-| Backend, with `DEBUG_HEX=1` | one line for every packet that arrives from the RSU, labelled with what it really is (SDSM, RSA, ICA); the GPS bridge as a summary every 10 s |
+| Backend, with `DEBUG_HEX=1` (or `2` for whole packets) | one line for every packet that arrives from the RSU, labelled with what it really is (SDSM, RSA, ICA); the GPS bridge as a summary every 10 s |
 | UI | the GPS box shows coordinates and the cyan car moves on the map; the SDSM box lists objects when the RSU sends SDSM; warnings appear as cards on the right |
 
 ## Opening the UI from another device
@@ -202,7 +202,7 @@ If you use the dev server instead, also set `FRONTEND_HOST=0.0.0.0` and
 | `[collision] PREDICTION DISABLED ... lanelet2` | The backend was started with the wrong Python. Use `./scripts/run_all.sh` or `.venv/bin/python backend/app.py`; run `./scripts/setup.sh` if `.venv` is missing. |
 | `ModuleNotFoundError: rclpy` from the GPS bridge | The ROS workspace isn't sourced in that terminal (`. install/setup.sh`), or `.venv` is activated there. |
 | GPS box says "No GPS signal yet" | Check `ros2 topic echo /ins/nav_sat_fix` shows data, the bridge is running, and `EGO_UDP_PORT` / `GPS_TARGET_HOST` match the backend. |
-| No ICA / RSA / SDSM arriving | The RSU must send to this computer's IP on ports 3436 / 3434 / 3435. With `DEBUG_HEX=1` the backend prints every packet it receives. A firewall can block them (`sudo ufw allow 3434:3436/udp`). |
+| No ICA / RSA / SDSM arriving | The RSU must send to this computer's IP on ports 3436 / 3435 / 3434. With `DEBUG_HEX=1` the backend prints every packet it receives. A firewall can block them (`sudo ufw allow 3434:3436/udp`). |
 | UI says "Connecting to backend..." | The backend isn't running, or the page was opened on the wrong port; use http://localhost:5000. |
 | No satellite map | The map tiles need internet. Everything else works without it. |
 
